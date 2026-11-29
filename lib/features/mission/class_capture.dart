@@ -119,8 +119,10 @@ class ClassCaptureExtras extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.tr('capture.blurToggle'),
-                        style: MiroText.title,),
+                    Text(
+                      context.tr('capture.blurToggle'),
+                      style: MiroText.title,
+                    ),
                     Text(
                       context.tr('capture.blurBody'),
                       style: MiroText.label.copyWith(color: MiroColors.ink2),

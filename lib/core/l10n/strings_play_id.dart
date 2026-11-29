@@ -260,4 +260,11 @@ const Map<String, String> kStringsPlayId = {
   'search.noFavorites': 'Belum ada misi favorit. Ketuk ikon hati di detail misi.',
 
   'capture.save': 'SIMPAN',
+  'offline.banner':
+      'Kamu sedang offline. Misi tetap tercatat dan foto diunggah saat online.',
+  'offline.saveLater': 'SIMPAN, UNGGAH NANTI',
+  'offline.queued': 'Tersimpan di HP. Diunggah otomatis saat online.',
+  'offline.pending': '{n} misi menunggu diunggah',
+  'offline.retry': 'Coba unggah',
+  'offline.synced': 'Semua misi sudah terunggah',
 };

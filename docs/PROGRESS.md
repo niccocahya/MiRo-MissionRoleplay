@@ -16,7 +16,8 @@ Catatan kerja per fase: apa yang selesai, selisih dari desain yang tersisa, kepu
 | 5. Memori, tantangan, lencana | Selesai | `feat/phase-5-memories` | 8 layar + baseline produksi |
 | 6. Profil, akun, paket | Selesai | `feat/phase-6-profile` | 11 layar + bantuan/legal |
 | 7. Versi Guru | Selesai | `feat/phase-7-teacher` | 7 layar + ML Kit |
-| 8 sampai 9 | Belum | | |
+| 8. Offline dan pembayaran | Offline selesai; pembayaran menunggu keputusan | `feat/phase-8-offline-billing` | layar 50 + antrean |
+| 9 | Belum | | |
 
 ---
 
@@ -447,6 +448,42 @@ Jalankan: `flutter run --dart-define-from-file=env.json`
 
 ---
 
+## Fase 8: Offline dan pembayaran
+
+### Selesai: offline (PERFORMANCE §7, layar 50)
+
+- **Antrean** `lib/data/offline/offline_queue.dart`: sesi yang gagal disimpan karena jaringan disimpan di HP (metadata di `shared_preferences`, foto sebagai file di folder dokumen app). Data rusak dibuang.
+- **Sinkron** `lib/features/mission/offline_sync.dart`: jeda bertahap 5 s, 30 s, 2 m, 10 m; dijalankan juga saat Beranda dibuka dan saat ditarik ulang. Idempoten (run id), jadi tidak pernah tersimpan dua kali. Sesi orang tua dan sesi kelas Guru, plus foto dan refleksi.
+- **Simpan sesi** (`MissionRunController.commit`): gagal karena offline → masuk antrean, pengguna tetap lanjut (toast "Tersimpan di HP"), perayaan tetap tampil dari hasil pratinjau.
+- **Banner**: Abadikan (50) menampilkan banner offline dan tombol "SIMPAN, UNGGAH NANTI"; Beranda menampilkan "{n} misi menunggu diunggah" + "Coba unggah".
+- **Cache konten**: akun, anak, peran, misi, dan log misi disimpan di HP (kunci per uid) sehingga Beranda dan misi bisa dibuka tanpa jaringan.
+- Kegagalan jaringan klien Supabase (`ClientException`) kini dikenali sebagai offline (sebelumnya "unknown").
+- Tes: `test/features/mission/offline_sync_test.dart` (offline → antrean → masih offline → online → tersimpan sekali dengan foto dan refleksi → diulang tidak dobel), golden `50-abadikan-offline`.
+
+### Belum: pembayaran (butuh keputusan, kondisi B dan C)
+
+Paket `in_app_purchase` di luar daftar izin, dan butuh akun toko milik Nic. Lihat titik berhenti.
+
+### Checklist SECURITY_PRIVACY §11
+
+| Poin | Status | Catatan |
+|---|---|---|
+| RLS aktif di semua tabel + tes lintas akun | Sebagian | Produksi: RLS aktif di 18 tabel (dibaca dari katalog). Tabel v2 punya RLS. Tes lintas akun lulus di PGlite di atas baseline produksi; **staging belum ada** |
+| Bucket privat, signed URL ≤ 1 jam | **Belum** | Produksi: `mission-assets` dan `user_photo` **publik**. Kode v2 memakai bucket privat `memories` + signed URL 1 jam, tetapi bucket itu dibuat migrasi 0005 (belum diterapkan). Foto lama perlu disalin (H3, Fase 9) |
+| EXIF terhapus | Kode siap | `keepExif: false` di `ImageService` dan `FaceBlurService`; cek file hasil unggah di HP |
+| Buram wajah default Guru | Ya | Fase 7, aktif bawaan |
+| Tidak ada data anak di log/analytics | Ya (diperbaiki) | Tidak ada analytics. 9 `debugPrint` lama yang bisa memuat id anak/path foto kini hanya di build debug. Sentry memakai `scrubText` (belum aktif, DSN kosong) |
+| Tidak ada kunci rahasia di APK | Ya untuk repo | Tidak ada `service_role`/`gsk_`/JWT di repo (hanya contoh `gsk_xxx` di komentar Edge Function). `env.json` tidak ikut git. Periksa APK rilis setelah build |
+| Hapus anak, hapus akun, unduh data | Tes Fake lulus | Alur 5 lulus. Uji ujung ke ujung di HP dengan akun uji |
+| Kebijakan privasi versi singkat | Ada, perlu diperiksa | `lib/features/legal/legal_page.dart` (`kPrivacyPolicyId/En`), dibuka dari Privasi (42); isinya perlu dicek Nic/legal |
+
+### Lain-lain
+
+- `onboarding_page.dart` lama (1.400 baris, tidak dipakai sejak Fase 3) dihapus. Lint 63 → 37.
+- Tes: **366 hijau**.
+
+---
+
 ## Sentry (laporan crash)
 
 ### Selesai (SDK, `chore/sentry-setup`)
@@ -531,6 +568,9 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 | K43 | 7 | Buram wajah: deteksi ML Kit + buram `dart:ui` di perangkat, hasil dikompres ulang tanpa EXIF; tanpa paket olah-gambar tambahan. | Hanya satu paket baru (ML Kit, disetujui). |
 | K44 | 7 | Statistik kelas memakai semua sesi kelas (bukan per bulan) untuk ambang 3 sesi. | Ambang anonimitas berlaku pada jumlah data, bukan periode. |
 | K45 | 7 | iOS minimum 15.5. | Syarat ML Kit; perangkat iOS 13/14 tidak lagi didukung. |
+| K46 | 8 | Status offline dideteksi dari kegagalan permintaan, tanpa `connectivity_plus`. | PERFORMANCE §7; tidak perlu paket baru. |
+| K47 | 8 | Sesi offline langsung menampilkan perayaan dari hasil pratinjau; data server menyusul saat sinkron. | Pengguna tidak terhambat di tengah momen anak (QA §5). |
+| K48 | 8 | Cache data di HP per uid (akun, anak, peran, misi, log). | Bisa dipakai offline; akun lain di HP yang sama tidak membacanya. Data tetap di penyimpanan privat app. |
 
 ---
 

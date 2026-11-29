@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -36,9 +37,34 @@ bool _isMissingSchema(Object e) =>
     const {'42703', 'PGRST204', 'PGRST202', '42883', '42P01'}.contains(e.code);
 
 /// Ubah error teknis menjadi [AppException] (UI memilih pesan ramah).
+/// Kegagalan jaringan: soket, batas waktu, atau `ClientException` dari
+/// paket http yang dipakai klien Supabase.
+bool isNetworkError(Object e) =>
+    e is SocketException ||
+    e is TimeoutException ||
+    e.runtimeType.toString() == 'ClientException' ||
+    (e is StorageException && e.message.contains('SocketException'));
+
+/// Ambil data; jika gagal karena jaringan, pakai salinan terakhir di
+/// perangkat (offline, PERFORMANCE §7). Kunci memuat uid agar akun lain di
+/// HP yang sama tidak membaca data ini.
+Future<T> _cachedJson<T>(String key, Future<T> Function() fetch) async {
+  final prefs = await SharedPreferences.getInstance();
+  final k = 'cache.${_uid ?? 'anon'}.$key';
+  try {
+    final v = await fetch();
+    await prefs.setString(k, jsonEncode(v));
+    return v;
+  } catch (e) {
+    final cached = prefs.getString(k);
+    if (!isNetworkError(e) || cached == null) rethrow;
+    return jsonDecode(cached) as T;
+  }
+}
+
 Never _rethrow(Object e, StackTrace st) {
   if (e is AppException) throw e;
-  if (e is SocketException || e is TimeoutException) {
+  if (isNetworkError(e)) {
     throw const AppException(AppErrorCode.offline);
   }
   if (e is AuthException) throw const AppException(AppErrorCode.auth);
@@ -78,8 +104,10 @@ class SupabaseAccountRepository implements AccountRepository {
     final uid = _uid;
     if (uid == null) return null;
     try {
-      final row =
-          await _db.from('parents').select().eq('id', uid).maybeSingle();
+      final Map<String, dynamic>? row = await _cachedJson(
+        'parent',
+        () => _db.from('parents').select().eq('id', uid).maybeSingle(),
+      );
       if (row == null) return null;
       final local = await _LocalOverrides.read(uid);
       // Kolom di database menang; nilai lokal hanya mengisi yang belum ada.
@@ -146,17 +174,24 @@ class SupabaseChildRepository implements ChildRepository {
     final uid = _uid;
     if (uid == null) return const [];
     try {
-      final rows = await _db
-          .from('children')
-          .select()
-          .eq('parent_id', uid)
-          .order('created_at');
+      final Map data = await _cachedJson('children', () async {
+        final rows = await _db
+            .from('children')
+            .select()
+            .eq('parent_id', uid)
+            .order('created_at');
+        final ids = [for (final r in rows) readString(r['id'])];
+        final qs = ids.isEmpty
+            ? const <Map<String, dynamic>>[]
+            : await _db
+                .from('questionnaires')
+                .select('child_id, interests, learning_styles, parent_goals')
+                .inFilter('child_id', ids);
+        return {'rows': rows, 'qs': qs};
+      });
+      final rows = (data['rows'] as List).cast<Map<String, dynamic>>();
+      final qs = (data['qs'] as List).cast<Map<String, dynamic>>();
       if (rows.isEmpty) return const [];
-      final ids = [for (final r in rows) readString(r['id'])];
-      final qs = await _db
-          .from('questionnaires')
-          .select('child_id, interests, learning_styles, parent_goals')
-          .inFilter('child_id', ids);
       final byChild = {for (final q in qs) readString(q['child_id']): q};
       CrashReporting.registerSensitive(rows.map((r) => readString(r['name'])));
       final prefs = await SharedPreferences.getInstance();
@@ -226,7 +261,17 @@ class SupabaseMissionRepository implements MissionRepository {
   Future<List<MissionData>> _missions() async {
     final cached = _allMissions;
     if (cached != null) return cached;
-    final rows = await _db.from('missions_master').select();
+    // Cache konten misi agar bisa dimainkan tanpa jaringan (PERFORMANCE §7).
+    final prefs = await SharedPreferences.getInstance();
+    List<Map<String, dynamic>> rows;
+    try {
+      rows = await _db.from('missions_master').select();
+      await prefs.setString('missions_cache', jsonEncode(rows));
+    } catch (e) {
+      final cached = prefs.getString('missions_cache');
+      if (!isNetworkError(e) || cached == null) rethrow;
+      rows = (jsonDecode(cached) as List).cast<Map<String, dynamic>>();
+    }
     final parsed = [
       for (final r in rows) _withImageUrls(MissionData.fromJson(r)),
     ];
@@ -240,8 +285,13 @@ class SupabaseMissionRepository implements MissionRepository {
   @override
   Future<List<RoleData>> roles() async {
     try {
-      final rows = await _db.from('roles_master').select();
-      return rows.map(RoleData.fromJson).toList();
+      final List rows = await _cachedJson(
+        'roles',
+        () => _db.from('roles_master').select(),
+      );
+      return [
+        for (final r in rows) RoleData.fromJson(r as Map<String, dynamic>),
+      ];
     } catch (e, st) {
       _rethrow(e, st);
     }
@@ -262,11 +312,14 @@ class SupabaseMissionRepository implements MissionRepository {
   ) async {
     if (childIds.isEmpty) return const {};
     try {
-      final rows = await _db
-          .from('mission_logs')
-          .select('child_id, mission_id')
-          .inFilter('child_id', childIds)
-          .eq('status', 'completed');
+      final List rows = await _cachedJson(
+        'done.${childIds.join(',')}',
+        () => _db
+            .from('mission_logs')
+            .select('child_id, mission_id')
+            .inFilter('child_id', childIds)
+            .eq('status', 'completed'),
+      );
       final out = {for (final id in childIds) id: <String>{}};
       for (final r in rows) {
         out[readString(r['child_id'])]?.add(readString(r['mission_id']));
@@ -285,10 +338,13 @@ class SupabaseMissionRepository implements MissionRepository {
         for (final m in await _missions()) m.id: m.durationMinutes,
       };
       if (kids.isEmpty) return _classActivities(minutes);
-      final rows = await _db.from('mission_logs').select().inFilter(
-        'child_id',
-        [for (final k in kids) k.id],
-      ).eq('status', 'completed');
+      final List rows = await _cachedJson(
+        'logs',
+        () => _db.from('mission_logs').select().inFilter(
+          'child_id',
+          [for (final k in kids) k.id],
+        ).eq('status', 'completed'),
+      );
       final bySession = <String, ChildStreakActivity>{};
       for (final r in rows) {
         final log = MissionLog.fromJson(r);

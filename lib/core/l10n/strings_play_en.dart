@@ -242,4 +242,11 @@ const Map<String, String> kStringsPlayEn = {
   'search.noFavorites': 'No favorite missions yet. Tap the heart on a mission.',
 
   'capture.save': 'SAVE',
+  'offline.banner':
+      "You're offline. The mission is still recorded and photos upload when you're back online.",
+  'offline.saveLater': 'SAVE, UPLOAD LATER',
+  'offline.queued': 'Saved on this phone. It uploads automatically when online.',
+  'offline.pending': '{n} missions waiting to upload',
+  'offline.retry': 'Try uploading',
+  'offline.synced': 'All missions are uploaded',
 };

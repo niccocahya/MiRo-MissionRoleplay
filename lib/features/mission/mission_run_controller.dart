@@ -7,8 +7,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/providers/data_providers.dart';
 import '../../data/models/models.dart';
+import '../../data/offline/offline_queue.dart';
 import '../../data/repositories/class_repository.dart';
 import '../../data/repositories/repositories.dart';
+import 'offline_sync.dart';
 
 /// UUID v4 dari klien: membuat penyimpanan sesi idempoten (QA §5).
 String newRunId([Random? random]) {
@@ -40,6 +42,7 @@ class MissionRunDraft {
     this.attendees = 0,
     this.groups,
     this.classResult,
+    this.queuedOffline = false,
   });
 
   final String runId;
@@ -76,6 +79,9 @@ class MissionRunDraft {
 
   bool get isClass => classroomId != null;
 
+  /// Tersimpan di antrean HP karena offline; diunggah otomatis nanti (50).
+  final bool queuedOffline;
+
   MissionRunDraft copyWith({
     int? step,
     Set<int>? toolsReady,
@@ -86,6 +92,7 @@ class MissionRunDraft {
     MissionRunResult? preview,
     MissionRunResult? saved,
     ClassRunResult? classResult,
+    bool? queuedOffline,
   }) =>
       MissionRunDraft(
         runId: runId,
@@ -104,6 +111,7 @@ class MissionRunDraft {
         attendees: attendees,
         groups: groups,
         classResult: classResult ?? this.classResult,
+        queuedOffline: queuedOffline ?? this.queuedOffline,
       );
 
   MissionRunInput input({required bool hasReflection}) => MissionRunInput(
@@ -259,6 +267,44 @@ class MissionRunController extends Notifier<MissionRunDraft?> {
   Future<MissionRunResult> commit() async {
     final s = state;
     if (s == null) throw const AppException(AppErrorCode.notFound);
+    try {
+      return await _commitOnline(s);
+    } on AppException catch (e) {
+      if (e.code != AppErrorCode.offline) rethrow;
+      return _queue(s);
+    }
+  }
+
+  /// Offline: simpan ke antrean HP, lanjutkan seperti tersimpan (50).
+  Future<MissionRunResult> _queue(MissionRunDraft s) async {
+    final result = s.preview ??
+        await ref.read(missionRepositoryProvider).previewMissionRun(
+              s.input(hasReflection: !s.reflection.isEmpty),
+            );
+    await ref.read(offlineSyncProvider.notifier).enqueue(
+          PendingRun(
+            runId: s.runId,
+            missionId: s.mission.id,
+            roleId: s.mission.roleId,
+            childIds: s.childIds,
+            startedAt: s.startedAt,
+            completedAt: s.completedAt ?? ref.read(clockProvider)(),
+            photoPaths: const [],
+            parentFeeling: s.reflection.parentFeeling,
+            childFeelings: s.reflection.childFeelings,
+            note: s.reflection.note,
+            classroomId: s.classroomId,
+            attendees: s.attendees,
+            groups: s.groups,
+          ),
+          s.photos,
+        );
+    state = s.copyWith(saved: result, queuedOffline: true);
+    await clearSaved();
+    return result;
+  }
+
+  Future<MissionRunResult> _commitOnline(MissionRunDraft s) async {
     final hasReflection = !s.reflection.isEmpty;
     if (s.isClass) return _commitClass(s);
     final result = s.saved ??

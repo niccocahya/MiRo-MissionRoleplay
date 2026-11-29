@@ -42,7 +42,8 @@ class ChildDeletionService {
         }
       }
     } catch (e) {
-      debugPrint("Gagal ngumpulin foto jurnal buat dibersihin: $e");
+      // Hanya build debug: pesan bisa memuat id/path (SECURITY_PRIVACY §6).
+      if (kDebugMode) debugPrint("Gagal ngumpulin foto jurnal buat dibersihin: $e");
     }
 
     if (avatarUrl != null && avatarUrl.isNotEmpty) photoUrls.add(avatarUrl);
@@ -79,7 +80,8 @@ class ChildDeletionService {
             .remove(entry.value);
       } catch (e) {
         // Nggak fatal -- anaknya tetep kehapus, ini cuma bersih-bersih.
-        debugPrint("Gagal hapus file di bucket ${entry.key}: $e");
+        // Hanya build debug: pesan bisa memuat id/path (SECURITY_PRIVACY §6).
+        if (kDebugMode) debugPrint("Gagal hapus file di bucket ${entry.key}: $e");
       }
     }
   }
