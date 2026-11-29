@@ -51,7 +51,8 @@ Future<bool> showConfirmExitSheet(
                 ),
                 const SizedBox(width: MiroSpace.x3),
                 Text(
-                  context.tr('exit.progress', args: {'n': step, 'total': total}),
+                  context
+                      .tr('exit.progress', args: {'n': step, 'total': total}),
                   style: MiroText.label.copyWith(fontWeight: FontWeight.w900),
                 ),
               ],

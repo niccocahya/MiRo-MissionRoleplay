@@ -80,8 +80,8 @@ class ChildSwitcherSheet extends StatelessWidget {
           if (children.length > 1) ...[
             RadioCard(
               title: context.tr('switcher.all'),
-              subtitle: context
-                  .tr('switcher.allMeta', args: {'n': children.length}),
+              subtitle:
+                  context.tr('switcher.allMeta', args: {'n': children.length}),
               leading: AvatarStack(
                 size: 30,
                 avatars: [

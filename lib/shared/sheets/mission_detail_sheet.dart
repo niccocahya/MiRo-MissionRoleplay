@@ -76,7 +76,8 @@ class MissionDetailSheet extends StatelessWidget {
       ),
       footer: MiroButton(
         label: data.startLabel,
-        icon: data.canStart ? null : PhosphorIcons.lock(PhosphorIconsStyle.bold),
+        icon:
+            data.canStart ? null : PhosphorIcons.lock(PhosphorIconsStyle.bold),
         onPressed: data.canStart
             ? () {
                 Navigator.of(context).pop();
