@@ -157,7 +157,7 @@ void main() {
     expect(find.text('Rafi siap berpetualang!'), findsOneWidget);
     expect(data.children.single.name, 'Rafi');
     expect(data.children.single.interests, ['gambar', 'baca', 'musik']);
-    await _tapText(tester, 'NANTI SAJA');
+    await _tapText(tester, 'Nanti saja');
 
     // 17 Target harian: pilih Serius 30
     await _tapText(tester, 'Serius');
