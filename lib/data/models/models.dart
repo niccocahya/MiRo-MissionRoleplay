@@ -21,6 +21,8 @@ class Account {
     this.type = AccountType.parent,
     this.plan = Plan.free,
     this.planSource,
+    this.planExpiresAt,
+    this.trialEndsAt,
     this.dailyGoalMinutes = 15,
     this.fish = 0,
     this.streakFreezes = 0,
@@ -36,6 +38,13 @@ class Account {
 
   /// `legacy` untuk pengguna uji coba lama (H1).
   final String? planSource;
+
+  /// Akhir periode langganan toko (null = tanpa batas, misalnya `legacy`).
+  /// Hanya ditulis server (Edge Function `verify-purchase`, migrasi 0015).
+  final DateTime? planExpiresAt;
+
+  /// Akhir uji coba 7 hari, jika sedang uji coba.
+  final DateTime? trialEndsAt;
   final int dailyGoalMinutes;
   final int fish;
   final int streakFreezes;
@@ -58,12 +67,12 @@ class Account {
             : AccountType.parent,
         // Sebelum migrasi 0001 kolom ini belum ada: semua akun yang sudah ada
         // adalah pengguna uji coba lama → keluarga (H1).
-        plan: !j.containsKey('plan') || readString(j['plan']) == 'family'
-            ? Plan.family
-            : Plan.free,
+        plan: _planFrom(j),
         planSource: j.containsKey('plan')
             ? readStringOrNull(j['plan_source'])
             : 'legacy',
+        planExpiresAt: readDate(j['plan_expires_at']),
+        trialEndsAt: readDate(j['trial_ends_at']),
         dailyGoalMinutes:
             readInt(j['daily_goal_minutes'], fallback: 15).clamp(1, 240),
         fish: readInt(j['fish']).clamp(0, 1 << 30),
@@ -71,6 +80,20 @@ class Account {
         honorific: readStringOrNull(j['honorific']),
         languageCode: readStringOrNull(j['language_code']),
       );
+
+  /// Langganan yang sudah lewat masa berlakunya dibaca sebagai Gratis, juga
+  /// dari cache offline, walau server belum sempat menurunkannya.
+  /// `legacy` tidak pernah turun (H1).
+  static Plan _planFrom(Map<String, dynamic> j) {
+    if (!j.containsKey('plan')) return Plan.family;
+    if (readString(j['plan']) != 'family') return Plan.free;
+    final expires = readDate(j['plan_expires_at']);
+    final legacy = readStringOrNull(j['plan_source']) == 'legacy';
+    if (!legacy && expires != null && expires.isBefore(DateTime.now())) {
+      return Plan.free;
+    }
+    return Plan.family;
+  }
 }
 
 /// Profil anak = baris `children` (+ kuesioner).

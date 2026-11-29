@@ -74,3 +74,4 @@ env.staging.json
 
 # Konfigurasi MCP lokal (berisi project ref produksi), bukan untuk repo
 .mcp.json
+**/test/**/failures/

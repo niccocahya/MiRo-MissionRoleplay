@@ -16,7 +16,7 @@ Catatan kerja per fase: apa yang selesai, selisih dari desain yang tersisa, kepu
 | 5. Memori, tantangan, lencana | Selesai | `feat/phase-5-memories` | 8 layar + baseline produksi |
 | 6. Profil, akun, paket | Selesai | `feat/phase-6-profile` | 11 layar + bantuan/legal |
 | 7. Versi Guru | Selesai | `feat/phase-7-teacher` | 7 layar + ML Kit |
-| 8. Offline dan pembayaran | Offline selesai; pembayaran menunggu keputusan | `feat/phase-8-offline-billing` | layar 50 + antrean |
+| 8. Offline dan pembayaran | Selesai di kode; pembayaran menunggu akun toko + staging | `feat/phase-8-offline-billing` | layar 50 + antrean |
 | 9 | Belum | | |
 
 ---
@@ -460,9 +460,26 @@ Jalankan: `flutter run --dart-define-from-file=env.json`
 - Kegagalan jaringan klien Supabase (`ClientException`) kini dikenali sebagai offline (sebelumnya "unknown").
 - Tes: `test/features/mission/offline_sync_test.dart` (offline → antrean → masih offline → online → tersimpan sekali dengan foto dan refleksi → diulang tidak dobel), golden `50-abadikan-offline`.
 
-### Belum: pembayaran (butuh keputusan, kondisi B dan C)
+### Selesai di kode: pembayaran (layar 38)
 
-Paket `in_app_purchase` di luar daftar izin, dan butuh akun toko milik Nic. Lihat titik berhenti.
+Disetujui Nic: paket `in_app_purchase ^3.3.1`, Product ID `miro_plus_monthly` dan `miro_plus_yearly`, Android dulu, secrets di staging.
+
+- **Toko** `lib/data/billing/`: `BillingStore` (antarmuka), `InAppBillingStore` (Play/App Store), `SupabasePurchaseVerifier`, plus versi Fake untuk tes dan galeri. `applicationUserName` = uid, jadi server bisa memastikan pembelian milik akun itu.
+- **Alur** `lib/features/settings/billing_controller.dart`: beli → toko → **server memverifikasi** → baru ditandai selesai (acknowledge) → akun dimuat ulang. Gagal verifikasi karena offline: pembelian tidak ditandai selesai, toko mengirim ulang saat app dibuka (pendengar hidup sejak `MyApp`). Aksi ganda diabaikan. Harga dari toko, harga contoh sebagai cadangan.
+- **Paket hanya diubah server**: migrasi `0015_v2_subscriptions.sql` (trigger `parents_guard_plan`: klien tidak bisa mengubah `plan`, `plan_source`, `plan_expires_at`, `trial_ends_at`; akun baru dari klien selalu Gratis; tabel `subscriptions` hanya bisa dibaca pemiliknya). Edge Function `supabase/functions/verify-purchase/` (Google Play `subscriptionsv2`, App Store `verifyReceipt`; satu pembelian tidak bisa dipakai dua akun; pengguna `legacy` tidak pernah turun).
+- **Uji coba 7 hari**: diatur di toko sebagai penawaran gratis pada basis langganan. Server mencatat `trial_ends_at`; layar 38 menampilkan "Uji coba gratis sampai {tanggal}". Langganan yang lewat masa berlakunya dibaca Gratis di app, juga dari cache offline.
+- **Pengingat H-2**: dijadwalkan di Fase 9 bersama `flutter_local_notifications` (sudah disetujui), dari `trial_ends_at`.
+- Layar 38: tombol mulai uji coba memanggil toko, tautan "Pulihkan pembelian", syarat menyebut pembatalan di toko aplikasi (bukan Pengaturan).
+- Tes: `test/features/settings/billing_controller_test.dart` (9: harga, akun diteruskan, aksi ganda, verifikasi sebelum acknowledge, offline tidak di-acknowledge, batal, produk lain, paket habis/uji coba/legacy). SQL: 7 cek baru (46 total).
+
+### Langkah manual pembayaran (Nic)
+
+1. **Play Console**: buat langganan `miro_plus_monthly` dan `miro_plus_yearly`, masing-masing basis langganan + penawaran **uji coba gratis 7 hari** (eligibility: pelanggan baru). Unggah build ke jalur uji internal; tambahkan akun penguji lisensi.
+2. **Service account**: Google Cloud → buat service account + kunci JSON → Play Console > Pengguna dan izin → undang email service account dengan izin lihat data keuangan dan kelola pesanan.
+3. **App Store Connect** (nanti, iOS): grup langganan dengan dua produk yang sama + penawaran pengantar gratis 1 minggu; salin shared secret aplikasi.
+4. **Supabase staging**: terapkan migrasi 0000 sampai 0015, lalu `supabase functions deploy verify-purchase` dan secrets: `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SERVICE_ACCOUNT` (isi JSON), `APPLE_SHARED_SECRET`, `APPLE_BUNDLE_ID`.
+5. Uji di HP dengan akun penguji: beli → paket aktif; batal di Play → paket kembali Gratis setelah masa berlaku; mode pesawat saat bayar → paket aktif setelah online.
+6. Setelah stabil: notifikasi real-time Google Play (Pub/Sub) agar perpanjangan/pembatalan tercatat tanpa menunggu app dibuka (belum dibuat).
 
 ### Checklist SECURITY_PRIVACY §11
 
@@ -480,7 +497,8 @@ Paket `in_app_purchase` di luar daftar izin, dan butuh akun toko milik Nic. Liha
 ### Lain-lain
 
 - `onboarding_page.dart` lama (1.400 baris, tidak dipakai sejak Fase 3) dihapus. Lint 63 → 37.
-- Tes: **366 hijau**.
+- `test/**/failures/` (keluaran golden gagal) sempat ter-commit; dihapus dan masuk `.gitignore`.
+- Tes: **377 hijau**. Lint 37.
 
 ---
 
@@ -571,6 +589,9 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 | K46 | 8 | Status offline dideteksi dari kegagalan permintaan, tanpa `connectivity_plus`. | PERFORMANCE §7; tidak perlu paket baru. |
 | K47 | 8 | Sesi offline langsung menampilkan perayaan dari hasil pratinjau; data server menyusul saat sinkron. | Pengguna tidak terhambat di tengah momen anak (QA §5). |
 | K48 | 8 | Cache data di HP per uid (akun, anak, peran, misi, log). | Bisa dipakai offline; akun lain di HP yang sama tidak membacanya. Data tetap di penyimpanan privat app. |
+| K49 | 8 | Paket hanya diubah server; trigger di database, bukan hanya RLS. | Kolom `parents` lain tetap boleh ditulis klien; trigger mengunci hanya kolom paket. |
+| K50 | 8 | Pembelian di-acknowledge setelah server memverifikasi. | Pembelian yang gagal diverifikasi dikirim ulang toko; Google mengembalikan dana bila tidak di-acknowledge 3 hari, jadi pengguna tidak rugi. |
+| K51 | 8 | Pengingat uji coba H-2 dipindah ke Fase 9. | Butuh notifikasi lokal yang dipasang di Fase 9. |
 
 ---
 

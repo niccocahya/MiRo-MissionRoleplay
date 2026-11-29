@@ -21,13 +21,14 @@
 | `0012_v2_child_avatar_color.sql` | `children.avatar_color` (0 sampai 5, nullable) | Ya, kolom nullable |
 | `0013_v2_account_members_view.sql` | RPC `account_members_view()`: anggota akun + nama, hanya untuk sesama anggota | Ya, hanya fungsi baru |
 | `0014_v2_complete_class_run.sql` | RPC `complete_class_run()`: sesi kelas Guru (jumlah hadir, kelompok, tanpa data siswa), XP ke kelas, idempoten; kolom `mission_runs.teacher_feeling` | Ya, kolom nullable + fungsi baru |
+| `0015_v2_subscriptions.sql` | Langganan: kolom `parents.plan_expires_at`, `trial_ends_at`; tabel `subscriptions` (baca sendiri, tulis hanya server); trigger `parents_guard_plan` mengunci kolom paket dari klien, akun baru selalu Gratis | Ya, kolom nullable + tabel + trigger; `legacy` tidak tersentuh |
 | `0099_…` (belum ditulis) | Pencabutan kebijakan lama, **hanya** setelah tes lintas akun lulus di staging dengan baseline asli | Butuh nama kebijakan produksi |
 
 Setiap file punya bagian **Rollback** di bawahnya.
 
 ## Sudah diuji (lokal, di atas baseline produksi)
 
-`supabase/tests/run_tests.cjs` menjalankan stub layanan Supabase (`tests/stub_legacy_schema.sql`: auth, storage, peran), lalu `0000_baseline.sql` (skema produksi asli), data lama contoh berbentuk produksi (id misi uuid, langkah `CHEF/M{n}_1.PNG`), semua migrasi, lalu 39 cek: backfill H1/H2/H7/H8/H11, RPC memberi XP identik dengan `test/data/repositories_test.dart` (Rafi +30, Nara +25), idempotensi `run_id`, replay tanpa XP, poin skill dari data lama berbentuk teks, RLS lintas akun, undangan pendamping sekali pakai, pendamping tidak bisa menghapus anak, aturan ikan dan pembeku.
+`supabase/tests/run_tests.cjs` menjalankan stub layanan Supabase (`tests/stub_legacy_schema.sql`: auth, storage, peran), lalu `0000_baseline.sql` (skema produksi asli), data lama contoh berbentuk produksi (id misi uuid, langkah `CHEF/M{n}_1.PNG`), semua migrasi, lalu 46 cek: backfill H1/H2/H7/H8/H11, RPC memberi XP identik dengan `test/data/repositories_test.dart` (Rafi +30, Nara +25), idempotensi `run_id`, replay tanpa XP, poin skill dari data lama berbentuk teks, RLS lintas akun, undangan pendamping sekali pakai, pendamping tidak bisa menghapus anak, aturan ikan dan pembeku, sesi kelas, paket hanya diubah server.
 
 ```bash
 # PGlite (Postgres 16 WASM) dipasang di luar repo:

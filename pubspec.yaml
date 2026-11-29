@@ -49,6 +49,7 @@ dependencies:
   flutter_image_compress: ^2.5.1
   sentry_flutter: ^9.30.2
   google_mlkit_face_detection: ^0.14.0
+  in_app_purchase: ^3.3.1
 
 # ==================== DEV DEPENDENCIES ====================
 dev_dependencies:
