@@ -10,6 +10,7 @@ import '../../core/router/routes.dart';
 import '../../core/theme/miro_tokens.dart';
 import '../../data/models/models.dart';
 import '../../shared/icons/badge_hex.dart';
+import '../../shared/widgets/dashed.dart';
 import '../../shared/widgets/layout/miro_layout.dart';
 import '../../shared/widgets/layout/miro_nav.dart';
 import '../../shared/widgets/miro_button.dart';
@@ -100,12 +101,30 @@ class _NewBadgePageState extends ConsumerState<NewBadgePage> {
       navy: true,
       visual: Column(
         children: [
-          MiroPopIn(
-            key: ValueKey(_i),
-            child: BadgeHex(
-              tier: award.tier,
-              icon: badgeIcon(award.badgeId),
-              size: 150,
+          // Desain 31: lencana di tengah cincin halo amber (240 px).
+          SizedBox.square(
+            dimension: 240,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned.fill(
+                  child: DashedBorder(
+                    color: MiroColors.amber500.withValues(alpha: .45),
+                    radius: 120,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+                _halo(200, .08),
+                _halo(160, .18),
+                MiroPopIn(
+                  key: ValueKey(_i),
+                  child: BadgeHex(
+                    tier: award.tier,
+                    icon: badgeIcon(award.badgeId),
+                    size: 130,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: MiroSpace.x2),
@@ -158,4 +177,13 @@ class _NewBadgePageState extends ConsumerState<NewBadgePage> {
       ),
     );
   }
+
+  Widget _halo(double size, double alpha) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: MiroColors.amber500.withValues(alpha: alpha),
+        ),
+      );
 }
