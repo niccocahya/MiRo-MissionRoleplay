@@ -27,9 +27,6 @@ abstract final class Routes {
   static const home = adventure;
   static const search = '/adventure/search';
 
-  /// Perkembangan anak. Sampai layar 20 selesai (Fase 6) masih layar
-  /// Progres lama (PDF laporan tetap ada, B11).
-  static const progress = '/progress';
   static const notificationsList = '/notifications';
 
   static String participants(String missionId) =>

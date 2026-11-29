@@ -20,4 +20,4 @@ dart run tool/check_lint_baseline.dart
 
 Skrip ini menjalankan `flutter analyze`, menghitung temuan, dan gagal jika jumlahnya melebihi angka **Batas** di bawah atau jika ada `warning`/`error`. CI menjalankan skrip yang sama.
 
-Batas: 221
+Batas: 63

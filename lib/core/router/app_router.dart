@@ -42,7 +42,6 @@ import '../../features/setup/goal_and_notifications_pages.dart';
 import '../../features/setup/more_children_page.dart';
 import 'routes.dart';
 import '../../features/identify/identify_page.dart';
-import '../../features/progress/progress_page.dart';
 import '../../features/help/help_center_page.dart';
 import '../../features/profile/child_edit_page.dart';
 import '../../features/profile/children_page.dart';
@@ -268,14 +267,6 @@ final GoRouter router = GoRouter(
     // Rute lama Beranda/Misi (B2) → Petualangan.
     GoRoute(path: '/home', redirect: (context, state) => Routes.adventure),
     GoRoute(path: '/missions', redirect: (context, state) => Routes.adventure),
-    // Progres lama bukan tab lagi; tetap bisa dibuka sampai layar 20 jadi.
-    GoRoute(
-      path: Routes.progress,
-      pageBuilder: (context, state) => appPage(
-        key: state.pageKey,
-        child: const LegacyPageWithBack(child: ProgressPage()),
-      ),
-    ),
     GoRoute(
       path: Routes.search,
       pageBuilder: (context, state) =>
@@ -396,7 +387,7 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: Routes.growth,
       redirect: (context, state) =>
-          state.extra is ChildProfile ? null : Routes.progress,
+          state.extra is ChildProfile ? null : Routes.profile,
       pageBuilder: (context, state) => appPage(
         key: state.pageKey,
         child: GrowthPage(child: state.extra! as ChildProfile),

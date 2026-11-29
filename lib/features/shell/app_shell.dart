@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/providers/data_providers.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/miro_tokens.dart';
-import '../../shared/widgets/layout/miro_layout.dart';
 import '../../shared/widgets/layout/miro_nav.dart';
 import '../../shared/widgets/miro_avatar.dart';
 
@@ -40,34 +39,6 @@ class AppShell extends ConsumerWidget {
           initial: initial,
           background: active ? MiroColors.coral100 : MiroColors.navy100,
           initialColor: active ? MiroColors.coral700 : MiroColors.navy700,
-        ),
-      ),
-    );
-  }
-}
-
-/// Layar Progres lama sebagai halaman biasa (bukan tab lagi, B2) sampai
-/// Perkembangan anak (20) selesai. Fitur PDF laporan tetap ada (B11).
-class LegacyPageWithBack extends StatelessWidget {
-  const LegacyPageWithBack({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: MiroColors.app,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            MiroPageHeader(
-              onBack: () => context.canPop()
-                  ? context.pop()
-                  : context.go(Routes.adventure),
-            ),
-            Expanded(child: child),
-          ],
         ),
       ),
     );
