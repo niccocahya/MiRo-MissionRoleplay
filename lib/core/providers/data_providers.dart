@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/models/models.dart';
+import '../../data/repositories/account_actions.dart';
+import '../../data/repositories/companion_repository.dart';
 import '../../data/repositories/phase5_repositories.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/repositories/supabase_repositories.dart';
@@ -142,8 +144,7 @@ class MissionProgress {
       childIds.every((id) => perfect[id]?.contains(missionId) ?? false);
 
   /// Belum ada satu pun misi selesai (Beranda pengguna baru, 48).
-  bool get isNewUser =>
-      childIds.every((id) => completed[id]?.isEmpty ?? true);
+  bool get isNewUser => childIds.every((id) => completed[id]?.isEmpty ?? true);
 }
 
 final missionProgressProvider = FutureProvider<MissionProgress>((ref) async {
@@ -183,3 +184,9 @@ final momentsProvider = FutureProvider<List<Moment>>((ref) async {
       .watch(memoryRepositoryProvider)
       .moments([for (final k in kids) k.id]);
 });
+
+final accountActionsProvider =
+    Provider<AccountActions>((ref) => SupabaseAccountActions());
+
+final companionRepositoryProvider =
+    Provider<CompanionRepository>((ref) => SupabaseCompanionRepository());

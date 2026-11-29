@@ -43,8 +43,16 @@ import '../../features/setup/more_children_page.dart';
 import 'routes.dart';
 import '../../features/identify/identify_page.dart';
 import '../../features/progress/progress_page.dart';
-import '../../features/profile/profile_page.dart';
-import '../../features/notifications/notifications_page.dart';
+import '../../features/help/help_center_page.dart';
+import '../../features/profile/child_edit_page.dart';
+import '../../features/profile/children_page.dart';
+import '../../features/profile/companions_page.dart';
+import '../../features/profile/edit_profile_page.dart';
+import '../../features/profile/profile_home_page.dart';
+import '../../features/settings/privacy_page.dart';
+import '../../features/settings/settings_page.dart';
+import '../../features/notifications/inbox_page.dart';
+import '../../features/settings/plans_page.dart';
 import '../../features/dev/gallery_page.dart';
 
 /// Tab navigasi bawah v2 (DECISIONS B2). Nama lama dipertahankan untuk
@@ -254,7 +262,7 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: Routes.notificationsList,
       pageBuilder: (context, state) =>
-          appPage(key: state.pageKey, child: const NotificationsPage()),
+          appPage(key: state.pageKey, child: const InboxPage()),
     ),
 
     // Rute lama Beranda/Misi (B2) → Petualangan.
@@ -395,6 +403,54 @@ final GoRouter router = GoRouter(
       ),
     ),
 
+    // ==================== FASE 6 ====================
+    GoRoute(
+      path: Routes.editProfile,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const EditProfilePage()),
+    ),
+    GoRoute(
+      path: Routes.plans,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const PlansPage()),
+    ),
+    GoRoute(
+      path: Routes.children,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const ChildrenPage()),
+    ),
+    GoRoute(
+      path: Routes.childEdit,
+      redirect: (context, state) =>
+          state.extra is ChildProfile ? null : Routes.children,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: ChildEditPage(child: state.extra! as ChildProfile),
+      ),
+    ),
+    GoRoute(
+      path: Routes.companions,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const CompanionsPage()),
+    ),
+    GoRoute(
+      path: Routes.settings,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const SettingsPage()),
+      routes: [
+        GoRoute(
+          path: 'privacy',
+          pageBuilder: (context, state) =>
+              appPage(key: state.pageKey, child: const PrivacyPage()),
+        ),
+        GoRoute(
+          path: 'help',
+          pageBuilder: (context, state) =>
+              appPage(key: state.pageKey, child: const HelpCenterPage()),
+        ),
+      ],
+    ),
+
     // ==================== TAB UTAMA (B2) ====================
     ShellRoute(
       builder: (context, state, child) =>
@@ -429,7 +485,7 @@ final GoRouter router = GoRouter(
           pageBuilder: (context, state) => appTabPage(
             key: state.pageKey,
             tabIndex: 3,
-            child: const ProfilePage(),
+            child: const ProfileHomePage(),
           ),
         ),
       ],

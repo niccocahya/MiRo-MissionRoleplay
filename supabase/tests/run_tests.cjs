@@ -193,6 +193,12 @@ async function main() {
   try { await as(db, A, () => db.query(`select public.open_daily_chest()`)); } catch (e) { twice = /chest_already_opened/.test(e.message); }
   check('peti hanya sekali sehari', twice);
 
+  console.log('10. Daftar anggota (0013)');
+  const membersA = (await as(db, A, () => db.query(`select * from public.account_members_view('${A}')`))).rows;
+  check('pemilik melihat dirinya dan pendamping dengan nama', membersA.length === 2 && membersA[0].role === 'owner' && membersA[0].full_name === 'Dinda', membersA);
+  const membersByB = (await as(db, B, () => db.query(`select * from public.account_members_view('${A}')`))).rows;
+  check('akun lain tidak bisa melihat anggota A', membersByB.length === 0, membersByB);
+
   console.log(failures === 0 ? '\nSEMUA LULUS' : `\n${failures} GAGAL`);
   process.exit(failures === 0 ? 0 : 1);
 }

@@ -50,6 +50,17 @@ abstract final class Routes {
   static const certificate = '/badges/certificate';
   static const growth = '/growth';
 
+  // Fase 6
+  static const editProfile = '/profile/edit';
+  static const settings = '/settings';
+  static const privacy = '/settings/privacy';
+  static const plans = '/plans';
+  static const children = '/profile/children';
+  static const childEdit = '/profile/children/edit';
+  static const companions = '/profile/companions';
+  static const help = '/settings/help';
+
+
 
   static String forDestination(AuthDestination d) => switch (d) {
         AuthDestination.language => language,

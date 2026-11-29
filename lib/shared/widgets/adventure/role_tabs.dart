@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../core/l10n/tr.dart';
 import '../../../core/theme/miro_tokens.dart';
 import '../mascot/mascot.dart';
 import '../miro_pressable.dart';
@@ -11,11 +13,15 @@ class RoleTabItem {
     required this.id,
     required this.label,
     required this.role,
+    this.locked = false,
   });
 
   final String id;
   final String label;
   final MiroRole role;
+
+  /// Paket Gratis (HANDOFF 46): gambar pudar + lencana gembok.
+  final bool locked;
 }
 
 /// Tab peran (DESIGN_SYSTEM §7.12): thumbnail 64 berisi Mink berkostum,
@@ -92,36 +98,63 @@ class _RoleTab extends StatelessWidget {
     return Semantics(
       selected: active,
       button: true,
-      label: item.label,
+      label: item.locked
+          ? '${item.label}, ${context.tr('home.statusLocked')}'
+          : item.label,
       excludeSemantics: true,
       child: SizedBox(
         width: 64,
         child: Column(
           children: [
-            MiroPressable(
-              onTap: onTap,
-              radius: MiroRadius.xl,
-              color: role.soft,
-              lip: active ? MiroLip.card : MiroLip.iconButton,
-              lipColor: active ? role.lip : MiroColors.navy200,
-              border: Border.all(
-                color: active ? role.base : MiroColors.navy200,
-                width: active ? 3 : 2,
-              ),
-              excludeChildSemantics: true,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(MiroRadius.xl - 3),
-                child: SizedBox(
-                  width: 58,
-                  height: 58,
-                  child: Image.asset(
-                    MascotPose.winFor(role).asset,
-                    fit: BoxFit.cover,
-                    alignment: const Alignment(0, -0.76),
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                MiroPressable(
+                  onTap: onTap,
+                  radius: MiroRadius.xl,
+                  color: role.soft,
+                  lip: active ? MiroLip.card : MiroLip.iconButton,
+                  lipColor: active ? role.lip : MiroColors.navy200,
+                  border: Border.all(
+                    color: active ? role.base : MiroColors.navy200,
+                    width: active ? 3 : 2,
+                  ),
+                  excludeChildSemantics: true,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(MiroRadius.xl - 3),
+                    child: SizedBox(
+                      width: 58,
+                      height: 58,
+                      child: Image.asset(
+                        MascotPose.winFor(role).asset,
+                        opacity: AlwaysStoppedAnimation(item.locked ? 0.6 : 1),
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(0, -0.76),
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                if (item.locked)
+                  Positioned(
+                    right: -4,
+                    top: -4,
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: MiroColors.amber500,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: MiroColors.white, width: 2),
+                      ),
+                      child: Icon(
+                        PhosphorIcons.lock(PhosphorIconsStyle.bold),
+                        size: 12,
+                        color: MiroColors.navy900,
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 6),
             Text(

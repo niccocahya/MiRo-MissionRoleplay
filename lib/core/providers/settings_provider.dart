@@ -11,23 +11,43 @@ import '../theme/miro_tokens.dart';
 /// `ttsSpeedProvider`) supaya layar lama tidak terganggu.
 @immutable
 class MiroSettings {
-  const MiroSettings({this.reduceMotion, this.haptics = true});
+  const MiroSettings({
+    this.reduceMotion,
+    this.haptics = true,
+    this.voice = true,
+    this.photos = true,
+  });
 
   /// `null` = ikut pengaturan sistem (default). `true`/`false` = dipilih
   /// sendiri oleh pengguna di Pengaturan.
   final bool? reduceMotion;
   final bool haptics;
 
-  MiroSettings copyWith({bool? Function()? reduceMotion, bool? haptics}) =>
+  /// Tombol suara (TTS) di kartu langkah (Pengaturan 37 "Suara Mink").
+  final bool voice;
+
+  /// Simpan foto momen (Privasi 42). Mati = langkah Abadikan dilewati.
+  final bool photos;
+
+  MiroSettings copyWith({
+    bool? Function()? reduceMotion,
+    bool? haptics,
+    bool? voice,
+    bool? photos,
+  }) =>
       MiroSettings(
         reduceMotion: reduceMotion != null ? reduceMotion() : this.reduceMotion,
         haptics: haptics ?? this.haptics,
+        voice: voice ?? this.voice,
+        photos: photos ?? this.photos,
       );
 }
 
 class SettingsNotifier extends Notifier<MiroSettings> {
   static const _kReduceMotion = 'settings.reduce_motion';
   static const _kHaptics = 'settings.haptics';
+  static const _kVoice = 'settings.voice';
+  static const _kPhotos = 'settings.photos';
 
   @override
   MiroSettings build() {
@@ -40,6 +60,8 @@ class SettingsNotifier extends Notifier<MiroSettings> {
     state = MiroSettings(
       reduceMotion: prefs.getBool(_kReduceMotion),
       haptics: prefs.getBool(_kHaptics) ?? true,
+      voice: prefs.getBool(_kVoice) ?? true,
+      photos: prefs.getBool(_kPhotos) ?? true,
     );
   }
 
@@ -52,6 +74,18 @@ class SettingsNotifier extends Notifier<MiroSettings> {
     } else {
       await prefs.setBool(_kReduceMotion, value);
     }
+  }
+
+  Future<void> setPhotos(bool value) async {
+    state = state.copyWith(photos: value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kPhotos, value);
+  }
+
+  Future<void> setVoice(bool value) async {
+    state = state.copyWith(voice: value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kVoice, value);
   }
 
   Future<void> setHaptics(bool value) async {
