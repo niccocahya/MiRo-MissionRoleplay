@@ -147,7 +147,7 @@ class FreezeShop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MiroCard(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
           Container(
@@ -173,7 +173,7 @@ class FreezeShop extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.tr('freeze.title'), style: MiroText.title),
+                Text(context.tr('freeze.title'), style: MiroText.cardTitle),
                 Text(
                   context.tr('freeze.body', args: {'n': owned}),
                   style: MiroText.label.copyWith(color: MiroColors.ink2),

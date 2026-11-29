@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../core/l10n/tr.dart';
 import '../../core/providers/data_providers.dart';
@@ -187,7 +186,7 @@ class _MomentDetailPageState extends ConsumerState<MomentDetailPage> {
                 MiroPill(
                   label: context.tr('moment.xp', args: {'n': m.xp}),
                   tone: MiroPillTone.amber,
-                  icon: PhosphorIcons.star(PhosphorIconsStyle.fill),
+                  size: MiroPillSize.m,
                 ),
               for (final e in m.skills.entries)
                 MiroPill(
@@ -195,7 +194,8 @@ class _MomentDetailPageState extends ConsumerState<MomentDetailPage> {
                     'detail.skill',
                     args: {'skill': context.skillLabel(e.key), 'n': e.value},
                   ),
-                  tone: MiroPillTone.sky,
+                  tone: MiroPillTone.green,
+                  size: MiroPillSize.m,
                 ),
               if (mission != null)
                 MiroPill(
@@ -203,7 +203,8 @@ class _MomentDetailPageState extends ConsumerState<MomentDetailPage> {
                     'moment.minutes',
                     args: {'n': mission.durationMinutes},
                   ),
-                  icon: PhosphorIcons.timer(PhosphorIconsStyle.bold),
+                  tone: MiroPillTone.sky,
+                  size: MiroPillSize.m,
                 ),
             ],
           ),

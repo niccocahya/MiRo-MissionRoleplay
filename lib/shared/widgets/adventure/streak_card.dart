@@ -282,7 +282,7 @@ class NewUserStreakCard extends StatelessWidget {
                   children: [
                     Text(
                       context.tr('home.newTitle', args: {'name': childName}),
-                      style: MiroText.h2.copyWith(color: MiroColors.white),
+                      style: MiroText.h3.copyWith(color: MiroColors.white),
                     ),
                     const SizedBox(height: 6),
                     Text(

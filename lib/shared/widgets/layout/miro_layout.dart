@@ -211,7 +211,11 @@ class OnboardingShell extends StatelessWidget {
     this.footer,
     this.onBack,
     this.showBack = true,
+    this.plain = false,
   });
+
+  /// Latar polos app tanpa gradien (Daftar/Masuk 15).
+  final bool plain;
 
   final Widget body;
   final num step;
@@ -225,17 +229,17 @@ class OnboardingShell extends StatelessWidget {
     final bar = SegmentBar(
       current: step,
       steps: steps,
-      onMood: true,
+      onMood: !plain,
       semanticsLabel: context.tr(
         'onboarding.stepOf',
         args: {'n': step.floor(), 'total': steps},
       ),
     );
     return MiroScaffold(
-      background: MiroColors.sky300,
-      backgroundDecoration: const MoodBackground(),
+      background: plain ? MiroColors.app : MiroColors.sky300,
+      backgroundDecoration: plain ? null : const MoodBackground(),
       header: showBack
-          ? MiroPageHeader(onMood: true, onBack: onBack, center: bar)
+          ? MiroPageHeader(onMood: !plain, onBack: onBack, center: bar)
           : Padding(
               padding: EdgeInsets.fromLTRB(
                 screenGutter(context),

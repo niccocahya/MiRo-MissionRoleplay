@@ -120,7 +120,7 @@ class ProfileHomePage extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       context.tr('profile.children'),
-                      style: MiroText.h2,
+                      style: MiroText.h3,
                     ),
                   ),
                   MiroTextLink(

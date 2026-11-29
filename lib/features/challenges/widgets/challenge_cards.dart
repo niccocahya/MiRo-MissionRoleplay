@@ -51,7 +51,7 @@ class FishReward extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             '+$fish',
-            style: MiroText.title.copyWith(
+            style: MiroText.cardTitle.copyWith(
               color: light ? MiroColors.amber500 : MiroColors.amber800,
             ),
           ),
@@ -74,7 +74,7 @@ class QuestCard extends StatelessWidget {
     final done = progress >= quest.target;
     final kind = quest.kind.name;
     return MiroCard(
-      padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
           SizedBox(
@@ -119,7 +119,7 @@ class QuestCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.tr('quest.$kind'), style: MiroText.title),
+                Text(context.tr('quest.$kind'), style: MiroText.cardTitle),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -127,7 +127,7 @@ class QuestCard extends StatelessWidget {
                       child: MiroProgressBar(
                         value: progress / quest.target,
                         color: MiroColors.green500,
-                        height: 10,
+                        height: 8,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -165,7 +165,7 @@ class WeeklyCard extends StatelessWidget {
     const target = 3;
     return MiroCard(
       variant: MiroCardVariant.navy,
-      padding: const EdgeInsets.fromLTRB(14, 14, 16, 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Row(
         children: [
           Container(
@@ -190,7 +190,8 @@ class WeeklyCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         context.tr('weekly.title'),
-                        style: MiroText.title.copyWith(color: MiroColors.white),
+                        style: MiroText.cardTitle
+                            .copyWith(color: MiroColors.white),
                       ),
                     ),
                     const FishReward(fish: 50, light: true),
@@ -204,7 +205,7 @@ class WeeklyCard extends StatelessWidget {
                         value: roles / target,
                         color: MiroColors.sky400,
                         track: MiroColors.navy700,
-                        height: 10,
+                        height: 8,
                       ),
                     ),
                     const SizedBox(width: 10),

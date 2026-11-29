@@ -85,7 +85,7 @@ class RewardSummary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.tr('participants.reward'), style: MiroText.title),
+          Text(context.tr('participants.reward'), style: MiroText.cardTitle),
           const SizedBox(height: MiroSpace.x3),
           Wrap(
             spacing: 8,
@@ -97,6 +97,7 @@ class RewardSummary extends StatelessWidget {
                   args: {'n': m.xpReward},
                 ),
                 tone: MiroPillTone.amber,
+                size: MiroPillSize.l,
                 icon: PhosphorIcons.star(PhosphorIconsStyle.fill),
               ),
               for (final e in m.skillsReward.entries)
@@ -109,6 +110,7 @@ class RewardSummary extends StatelessWidget {
                     },
                   ),
                   tone: MiroPillTone.sky,
+                  size: MiroPillSize.l,
                   icon: skillIcon(e.key),
                 ),
             ],

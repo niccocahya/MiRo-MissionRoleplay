@@ -126,7 +126,13 @@ class InboxPage extends ConsumerWidget {
               children: [
                 for (final g in groups.entries)
                   if (g.value.isNotEmpty) ...[
-                    Text(context.tr(g.key), style: MiroText.h3),
+                    Padding(
+                      padding: const EdgeInsets.only(left: MiroSpace.x1),
+                      child: Text(
+                        context.tr(g.key),
+                        style: MiroText.label.copyWith(color: MiroColors.ink3),
+                      ),
+                    ),
                     const SizedBox(height: MiroSpace.x2),
                     MiroCard(
                       padding: EdgeInsets.zero,
@@ -135,7 +141,9 @@ class InboxPage extends ConsumerWidget {
                           for (final (i, n) in g.value.indexed) ...[
                             if (i > 0)
                               const Divider(
-                                  height: 1, color: MiroColors.divider,),
+                                height: 1,
+                                color: MiroColors.divider,
+                              ),
                             _Item(item: n),
                           ],
                         ],
@@ -191,8 +199,7 @@ class _Item extends ConsumerWidget {
           );
         },
         child: Container(
-          color: item.isRead ? null : MiroColors.cream50,
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -212,37 +219,42 @@ class _Item extends ConsumerWidget {
                   children: [
                     Text(
                       title,
-                      style: MiroText.bodyStrong.copyWith(
+                      style: MiroText.cardTitle.copyWith(
                         fontWeight:
-                            item.isRead ? FontWeight.w700 : FontWeight.w900,
+                            item.isRead ? FontWeight.w800 : FontWeight.w900,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       id ? item.bodyId : item.bodyEn,
-                      style: MiroText.label.copyWith(color: MiroColors.ink2),
+                      style: MiroText.label.copyWith(
+                        color: MiroColors.ink2,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      time,
+                      style: MiroText.small.copyWith(color: MiroColors.ink3),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: MiroSpace.x2),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(time,
-                      style: MiroText.small.copyWith(color: MiroColors.ink3),),
-                  if (!item.isRead) ...[
-                    const SizedBox(height: 6),
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: const BoxDecoration(
-                        color: MiroColors.coral500,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ],
-                ],
+              // Titik belum dibaca (desain 54), sejajar judul.
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: SizedBox.square(
+                  dimension: 8,
+                  child: item.isRead
+                      ? null
+                      : const DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: MiroColors.coral500,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                ),
               ),
             ],
           ),

@@ -153,7 +153,7 @@ class _StreakCalendarSheetState extends State<StreakCalendarSheet> {
           const _Legend(),
           const SizedBox(height: MiroSpace.x4),
           MiroBanner(
-            tone: MiroBannerTone.info,
+            tone: MiroBannerTone.sky,
             icon: PhosphorIcons.snowflake(PhosphorIconsStyle.bold),
             title: d.freezes > 0
                 ? context.tr('streak.freezes', args: {'n': d.freezes})

@@ -13,8 +13,8 @@ import '../../shared/widgets/kid_avatar.dart';
 import '../../shared/widgets/layout/miro_layout.dart';
 import '../../shared/widgets/miro_card.dart';
 import '../../shared/widgets/miro_chip.dart';
+import '../../shared/widgets/mascot/mascot.dart';
 import '../../shared/widgets/miro_feedback.dart';
-import '../../shared/widgets/miro_icon_button.dart';
 import '../../shared/widgets/miro_list.dart';
 import '../../shared/widgets/miro_pressable.dart';
 
@@ -52,7 +52,9 @@ class ChildrenPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           MiroBanner(
-            icon: PhosphorIcons.info(PhosphorIconsStyle.bold),
+            bordered: true,
+            leading:
+                const MascotImage(pose: MascotPose.main, height: 56, width: 44),
             message: context.tr(
               'children.info',
               args: {'plan': planName, 'max': max},
@@ -133,10 +135,10 @@ class _ChildRow extends StatelessWidget {
     final likes = [for (final i in child.interests) interestLabel(context, i)];
     return MiroCard(
       onTap: () => context.push(Routes.growth, extra: child),
-      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
       child: Row(
         children: [
-          KidAvatar(child: child, size: 52),
+          KidAvatar(child: child, size: 48),
           const SizedBox(width: MiroSpace.x3),
           Expanded(
             child: Column(
@@ -155,18 +157,20 @@ class _ChildRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: MiroText.label.copyWith(color: MiroColors.ink2),
                 ),
-                const SizedBox(height: 6),
-                MiroPill(
-                  label: context
-                      .tr('profile.level', args: {'n': child.level.level}),
-                  tone: MiroPillTone.amber,
-                ),
               ],
             ),
           ),
-          MiroIconButton(
-            icon: PhosphorIcons.pencilSimple(PhosphorIconsStyle.bold),
-            label: context.tr('children.edit', args: {'name': child.name}),
+          const SizedBox(width: MiroSpace.x2),
+          // Desain 36: pil level di kanan, lalu pensil kecil (target 44).
+          MiroPill(
+            label: context.tr('profile.level', args: {'n': child.level.level}),
+            tone: MiroPillTone.amber,
+          ),
+          IconButton(
+            tooltip: context.tr('children.edit', args: {'name': child.name}),
+            iconSize: 18,
+            color: MiroColors.ink2,
+            icon: Icon(PhosphorIcons.pencilSimple(PhosphorIconsStyle.bold)),
             onPressed: () => context.push(Routes.childEdit, extra: child),
           ),
         ],

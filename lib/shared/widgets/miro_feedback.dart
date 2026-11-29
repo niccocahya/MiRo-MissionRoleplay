@@ -9,18 +9,21 @@ import '../../core/theme/miro_tokens.dart';
 import 'mascot/mascot.dart';
 import 'miro_button.dart';
 
-enum MiroBannerTone { info, success, warning, danger, cream }
+enum MiroBannerTone { sky, info, success, warning, danger, cream }
 
-/// Banner informasi (COMPONENTS §5.1; 42, 43, 50, 51). `info` = navy
-/// (mis. offline 50), `danger` diumumkan sebagai alert.
+/// Banner informasi (COMPONENTS §5.1). `sky` (bawaan) = biru muda seperti
+/// desain 08, 11, 36; `info` = navy khusus offline (50); `danger` diumumkan
+/// sebagai alert.
 class MiroBanner extends StatelessWidget {
   const MiroBanner({
     super.key,
     required this.message,
-    this.tone = MiroBannerTone.info,
+    this.tone = MiroBannerTone.sky,
     this.title,
     this.icon,
     this.action,
+    this.leading,
+    this.bordered = false,
   });
 
   final String message;
@@ -31,9 +34,21 @@ class MiroBanner extends StatelessWidget {
   /// Tombol/tautan di bawah pesan (mis. "Coba lagi").
   final Widget? action;
 
+  /// Pengganti ikon, mis. maskot kecil (36).
+  final Widget? leading;
+
+  /// Garis tepi 2 px dan radius kartu (36).
+  final bool bordered;
+
   @override
   Widget build(BuildContext context) {
     final (bg, fg, iconColor, defaultIcon) = switch (tone) {
+      MiroBannerTone.sky => (
+          MiroColors.sky50,
+          MiroColors.navy700,
+          MiroColors.sky700,
+          PhosphorIcons.info(PhosphorIconsStyle.bold),
+        ),
       MiroBannerTone.info => (
           MiroColors.navy900,
           MiroColors.white,
@@ -74,13 +89,18 @@ class MiroBanner extends StatelessWidget {
             const EdgeInsets.symmetric(horizontal: 14, vertical: MiroSpace.x3),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(MiroRadius.lg),
+          borderRadius:
+              BorderRadius.circular(bordered ? MiroRadius.xl : MiroRadius.lg),
+          border:
+              bordered ? Border.all(color: MiroColors.sky200, width: 2) : null,
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: leading != null
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
-            Icon(icon ?? defaultIcon, size: 20, color: iconColor),
-            const SizedBox(width: 10),
+            leading ?? Icon(icon ?? defaultIcon, size: 20, color: iconColor),
+            SizedBox(width: leading != null ? MiroSpace.x3 : 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

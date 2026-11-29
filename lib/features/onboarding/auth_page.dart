@@ -121,6 +121,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         : 'auth.titleLogin';
 
     return OnboardingShell(
+      plain: true,
       step: OnboardingSteps.auth,
       steps: OnboardingSteps.total,
       onBack: () => context.go(Routes.accountType),

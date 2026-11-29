@@ -252,6 +252,16 @@ abstract final class MiroText {
     fontWeight: FontWeight.w900,
     color: MiroColors.ink,
   );
+
+  /// Judul baris di kartu daftar (tantangan, pengaturan, notifikasi):
+  /// desain 15 px w900.
+  static const cardTitle = TextStyle(
+    fontFamily: family,
+    fontSize: 15,
+    height: 20 / 15,
+    fontWeight: FontWeight.w900,
+    color: MiroColors.ink,
+  );
   static const bodyLg = TextStyle(
     fontFamily: family,
     fontSize: 17,
