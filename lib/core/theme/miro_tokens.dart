@@ -319,6 +319,12 @@ abstract final class MiroMotion {
   static const grow = Duration(milliseconds: 900);
   static const celebrate = Duration(milliseconds: 1000);
 
+  /// Detak hitung mundur (kirim ulang link reset, 43).
+  static const countdownTick = Duration(seconds: 1);
+
+  /// Lama minimal splash sebelum lanjut otomatis (HANDOFF 14).
+  static const splash = Duration(milliseconds: 1800);
+
   /// Kilau skeleton melintas (DESIGN_SYSTEM §7.17).
   static const skeleton = Duration(milliseconds: 1200);
 

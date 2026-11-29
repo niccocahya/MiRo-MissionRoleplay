@@ -103,8 +103,9 @@ class SegmentBar extends StatelessWidget {
     this.semanticsLabel,
   });
 
-  final int current;
-  final int steps;
+  /// Boleh pecahan untuk sub-langkah (mis. 4,5 dari 7 di setup anak).
+  final num current;
+  final num steps;
   final bool onMood;
   final String? semanticsLabel;
 

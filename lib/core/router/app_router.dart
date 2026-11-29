@@ -10,7 +10,16 @@ import '../theme/app_colors.dart';
 import 'app_page_transition.dart';
 
 // Import semua halaman
-import '../../features/onboarding/onboarding_page.dart';
+import '../../features/onboarding/account_type_page.dart';
+import '../../features/onboarding/auth_page.dart';
+import '../../features/onboarding/forgot_password_page.dart';
+import '../../features/onboarding/language_page.dart';
+import '../../features/onboarding/splash_page.dart';
+import '../../features/setup/child_basic_page.dart';
+import '../../features/setup/child_preferences_pages.dart';
+import '../../features/setup/goal_and_notifications_pages.dart';
+import '../../features/setup/more_children_page.dart';
+import 'routes.dart';
 import '../../features/identify/identify_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/missions/missions_page.dart';
@@ -152,21 +161,105 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 // beberapa tempat dan slide di tempat lain.
 final GoRouter router = GoRouter(
   navigatorKey: rootNavigatorKey,
-  initialLocation: '/onboarding',
+  initialLocation: Routes.splash,
   errorBuilder: (context, state) => const _RouteNotFoundPage(),
   routes: [
+    // ==================== ONBOARDING v2 (Fase 3) ====================
     GoRoute(
-      path: '/onboarding',
+      path: Routes.splash,
       pageBuilder: (context, state) =>
-          appPage(key: state.pageKey, child: const OnboardingPage()),
+          appPage(key: state.pageKey, child: const SplashPage()),
     ),
     GoRoute(
-      path: '/identify',
+      path: Routes.language,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const LanguagePage()),
+    ),
+    GoRoute(
+      path: Routes.accountType,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const AccountTypePage()),
+    ),
+    GoRoute(
+      path: Routes.auth,
       pageBuilder: (context, state) => appPage(
         key: state.pageKey,
-        child: IdentifyPage(
-          isAddingChild: state.uri.queryParameters['mode'] == 'add',
+        child:
+            AuthPage(loginFirst: state.uri.queryParameters['mode'] == 'login'),
+      ),
+      routes: [
+        GoRoute(
+          path: 'forgot',
+          pageBuilder: (context, state) => appPage(
+            key: state.pageKey,
+            child: ForgotPasswordPage(
+              initialEmail: state.uri.queryParameters['email'] ?? '',
+            ),
+          ),
         ),
+      ],
+    ),
+    GoRoute(
+      path: Routes.setupChild,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const ChildBasicPage()),
+      routes: [
+        GoRoute(
+          path: 'interests',
+          pageBuilder: (context, state) =>
+              appPage(key: state.pageKey, child: const ChildInterestsPage()),
+        ),
+        GoRoute(
+          path: 'learning-style',
+          pageBuilder: (context, state) => appPage(
+              key: state.pageKey, child: const ChildLearningStylePage(),),
+        ),
+        GoRoute(
+          path: 'skills',
+          pageBuilder: (context, state) =>
+              appPage(key: state.pageKey, child: const ChildSkillsPage()),
+        ),
+      ],
+    ),
+    GoRoute(
+      path: Routes.moreChildren,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const MoreChildrenPage()),
+    ),
+    GoRoute(
+      path: Routes.dailyGoal,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const DailyGoalPage()),
+    ),
+    GoRoute(
+      path: Routes.notifications,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: const NotificationsPermissionPage(),
+      ),
+    ),
+    GoRoute(
+      path: Routes.setupClass,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: const ClassSetupPlaceholderPage(),
+      ),
+    ),
+
+    // ==================== RUTE LAMA (dialihkan) ====================
+    // Keluar akun di layar lama memanggil /onboarding: kembali ke Splash,
+    // yang menentukan layar berikutnya (ARCHITECTURE §3).
+    GoRoute(path: '/onboarding', redirect: (context, state) => Routes.splash),
+    // /identify?mode=add (tambah anak dari Profil lama) tetap memakai layar
+    // lama sampai Kelola anak v2 selesai (Fase 6); onboarding anak pertama
+    // dialihkan ke setup v2.
+    GoRoute(
+      path: '/identify',
+      redirect: (context, state) =>
+          state.uri.queryParameters['mode'] == 'add' ? null : Routes.setupChild,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: const IdentifyPage(isAddingChild: true),
       ),
     ),
 

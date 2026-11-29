@@ -129,6 +129,31 @@ class FakeChildRepository implements ChildRepository {
 
   @override
   Future<List<ChildProfile>> children() async => data.children;
+
+  /// Jumlah percobaan gagal sebelum berhasil (tes alur coba lagi).
+  int failTimes = 0;
+
+  @override
+  Future<String> createChild(NewChild child, {String? existingId}) async {
+    if (failTimes > 0) {
+      failTimes--;
+      throw const AppException(AppErrorCode.offline);
+    }
+    final id = existingId ?? 'child-${data.children.length + 1}';
+    data.children = [
+      ...data.children,
+      ChildProfile(
+        id: id,
+        name: child.name,
+        age: child.age,
+        colorIndex: child.colorIndex,
+        interests: child.interests,
+        learningStyles: child.learningStyles,
+        focusSkills: child.focusSkills,
+      ),
+    ];
+    return id;
+  }
 }
 
 class FakeMissionRepository implements MissionRepository {
@@ -249,12 +274,24 @@ MissionData _m(
 /// Misi contoh dari HANDOFF 02 (judul selain yang sudah ada di data asli
 /// adalah contoh, bukan konten final).
 final kDemoMissions = <MissionData>[
-  _m('doctor_1', 'doctor', 'Kuman Takut Sabun',
-      skills: const {'cognitive': 3, 'empathy': 2, 'motoric': 1},),
-  _m('doctor_2', 'doctor', 'Detak Jantung Boneka',
-      skills: const {'empathy': 3},),
-  _m('doctor_3', 'doctor', 'Klinik Boneka',
-      skills: const {'empathy': 2, 'literacy': 1},),
+  _m(
+    'doctor_1',
+    'doctor',
+    'Kuman Takut Sabun',
+    skills: const {'cognitive': 3, 'empathy': 2, 'motoric': 1},
+  ),
+  _m(
+    'doctor_2',
+    'doctor',
+    'Detak Jantung Boneka',
+    skills: const {'empathy': 3},
+  ),
+  _m(
+    'doctor_3',
+    'doctor',
+    'Klinik Boneka',
+    skills: const {'empathy': 2, 'literacy': 1},
+  ),
   _m('doctor_4', 'doctor', 'Perban Pahlawan', skills: const {'motoric': 3}),
   _m('doctor_5', 'doctor', 'Hari Dokter', capstone: true, minutes: 30),
   _m('chef_1', 'chef', 'Salad Pelangi', skills: const {'cognitive': 2}),
@@ -276,28 +313,56 @@ final kDemoMissions = <MissionData>[
       'Topping',
     ],
   ),
-  _m('chef_4', 'chef', 'Jus Tiga Warna',
-      skills: const {'cognitive': 2, 'motoric': 1},),
+  _m(
+    'chef_4',
+    'chef',
+    'Jus Tiga Warna',
+    skills: const {'cognitive': 2, 'motoric': 1},
+  ),
   _m('chef_5', 'chef', 'Piknik Koki', capstone: true, minutes: 30),
-  _m('artist_1', 'artist', 'Cap Jari Warna-warni',
-      skills: const {'creativity': 3},),
-  _m('artist_2', 'artist', 'Jalan-jalan Kolase Alam',
-      skills: const {'creativity': 2, 'motoric': 1},),
+  _m(
+    'artist_1',
+    'artist',
+    'Cap Jari Warna-warni',
+    skills: const {'creativity': 3},
+  ),
+  _m(
+    'artist_2',
+    'artist',
+    'Jalan-jalan Kolase Alam',
+    skills: const {'creativity': 2, 'motoric': 1},
+  ),
   _m('artist_3', 'artist', 'Topeng Kertas', skills: const {'creativity': 3}),
   _m('artist_4', 'artist', 'Lukis Batu', skills: const {'creativity': 2}),
   _m('artist_5', 'artist', 'Pameran Mini', capstone: true, minutes: 30),
-  _m('teacher_1', 'teacher', 'Mengajari Mainan',
-      skills: const {'literacy': 2, 'empathy': 1},),
+  _m(
+    'teacher_1',
+    'teacher',
+    'Mengajari Mainan',
+    skills: const {'literacy': 2, 'empathy': 1},
+  ),
   _m('teacher_2', 'teacher', 'Kelas Huruf', skills: const {'literacy': 3}),
-  _m('teacher_3', 'teacher', 'Dongeng Boneka',
-      skills: const {'literacy': 2, 'empathy': 2},),
+  _m(
+    'teacher_3',
+    'teacher',
+    'Dongeng Boneka',
+    skills: const {'literacy': 2, 'empathy': 2},
+  ),
   _m('teacher_4', 'teacher', 'Kuis Hewan', skills: const {'cognitive': 2}),
   _m('teacher_5', 'teacher', 'Hari Guru Kecil', capstone: true, minutes: 30),
-  _m('athlete_1', 'athlete', 'Lari Estafet Bantal',
-      skills: const {'motoric': 3},),
+  _m(
+    'athlete_1',
+    'athlete',
+    'Lari Estafet Bantal',
+    skills: const {'motoric': 3},
+  ),
   _m('athlete_2', 'athlete', 'Yoga Hewan', skills: const {'motoric': 2}),
   _m('athlete_3', 'athlete', 'Lempar Tangkap', skills: const {'motoric': 3}),
-  _m('athlete_4', 'athlete', 'Lompat Melewati Warna',
-      skills: const {'motoric': 2, 'cognitive': 1},),
+  _m(
+    'athlete_4',
+    'athlete',
+    'Lompat Melewati Warna',
+    skills: const {'motoric': 2, 'cognitive': 1},
+  ),
   _m('athlete_5', 'athlete', 'Olimpiade Rumah', capstone: true, minutes: 30),
 ];

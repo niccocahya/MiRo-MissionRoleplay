@@ -214,7 +214,7 @@ class OnboardingShell extends StatelessWidget {
   });
 
   final Widget body;
-  final int step;
+  final num step;
   final int steps;
   final Widget? footer;
   final VoidCallback? onBack;
@@ -228,7 +228,7 @@ class OnboardingShell extends StatelessWidget {
       onMood: true,
       semanticsLabel: context.tr(
         'onboarding.stepOf',
-        args: {'n': step, 'total': steps},
+        args: {'n': step.floor(), 'total': steps},
       ),
     );
     return MiroScaffold(
