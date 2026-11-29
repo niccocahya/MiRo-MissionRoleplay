@@ -103,7 +103,9 @@ class _MoreChildrenPageState extends ConsumerState<MoreChildrenPage> {
                 Row(
                   children: [
                     MiroAvatar(
-                        size: 52, background: kAvatarColors[draft.colorIndex],),
+                      size: 52,
+                      background: kAvatarColors[draft.colorIndex],
+                    ),
                     const SizedBox(width: MiroSpace.x3),
                     Expanded(
                       child: Text(
@@ -134,7 +136,9 @@ class _MoreChildrenPageState extends ConsumerState<MoreChildrenPage> {
           const SizedBox(height: MiroSpace.x3),
           if (_saving)
             MiroBanner(
-                tone: MiroBannerTone.info, message: context.tr('more.saving'),)
+              tone: MiroBannerTone.info,
+              message: context.tr('more.saving'),
+            )
           else if (_failed)
             MiroBanner(
               tone: MiroBannerTone.danger,
@@ -195,11 +199,16 @@ class _DashedAdd extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(PhosphorIcons.plus(PhosphorIconsStyle.bold),
-                size: 20, color: MiroColors.ink2,),
+            Icon(
+              PhosphorIcons.plus(PhosphorIconsStyle.bold),
+              size: 20,
+              color: MiroColors.ink2,
+            ),
             const SizedBox(width: MiroSpace.x2),
-            Text(label,
-                style: MiroText.bodyStrong.copyWith(color: MiroColors.ink2),),
+            Text(
+              label,
+              style: MiroText.bodyStrong.copyWith(color: MiroColors.ink2),
+            ),
           ],
         ),
       ),

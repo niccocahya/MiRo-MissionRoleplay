@@ -5,12 +5,21 @@ import '../../core/l10n/tr.dart';
 import '../../core/theme/miro_tokens.dart';
 import '../../data/repositories/class_repository.dart';
 import '../widgets/dashed.dart';
-import '../widgets/miro_avatar.dart';
 import '../widgets/miro_pressable.dart';
 import '../widgets/miro_sheet.dart';
 import '../widgets/radio_card.dart';
 
 /// Lingkaran bintang berwarna kelas (12, 52).
+/// Warna kelas (desain 29): solid, dari warna peran + amber.
+final kClassColors = [
+  MiroRole.doctor.base,
+  MiroRole.chef.base,
+  MiroRole.artist.base,
+  MiroRole.teacher.base,
+  MiroRole.athlete.base,
+  MiroColors.amber500,
+];
+
 class ClassBadge extends StatelessWidget {
   const ClassBadge({super.key, required this.colorIndex, this.size = 44});
 
@@ -23,12 +32,12 @@ class ClassBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: kAvatarColors[colorIndex % kAvatarColors.length],
+        color: kClassColors[colorIndex % kClassColors.length],
         shape: BoxShape.circle,
       ),
       child: Icon(
         PhosphorIcons.star(PhosphorIconsStyle.fill),
-        color: MiroRole.teacher.lip,
+        color: MiroColors.white,
         size: size * 0.45,
       ),
     );

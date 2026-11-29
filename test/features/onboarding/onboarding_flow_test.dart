@@ -15,6 +15,7 @@ import 'package:miro_app/features/onboarding/splash_page.dart';
 import 'package:miro_app/features/setup/child_basic_page.dart';
 import 'package:miro_app/features/setup/child_preferences_pages.dart';
 import 'package:miro_app/features/setup/goal_and_notifications_pages.dart';
+import 'package:miro_app/features/setup/notifications_permission_page.dart';
 import 'package:miro_app/features/setup/more_children_page.dart';
 import 'package:miro_app/features/setup/setup_draft.dart';
 import 'package:shared_preferences/shared_preferences.dart';

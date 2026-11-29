@@ -109,15 +109,19 @@ class _MultiPickPageState extends State<MultiPickPage> {
           Row(
             children: [
               Expanded(
-                child: Text(widget.hint,
-                    style: MiroText.label.copyWith(color: MiroColors.ink2),),
+                child: Text(
+                  widget.hint,
+                  style: MiroText.label.copyWith(color: MiroColors.ink2),
+                ),
               ),
               Semantics(
                 liveRegion: true,
                 child: Text(
                   widget.counter,
                   style: MiroText.label.copyWith(
-                      color: MiroColors.navy700, fontWeight: FontWeight.w900,),
+                    color: MiroColors.navy700,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ],
