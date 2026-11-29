@@ -6,13 +6,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/constants/skills.dart';
+import '../../core/game/quests.dart';
 import '../../core/game/streak.dart';
 import '../../core/services/crash_reporting.dart';
+import '../../core/utils/miro_date.dart';
 import '../models/json_read.dart';
 import 'supabase_repository.dart';
 import '../models/models.dart';
+import 'phase5_repositories.dart';
 import 'repositories.dart';
 import 'run_math.dart';
+
+part 'supabase_phase5.dart';
 
 /// Implementasi Supabase (ARCHITECTURE §5).
 ///
@@ -179,7 +184,15 @@ int _naturalCompare(String a, String b) {
 /// Urutan misi dalam peran + penetapan Misi Puncak (H8): jika data belum
 /// punya `is_capstone`, misi terakhir di peran itu adalah Puncak.
 List<MissionData> orderMissions(List<MissionData> missions) {
-  final sorted = [...missions]..sort((a, b) => _naturalCompare(a.id, b.id));
+  final sorted = [
+    for (final m in missions)
+      if (m.isActive) m,
+  ]..sort((a, b) {
+      final ka = a.orderKey, kb = b.orderKey;
+      if (ka != null && kb != null && ka != kb) return ka.compareTo(kb);
+      if ((ka == null) != (kb == null)) return ka == null ? 1 : -1;
+      return _naturalCompare(a.id, b.id);
+    });
   if (sorted.isEmpty || sorted.any((m) => m.isCapstone)) return sorted;
   return [...sorted.take(sorted.length - 1), sorted.last.asCapstone()];
 }
@@ -199,7 +212,9 @@ class SupabaseMissionRepository implements MissionRepository {
     final cached = _allMissions;
     if (cached != null) return cached;
     final rows = await _db.from('missions_master').select();
-    final parsed = rows.map(MissionData.fromJson).toList();
+    final parsed = [
+      for (final r in rows) _withImageUrls(MissionData.fromJson(r)),
+    ];
     final byRole = <String, List<MissionData>>{};
     for (final m in parsed) {
       byRole.putIfAbsent(m.roleId, () => []).add(m);
@@ -594,3 +609,34 @@ class _PartialChild extends AppException {
 
 /// Id anak yang sudah tersimpan sebagian dari [e], jika ada.
 String? partialChildId(Object e) => e is _PartialChild ? e.childId : null;
+
+/// Gambar langkah lama berupa path relatif di bucket publik `mission-assets`
+/// dengan nama file tidak konsisten; layar mencoba kandidat berurutan
+/// (sama seperti `SmartSupabaseImage` lama, plus `.PNG.jpg`).
+MissionData _withImageUrls(MissionData m) {
+  List<MissionStep> resolve(List<MissionStep> steps) => [
+        for (final s in steps)
+          s.withImages(missionImageCandidates(s.imageUrl, _publicAsset)),
+      ];
+  return m.withSteps(resolve(m.stepsId), resolve(m.stepsEn));
+}
+
+String _publicAsset(String path) =>
+    _db.storage.from('mission-assets').getPublicUrl(path);
+
+/// Kandidat URL untuk satu path gambar langkah.
+List<String> missionImageCandidates(
+  String? raw,
+  String Function(String path) publicUrl,
+) {
+  if (raw == null || raw.trim().isEmpty) return const [];
+  final p = raw.trim();
+  if (p.startsWith('http')) return [p];
+  final noExt =
+      p.replaceAll(RegExp(r'\.(png|jpe?g)$', caseSensitive: false), '');
+  return {
+    p,
+    '$noExt.jpg',
+    '$p.jpg',
+  }.map(publicUrl).toList();
+}

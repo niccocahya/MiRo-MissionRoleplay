@@ -30,17 +30,20 @@ void main() {
     test('sesi yang sama (2 anak) dihitung sekali', () {
       final m = minutesByDay([
         StreakActivity(
-            sessionKey: 'run1',
-            completedAt: DateTime.utc(2026, 11, 27, 3),
-            minutes: 15,),
+          sessionKey: 'run1',
+          completedAt: DateTime.utc(2026, 11, 27, 3),
+          minutes: 15,
+        ),
         StreakActivity(
-            sessionKey: 'run1',
-            completedAt: DateTime.utc(2026, 11, 27, 3),
-            minutes: 15,),
+          sessionKey: 'run1',
+          completedAt: DateTime.utc(2026, 11, 27, 3),
+          minutes: 15,
+        ),
         StreakActivity(
-            sessionKey: 'run2',
-            completedAt: DateTime.utc(2026, 11, 27, 5),
-            minutes: 10,),
+          sessionKey: 'run2',
+          completedAt: DateTime.utc(2026, 11, 27, 5),
+          minutes: 10,
+        ),
       ]);
       expect(m[d(11, 27)], 25);
     });
@@ -48,9 +51,10 @@ void main() {
     test('menit negatif diabaikan', () {
       final m = minutesByDay([
         StreakActivity(
-            sessionKey: 'x',
-            completedAt: DateTime.utc(2026, 11, 27),
-            minutes: -5,),
+          sessionKey: 'x',
+          completedAt: DateTime.utc(2026, 11, 27),
+          minutes: -5,
+        ),
       ]);
       expect(m[d(11, 27)], 0);
     });
@@ -59,7 +63,10 @@ void main() {
   group('computeStreak', () {
     test('hari pertama: target tercapai hari ini = 1', () {
       final s = computeStreak(
-          minutesByDay: {d(11, 27): 15}, goal: 15, today: d(11, 27),);
+        minutesByDay: {d(11, 27): 15},
+        goal: 15,
+        today: d(11, 27),
+      );
       expect(s.count, 1);
       expect(s.todayMet, isTrue);
       expect(s.minutesLeft, 0);
@@ -101,7 +108,10 @@ void main() {
 
     test('putus lebih lama: layar 45 tidak muncul lagi', () {
       final s = computeStreak(
-          minutesByDay: {d(11, 20): 15}, goal: 15, today: d(11, 27),);
+        minutesByDay: {d(11, 20): 15},
+        goal: 15,
+        today: d(11, 27),
+      );
       expect(s.count, 0);
       expect(s.brokenOn, isNull);
     });
@@ -136,7 +146,10 @@ void main() {
 
     test('target 0 atau negatif dianggap 1 menit', () {
       final s = computeStreak(
-          minutesByDay: {d(11, 27): 1}, goal: 0, today: d(11, 27),);
+        minutesByDay: {d(11, 27): 1},
+        goal: 0,
+        today: d(11, 27),
+      );
       expect(s.goal, 1);
       expect(s.todayMet, isTrue);
     });
@@ -153,10 +166,11 @@ void main() {
     test('satu hari terlewat, satu pembeku', () {
       expect(
         freezesToApply(
-            minutesByDay: {d(11, 25): 15},
-            goal: 15,
-            today: d(11, 27),
-            freezesAvailable: 1,),
+          minutesByDay: {d(11, 25): 15},
+          goal: 15,
+          today: d(11, 27),
+          freezesAvailable: 1,
+        ),
         [d(11, 26)],
       );
     });
@@ -164,10 +178,11 @@ void main() {
     test('lebih banyak hari terlewat daripada pembeku: tidak dipakai', () {
       expect(
         freezesToApply(
-            minutesByDay: {d(11, 23): 15},
-            goal: 15,
-            today: d(11, 27),
-            freezesAvailable: 2,),
+          minutesByDay: {d(11, 23): 15},
+          goal: 15,
+          today: d(11, 27),
+          freezesAvailable: 2,
+        ),
         isEmpty,
       );
     });
@@ -175,10 +190,11 @@ void main() {
     test('dua hari terlewat, dua pembeku, urut dari yang terlama', () {
       expect(
         freezesToApply(
-            minutesByDay: {d(11, 24): 15},
-            goal: 15,
-            today: d(11, 27),
-            freezesAvailable: 2,),
+          minutesByDay: {d(11, 24): 15},
+          goal: 15,
+          today: d(11, 27),
+          freezesAvailable: 2,
+        ),
         [d(11, 25), d(11, 26)],
       );
     });
@@ -186,26 +202,32 @@ void main() {
     test('tidak ada pembeku, tidak ada streak, atau tidak ada yang terlewat',
         () {
       expect(
-          freezesToApply(
-              minutesByDay: {d(11, 25): 15},
-              goal: 15,
-              today: d(11, 27),
-              freezesAvailable: 0,),
-          isEmpty,);
+        freezesToApply(
+          minutesByDay: {d(11, 25): 15},
+          goal: 15,
+          today: d(11, 27),
+          freezesAvailable: 0,
+        ),
+        isEmpty,
+      );
       expect(
-          freezesToApply(
-              minutesByDay: const {},
-              goal: 15,
-              today: d(11, 27),
-              freezesAvailable: 2,),
-          isEmpty,);
+        freezesToApply(
+          minutesByDay: const {},
+          goal: 15,
+          today: d(11, 27),
+          freezesAvailable: 2,
+        ),
+        isEmpty,
+      );
       expect(
-          freezesToApply(
-              minutesByDay: {d(11, 26): 15},
-              goal: 15,
-              today: d(11, 27),
-              freezesAvailable: 2,),
-          isEmpty,);
+        freezesToApply(
+          minutesByDay: {d(11, 26): 15},
+          goal: 15,
+          today: d(11, 27),
+          freezesAvailable: 2,
+        ),
+        isEmpty,
+      );
     });
 
     test('hari yang sudah dibekukan tidak dihitung lagi', () {
@@ -224,15 +246,21 @@ void main() {
 
   group('canRestoreStreak / canBuyFreeze', () {
     test('hanya pada hari setelah putus (≤ 24 jam)', () {
-      expect(canRestoreStreak(brokenOn: d(11, 26), today: d(11, 27), fish: 200),
-          isTrue,);
-      expect(canRestoreStreak(brokenOn: d(11, 25), today: d(11, 27), fish: 500),
-          isFalse,);
+      expect(
+        canRestoreStreak(brokenOn: d(11, 26), today: d(11, 27), fish: 200),
+        isTrue,
+      );
+      expect(
+        canRestoreStreak(brokenOn: d(11, 25), today: d(11, 27), fish: 500),
+        isFalse,
+      );
     });
 
     test('ikan cukup atau kurang', () {
-      expect(canRestoreStreak(brokenOn: d(11, 26), today: d(11, 27), fish: 199),
-          isFalse,);
+      expect(
+        canRestoreStreak(brokenOn: d(11, 26), today: d(11, 27), fish: 199),
+        isFalse,
+      );
       expect(canBuyFreeze(fish: 100, owned: 1), isTrue);
       expect(canBuyFreeze(fish: 99, owned: 0), isFalse);
       expect(canBuyFreeze(fish: 500, owned: 2), isFalse); // maksimal 2

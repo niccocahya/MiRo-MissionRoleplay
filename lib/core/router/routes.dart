@@ -42,6 +42,15 @@ abstract final class Routes {
   static const newBadge = '/celebrate/badge';
   static const streakRestart = '/streak/restart';
 
+  // Fase 5
+  static const moment = '/memories/moment';
+  static String collage(DateTime month) =>
+      '/memories/collage?m=${month.year}-${month.month.toString().padLeft(2, '0')}';
+  static const badges = '/badges';
+  static const certificate = '/badges/certificate';
+  static const growth = '/growth';
+
+
   static String forDestination(AuthDestination d) => switch (d) {
         AuthDestination.language => language,
         AuthDestination.welcome => accountType,

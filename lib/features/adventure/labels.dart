@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../core/constants/skills.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/theme/miro_tokens.dart';
+import '../../core/utils/miro_date.dart';
 import '../../data/models/models.dart';
 
 /// Label tampilan yang dipakai bersama layar loop misi (Fase 4).
@@ -48,3 +49,27 @@ extension MissionLabels on BuildContext {
 
 /// Warna peran; peran tak dikenal memakai warna Koki.
 MiroRole roleColor(String roleId) => MiroRole.fromId(roleId) ?? MiroRole.chef;
+
+/// Tanggal ringkas dan bulan untuk Memori dan sertifikat.
+extension DateLabels on BuildContext {
+  String monthName(int month) => tr('date.months').split(',')[month - 1];
+
+  /// "27 Nov".
+  String shortDate(DateTime d) {
+    final local = d.toUtc().add(MiroDate.jakartaOffset);
+    final m = monthName(local.month);
+    return '${local.day} ${m.length > 3 ? m.substring(0, 3) : m}';
+  }
+
+  /// "27 November 2026".
+  String longDate(DateTime d) {
+    final local = d.toUtc().add(MiroDate.jakartaOffset);
+    return '${local.day} ${monthName(local.month)} ${local.year}';
+  }
+
+  /// "November 2026".
+  String monthYear(DateTime d) {
+    final local = d.toUtc().add(MiroDate.jakartaOffset);
+    return '${monthName(local.month)} ${local.year}';
+  }
+}

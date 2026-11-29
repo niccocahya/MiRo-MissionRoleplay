@@ -7,8 +7,12 @@ import 'package:miro_app/data/repositories/repositories.dart';
 import 'package:miro_app/data/repositories/supabase_repositories.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-MissionRunInput _run(FakeData data,
-    {required String id, required List<String> kids, int photos = 1,}) {
+MissionRunInput _run(
+  FakeData data, {
+  required String id,
+  required List<String> kids,
+  int photos = 1,
+}) {
   final mission = kDemoMissions.firstWhere((m) => m.id == 'chef_3');
   return MissionRunInput(
     runId: id,
@@ -28,7 +32,8 @@ void main() {
       final data = FakeData();
       final repo = FakeMissionRepository(data);
       final r = await repo.previewMissionRun(
-          _run(data, id: 'run-1', kids: ['child-rafi', 'child-nara']),);
+        _run(data, id: 'run-1', kids: ['child-rafi', 'child-nara']),
+      );
       expect(r.streakBefore.count, 12);
       expect(r.streakBefore.todayMinutes, 10);
       expect(r.streakAfter.count, 13);
@@ -49,9 +54,9 @@ void main() {
       expect(repo.savedRuns, 1);
       final rafi = data.children.firstWhere((c) => c.id == 'child-rafi');
       expect(
-          rafi.totalXp,
-          (await FakeChildRepository(FakeData()).children()).first.totalXp +
-              30,);
+        rafi.totalXp,
+        (await FakeChildRepository(FakeData()).children()).first.totalXp + 30,
+      );
     });
 
     test('mengulang misi yang sudah selesai: replay tanpa XP', () async {
@@ -74,8 +79,10 @@ void main() {
       expect((await repo.roles()).map((r) => r.id), contains('chef'));
       final chef = await repo.missionsForRole('chef');
       expect(chef.last.isCapstone, isTrue);
-      expect((await repo.completedMissionIds(['child-rafi']))['child-rafi'],
-          {'chef_1', 'chef_2'},);
+      expect(
+        (await repo.completedMissionIds(['child-rafi']))['child-rafi'],
+        {'chef_1', 'chef_2'},
+      );
     });
 
     test('akun dan target harian', () async {
@@ -93,7 +100,12 @@ void main() {
 
   group('orderMissions (H8)', () {
     MissionData m(String id, {bool capstone = false}) => MissionData(
-        id: id, roleId: 'chef', titleId: id, titleEn: id, isCapstone: capstone,);
+          id: id,
+          roleId: 'chef',
+          titleId: id,
+          titleEn: id,
+          isCapstone: capstone,
+        );
 
     test('urutan alami id dan misi terakhir = Puncak jika belum ada kolom', () {
       final out = orderMissions([m('chef_10'), m('chef_2'), m('chef_1')]);
@@ -107,6 +119,49 @@ void main() {
       expect(out.first.isCapstone, isTrue);
       expect(out.last.isCapstone, isFalse);
       expect(orderMissions(const []), isEmpty);
+    });
+  });
+
+  group('data produksi nyata (id uuid, urutan dari gambar langkah)', () {
+    Map<String, dynamic> row(String id, String img, {bool active = true}) => {
+          'id': id,
+          'role_id': 'chef',
+          'title_id': id,
+          'is_active': active,
+          'duration_minutes': null,
+          'general_tips_id': ['Cuci tangan dahulu'],
+          'steps_id': [
+            {
+              'image_url': img,
+              'step_number': 1,
+              'instructions': ['Hancurkan biskuit'],
+            },
+          ],
+        };
+
+    test('urut M1 sampai M4, misi nonaktif disembunyikan', () {
+      final out = orderMissions([
+        MissionData.fromJson(row('d7c1-uuid', 'CHEF/M3_1.PNG')),
+        MissionData.fromJson(row('0aa2-uuid', 'CHEF/M1_1.PNG')),
+        MissionData.fromJson(row('ff00-uuid', 'CHEF/M2_1.PNG', active: false)),
+        MissionData.fromJson(row('9b11-uuid', 'CHEF/M4_1.PNG')),
+      ]);
+      expect(out.map((m) => m.id), ['0aa2-uuid', 'd7c1-uuid', '9b11-uuid']);
+      expect(out.last.isCapstone, isTrue);
+      expect(out.first.durationMinutes, 10);
+      expect(out.first.tip('id'), 'Cuci tangan dahulu');
+    });
+
+    test('kandidat URL gambar langkah: asli, .jpg, .PNG.jpg', () {
+      String pub(String p) => 'https://x/storage/mission-assets/$p';
+      expect(missionImageCandidates('CHEF/M1_2.PNG', pub), [
+        pub('CHEF/M1_2.PNG'),
+        pub('CHEF/M1_2.jpg'),
+        pub('CHEF/M1_2.PNG.jpg'),
+      ]);
+      expect(
+          missionImageCandidates('https://a/b.png', pub), ['https://a/b.png'],);
+      expect(missionImageCandidates(null, pub), isEmpty);
     });
   });
 
@@ -124,8 +179,10 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final c = container(FakeData());
       addTearDown(c.dispose);
-      expect(await c.read(activeProfileProvider.future),
-          const ActiveChild('child-rafi'),);
+      expect(
+        await c.read(activeProfileProvider.future),
+        const ActiveChild('child-rafi'),
+      );
       await c.read(activeProfileProvider.notifier).select(const AllChildren());
       expect((await c.read(activeChildrenProvider.future)).length, 3);
       final c2 = container(FakeData());
@@ -137,8 +194,10 @@ void main() {
       SharedPreferences.setMockInitialValues({'active_profile': 'anak-hilang'});
       final c = container(FakeData());
       addTearDown(c.dispose);
-      expect(await c.read(activeProfileProvider.future),
-          const ActiveChild('child-rafi'),);
+      expect(
+        await c.read(activeProfileProvider.future),
+        const ActiveChild('child-rafi'),
+      );
     });
 
     test('tanpa anak = null', () async {

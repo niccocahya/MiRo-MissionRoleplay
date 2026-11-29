@@ -81,7 +81,9 @@ begin
     return existing;
   end if;
 
-  select mm.id::text as id, mm.role_id::text as role_id, mm.xp_reward,
+  -- Produksi: missions_master.id = uuid (0000_baseline); mission_logs dan
+  -- mission_runs menyimpan uuid yang sama.
+  select mm.id as id, mm.role_id::text as role_id, mm.xp_reward,
          mm.is_capstone, coalesce(mm.skills_reward, '{}'::jsonb) as skills_reward,
          mm.achievement_reward_id::text as achievement_reward_id
     into m
@@ -101,7 +103,7 @@ begin
     id, account_id, mission_id, photo_count, has_reflection,
     started_at, completed_at, created_by)
   values (
-    p_run_id, acc, p_mission_id, p_photo_count, p_has_reflection,
+    p_run_id, acc, m.id, p_photo_count, p_has_reflection,
     p_started_at, p_completed_at, auth.uid());
 
   foreach child in array p_child_ids loop

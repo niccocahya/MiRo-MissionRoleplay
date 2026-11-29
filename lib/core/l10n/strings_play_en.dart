@@ -241,11 +241,4 @@ const Map<String, String> kStringsPlayEn = {
   'search.all': 'All',
   'search.noFavorites': 'No favorite missions yet. Tap the heart on a mission.',
 
-  'soon.challengesTitle': 'Daily challenges are coming soon',
-  'soon.challengesBody':
-      "Daily chests, challenges, and Streak Freezes are on their way.",
-  'soon.memoriesTitle': 'New memories are coming soon',
-  'soon.memoriesBody':
-      'Collages and moment albums are on their way. Your older photos are safe and still viewable.',
-  'soon.memoriesCta': 'See older photos',
 };

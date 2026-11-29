@@ -13,7 +13,8 @@ Catatan kerja per fase: apa yang selesai, selisih dari desain yang tersisa, kepu
 | 2. Data dan logika | Selesai (DB menunggu staging) | `feat/phase-2-data` | Migrasi ditulis + diuji di PGlite, belum diterapkan |
 | 3. Onboarding dan akun | Selesai | `feat/phase-3-onboarding` | 12 layar + placeholder 29 |
 | 4. Loop inti misi | Selesai, menunggu cek di HP | `feat/phase-4-core-loop` | 15 layar + navigasi 4 tab |
-| 5 sampai 9 | Belum | | |
+| 5. Memori, tantangan, lencana | Selesai | `feat/phase-5-memories` | 8 layar + baseline produksi |
+| 6 sampai 9 | Belum | | |
 
 ---
 
@@ -300,6 +301,51 @@ Jalankan: `flutter run --dart-define-from-file=env.json`
 
 ---
 
+## Fase 5: Memori, tantangan, lencana
+
+### Selesai
+
+| Layar | File | Catatan |
+|---|---|---|
+| 09 Memori / 49 kosong | `lib/features/memories/memories_page.dart`, `widgets/moment_card.dart` | Filter per anak, kartu Kolase bulan ini, masonry 2 kolom per bulan. **Foto jurnal lama ikut tampil** (B6): log beberapa anak dari sesi yang sama digabung jadi satu momen |
+| 34 Detail momen | `moment_detail_page.dart` | Geser foto + indikator, kutipan refleksi, chip XP/skill/durasi; tanpa rekaman suara (C4) |
+| 35 Kolase bulanan | `collage_page.dart`, `widgets/collage_canvas.dart` | Ceria/Grid/Album, slot kosong jika < 3 momen, SIMPAN (`gal`) dan KIRIM (`share_plus`) dari `RepaintBoundary` (`lib/core/services/image_export.dart`) |
+| 10 Tantangan | `lib/features/challenges/` | 3 tantangan hari ini dari data misi (logika `countQuests`), peti harian lewat RPC `open_daily_chest` (0011), tantangan mingguan 3 peran, toko Pembeku (RPC `buy_streak_freeze`). Sebelum migrasi: peti/toko menampilkan "aktif setelah pembaruan server" |
+| 22 Koleksi lencana | `lib/features/badges/badges_page.dart` | 7 lencana bertingkat (5 peran, Penjaga Momen, Selalu Hadir), kartu sertifikat berikutnya, daftar sertifikat |
+| 32 Sertifikat | `certificate_page.dart` | Kertas krem, UNDUH PNG 1080×1350 dan BAGIKAN. Diraih jika semua misi peran selesai **atau** semua lencana prasyarat lama (`certifications_master`), supaya sertifikat pengguna lama tidak hilang |
+| 20 Perkembangan anak | `lib/features/growth/` | Level + XP, Minggu/Bulan, radar 5 keahlian (`SkillRadar`, fl_chart), insight, daftar keahlian dengan kenaikan, **laporan PDF lama** (B11) lewat `growth_report.dart` |
+
+- Tab Tantangan dan Memori kini layar v2; pengganti sementara Fase 4 dihapus. "Lihat perkembangan anak" (05) membuka 20; "Lihat koleksi lencana" (31) membuka 22.
+- Logika murni baru: `countQuests` + `rolesThisWeek` (`quests.dart`), `skillGrowth` (`skill_growth.dart`).
+- Widget baru: `MomentImage`, `FallbackNetworkImage`, `SkillRadar`; `MiroCard` varian `coral` dan `reward`.
+- Migrasi baru `0011_v2_open_daily_chest.sql` + baseline `0000` (lihat bagian Database).
+- **Perbaikan untuk data produksi** (ditemukan setelah MCP tersambung): urutan misi, misi nonaktif, tips, gambar langkah (lihat tabel temuan).
+
+### Verifikasi
+
+- `flutter test`: **285 hijau**. Golden 8 layar × 4 varian = 32, nol overflow. Tes logika baru (tantangan, perkembangan, data produksi nyata).
+- `flutter analyze`: 221 (= baseline), 0 warning.
+- Uji SQL PGlite di atas **baseline produksi**: 33 cek lulus (termasuk peti harian).
+- Dibandingkan dengan desain (390×844): 09, 20 cocok tata letak dan copy.
+
+### Selisih dari desain yang tersisa
+
+- 22: desain memuat 9 lencana (mis. "Penjelajah", "Kristal 7 Hari"); app memakai 7 lencana bertingkat yang ada di logika (PRD F11).
+- 20: garis pembanding radar utuh, bukan putus-putus (fl_chart tidak mendukung garis putus).
+- 10: hadiah tantangan mingguan (+50) baru ditampilkan, belum bisa diklaim (butuh RPC).
+- `certificate_detail_page` dan `all_certificates_page` lama masih dibuka dari Profil lama; diganti saat Profil v2 (Fase 6).
+
+### Perlu dicek di HP
+
+- [ ] Memori menampilkan foto jurnal lama milik akun uji coba; scroll 100 foto mulus (DevTools, PERFORMANCE §10).
+- [ ] Kolase: SIMPAN masuk galeri (izin galeri diminta), KIRIM membuka share sheet.
+- [ ] Sertifikat: UNDUH menghasilkan PNG 1080×1350 di galeri.
+- [ ] Perkembangan: tombol laporan PDF membuka pratinjau/cetak seperti sebelumnya.
+- [ ] Tantangan: progres tantangan sesuai misi hari ini; peti menampilkan pesan "aktif setelah pembaruan server" (migrasi belum diterapkan).
+- [ ] Mainkan misi: urutan misi tiap peran M1, M2, M3 (bukan acak) dan gambar langkah tampil.
+
+---
+
 ## Sentry (laporan crash)
 
 ### Selesai (SDK, `chore/sentry-setup`)
@@ -370,6 +416,10 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 | K29 | 4 | Tab Tantangan dan Memori berisi pengganti sementara; Progres lama tetap bisa dibuka di `/progress` (dari "Lihat perkembangan anak" di 05). | Layar 09/10 dibangun di Fase 5, layar 20 di Fase 6; PDF laporan (B11) dan jurnal lama tidak boleh hilang. |
 | K30 | 4 | Akun Guru melihat pesan "Kelasmu disiapkan" di Beranda. | Beranda Guru (12) dan misi kelas (13) adalah Fase 7. |
 | K31 | 4 | Perayaan 05 menampilkan XP anak pertama (bonus misi pertama hari ini bisa berbeda per anak). | Satu angka di tile XP sesuai desain. |
+| K32 | 5 | Peti dan toko Pembeku memakai RPC; sebelum migrasi diterapkan, tombolnya nonaktif dengan pesan. | Ikan tidak boleh ditulis klien (0008). Tidak ada saldo ikan lokal yang nanti bentrok dengan server. |
+| K33 | 5 | Sertifikat diraih = semua misi peran selesai ATAU semua lencana prasyarat lama. | Sertifikat pengguna uji coba lama tidak boleh hilang. |
+| K34 | 5 | Memori hanya menampilkan sesi yang punya foto; sesi lama digabung per misi + menit selesai. | Data lama tidak punya run id. |
+| K35 | 5 | Baseline produksi ditulis sebagai `0000_baseline.sql` idempoten dari katalog Postgres (bukan `supabase db pull`). | CLI belum login; MCP read-only cukup untuk katalog. Hasilnya diuji dengan semua migrasi. |
 
 ---
 
@@ -377,18 +427,25 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 
 ### Status akses
 
-- Nic menambahkan Supabase MCP read-only (`.mcp.json`, project produksi, `read_only=true`). **Di sesi kerja ini tool MCP Supabase belum muncul** (kemungkinan perlu sesi baru dan persetujuan server MCP), jadi skema produksi belum bisa dibaca dari sini. Sesuai arahan Nic: UI memakai repository Fake, migrasi ditulis sebagai file tanpa dijalankan, bagian yang menunggu database ditandai.
-- `.mcp.json` dimasukkan ke `.gitignore` (berisi project ref produksi, konfigurasi lokal).
-- Supabase MCP yang sempat tersambung sebelumnya terputus di awal sesi otonom.
-- Supabase CLI tersedia lewat `npx supabase` (v3.4) tetapi belum login.
-- Pekerjaan yang tidak butuh database (widget, layar dengan repository fake) tetap jalan.
+- **29 Nov 2026: Supabase MCP tersambung** ke project produksi `kbfitbaxifwzhonmcsnx`. Dipakai **hanya untuk membaca** (skema, constraint, kebijakan, trigger, bucket, jumlah baris). Tidak ada perubahan data atau skema.
+- Skema dibaca ke `supabase/migrations/0000_baseline.sql`; uji migrasi lokal kini berjalan di atas baseline asli ini (bukan tiruan dari kode).
+- Data produksi saat dibaca: 7 akun, 7 anak, 43 log misi, 40 refleksi, 1 foto jurnal, 18 misi, 5 sertifikat master.
+- Staging `miro-staging` **belum ada**. Migrasi 0001 sampai 0011 belum diterapkan di mana pun.
 
-### Langkah manual (jika akses otomatis tetap tidak ada di Fase 2)
+### Temuan skema produksi (berbeda dari tiruan sebelumnya)
 
-1. Login CLI di mesin ini: `npx supabase login`, lalu `npx supabase link --project-ref <ref produksi>`.
-2. Tarik skema produksi (read-only): `npx supabase db pull --schema public,storage` → menghasilkan file migrasi baseline. Ganti namanya menjadi `supabase/migrations/0000_baseline.sql`.
-3. Buat project `miro-staging` di dashboard Supabase (region sama), simpan URL + anon key di `env.staging.json` (sudah di `.gitignore`).
-4. Terapkan baseline + migrasi Fase 2 ke staging: `npx supabase db push --db-url <connection string staging>`.
+| Temuan | Dampak | Tindakan |
+|---|---|---|
+| `missions_master.id` = **uuid**; semua `created_at` sama | Urutan misi berdasarkan id = acak (bug di Fase 4) | Urutan dari nomor `M{n}` di `steps_id[0].image_url`; kolom baru `sort_order` (0002); `orderMissions` di app |
+| `missions_master.duration_minutes` sudah ada (null semua); tidak ada kolom `duration` | 0002 lama gagal | 0002: null → 10; rollback tidak menghapus kolom ini |
+| `is_active` ada | Misi nonaktif sempat tampil | Disaring di app |
+| Tips di `general_tips_id/en` (jsonb), bukan hanya `parent_material_*` | Tips kosong di 04 | `MissionData.tip` membaca keduanya |
+| Gambar langkah = path relatif `mission-assets` dengan nama file tidak konsisten (`M1_2.PNG.jpg`, `.jpg`) | Gambar langkah tidak tampil di 04 | Kandidat URL berurutan (`missionImageCandidates`) + maskot jika gagal |
+| Hanya 3 sampai 4 misi per peran; belum ada konten Misi Puncak | Aturan H8 menjadikan misi terakhir (mis. "Restoran Mini") Misi Puncak 60 XP | **Butuh keputusan Nic** (lihat titik berhenti berikutnya) |
+| `mission_logs.mission_id` uuid + FK; `mission_runs.mission_id` dibuat uuid + FK (0004) | RPC 0010 gagal (text vs uuid) | 0010 memakai uuid misi |
+| Trigger lama: `grant_achievement_on_completion` (UPDATE status → lencana), notifikasi misi/lencana/sertifikat | Tetap jalan berdampingan | Masuk baseline |
+| `child_certifications` ada (tidak pernah ditulis app) | - | Sertifikat v2 dihitung (misi peran selesai atau lencana prasyarat lama) |
+| `parents`: `is_premium`, `premium_until`, `language_code`; tidak ada kolom v2 | Sesuai rencana 0001 | - |
 
 ### Pemetaan konsep → nama asli
 

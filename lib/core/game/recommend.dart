@@ -83,12 +83,13 @@ String recommendRole({
   final weak = children.map(weakestFocusSkill).whereType<String>().toSet();
   final interests = children.expand((c) => c.interestRoles).toSet();
 
-  int score(String roleId) =>
-      missions.where((m) => m.roleId == roleId && _fitsAge(m, age)).fold(
-          0,
-          (sum, m) =>
-              sum +
-              weak.fold(0, (s, skill) => s + (m.skillWeights[skill] ?? 0)),);
+  int score(String roleId) => missions
+      .where((m) => m.roleId == roleId && _fitsAge(m, age))
+      .fold(
+        0,
+        (sum, m) =>
+            sum + weak.fold(0, (s, skill) => s + (m.skillWeights[skill] ?? 0)),
+      );
 
   final ranked = [...roleOrder]..sort((a, b) {
       final byScore = score(b).compareTo(score(a));
@@ -117,8 +118,7 @@ List<String> orderRoles({
 /// Kunci lama dari kuesioner lama ikut dipetakan.
 String? roleForInterest(String interest) => switch (interest.toLowerCase()) {
       'masak' || 'memasak' || 'cooking' => 'chef',
-      'gambar' || 'menggambar' || 'drawing' || 'musik' || 'music' =>
-        'artist',
+      'gambar' || 'menggambar' || 'drawing' || 'musik' || 'music' => 'artist',
       'baca' || 'membaca' || 'reading' || 'bicara' || 'speaking' => 'teacher',
       'olahraga' || 'sport' || 'sports' => 'athlete',
       'dokter' || 'merawat' || 'doctor' => 'doctor',

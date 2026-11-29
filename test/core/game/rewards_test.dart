@@ -12,15 +12,18 @@ void main() {
         countsAfter: {'chef_diligent': 10},
         awarded: {'chef_diligent': BadgeTier.bronze},
       );
-      expect(out,
-          [const BadgeAward(badgeId: 'chef_diligent', tier: BadgeTier.silver)],);
+      expect(
+        out,
+        [const BadgeAward(badgeId: 'chef_diligent', tier: BadgeTier.silver)],
+      );
     });
 
     test('tidak memberi dua kali', () {
       expect(
         awardBadges(
-            countsAfter: {'chef_diligent': 12},
-            awarded: {'chef_diligent': BadgeTier.silver},),
+          countsAfter: {'chef_diligent': 12},
+          awarded: {'chef_diligent': BadgeTier.silver},
+        ),
         isEmpty,
       );
     });
@@ -39,8 +42,10 @@ void main() {
       expect(def.nextTarget(24), 25);
       expect(def.nextTarget(25), isNull);
       const a = BadgeAward(badgeId: 'x', tier: BadgeTier.gold);
-      expect(a.hashCode,
-          const BadgeAward(badgeId: 'x', tier: BadgeTier.gold).hashCode,);
+      expect(
+        a.hashCode,
+        const BadgeAward(badgeId: 'x', tier: BadgeTier.gold).hashCode,
+      );
       expect(a.toString(), contains('gold'));
     });
   });
@@ -48,12 +53,18 @@ void main() {
   group('tantangan harian dan peti', () {
     test('orang tua multi-anak mendapat "main bersama", guru "kerja kelompok"',
         () {
-      expect(questsForDay(isTeacher: false, childCount: 2).last.kind,
-          QuestKind.playTogether,);
-      expect(questsForDay(isTeacher: true, childCount: 0).last.kind,
-          QuestKind.groupWork,);
-      expect(questsForDay(isTeacher: false, childCount: 1).last.kind,
-          QuestKind.newRoleThisWeek,);
+      expect(
+        questsForDay(isTeacher: false, childCount: 2).last.kind,
+        QuestKind.playTogether,
+      );
+      expect(
+        questsForDay(isTeacher: true, childCount: 0).last.kind,
+        QuestKind.groupWork,
+      );
+      expect(
+        questsForDay(isTeacher: false, childCount: 1).last.kind,
+        QuestKind.newRoleThisWeek,
+      );
     });
 
     test('progres dibatasi target, peti terbuka jika semua selesai', () {
@@ -65,15 +76,19 @@ void main() {
       expect(chestUnlocked(quests, all), isTrue);
       expect(chestUnlocked(const [], all), isFalse);
       expect(
-          questProgress(
-              const Quest(kind: QuestKind.groupWork, target: 1, fish: 1),
-              const QuestCounters(groupSessions: 1),),
-          1,);
+        questProgress(
+          const Quest(kind: QuestKind.groupWork, target: 1, fish: 1),
+          const QuestCounters(groupSessions: 1),
+        ),
+        1,
+      );
       expect(
-          questProgress(
-              const Quest(kind: QuestKind.playTogether, target: 1, fish: 1),
-              const QuestCounters(togetherSessions: 1),),
-          1,);
+        questProgress(
+          const Quest(kind: QuestKind.playTogether, target: 1, fish: 1),
+          const QuestCounters(togetherSessions: 1),
+        ),
+        1,
+      );
     });
 
     test('isi peti deterministik per seed, 10 sampai 30 ikan', () {
@@ -93,14 +108,16 @@ void main() {
     const missions = [
       MissionFacts(id: 'c1', roleId: 'chef', skillWeights: {'motoric': 3}),
       MissionFacts(
-          id: 'd1',
-          roleId: 'doctor',
-          skillWeights: {'cognitive': 3, 'empathy': 2},),
+        id: 'd1',
+        roleId: 'doctor',
+        skillWeights: {'cognitive': 3, 'empathy': 2},
+      ),
       MissionFacts(
-          id: 'a1',
-          roleId: 'artist',
-          skillWeights: {'creativity': 3},
-          ageMin: 6,),
+        id: 'a1',
+        roleId: 'artist',
+        skillWeights: {'creativity': 3},
+        ageMin: 6,
+      ),
     ];
     const order = ['doctor', 'chef', 'artist', 'teacher', 'athlete'];
 
@@ -112,23 +129,35 @@ void main() {
       );
       expect(weakestFocusSkill(child), 'motoric');
       expect(
-          recommendRole(
-              children: [child], missions: missions, roleOrder: order,),
-          'chef',);
+        recommendRole(
+          children: [child],
+          missions: missions,
+          roleOrder: order,
+        ),
+        'chef',
+      );
     });
 
     test('tanpa keahlian fokus: peran kesukaan, lalu urutan asal', () {
       expect(weakestFocusSkill(const ChildFacts(age: 5)), isNull);
       expect(
-        recommendRole(children: const [
-          ChildFacts(age: 5, interestRoles: ['athlete']),
-        ], missions: missions, roleOrder: order,),
+        recommendRole(
+          children: const [
+            ChildFacts(age: 5, interestRoles: ['athlete']),
+          ],
+          missions: missions,
+          roleOrder: order,
+        ),
         'athlete',
       );
       expect(
-          recommendRole(
-              children: const [], missions: missions, roleOrder: order,),
-          'doctor',);
+        recommendRole(
+          children: const [],
+          missions: missions,
+          roleOrder: order,
+        ),
+        'doctor',
+      );
     });
 
     test('mode Semua anak memakai irisan usia (anak termuda)', () {
@@ -139,8 +168,9 @@ void main() {
       expect(referenceAge(kids), 4);
       // Misi Seniman butuh usia 6+, jadi tidak dihitung untuk anak 4 tahun.
       expect(
-          recommendRole(children: kids, missions: missions, roleOrder: order),
-          'doctor',);
+        recommendRole(children: kids, missions: missions, roleOrder: order),
+        'doctor',
+      );
     });
 
     test('seri di poin: urutan pilihan orang tua', () {
@@ -149,8 +179,10 @@ void main() {
     });
 
     test('orderRoles: kesukaan dulu', () {
-      expect(orderRoles(roleOrder: order, interestRoles: ['artist']).first,
-          'artist',);
+      expect(
+        orderRoles(roleOrder: order, interestRoles: ['artist']).first,
+        'artist',
+      );
     });
   });
 
@@ -159,24 +191,28 @@ void main() {
       expect(classStatsVisible(2), isFalse);
       expect(classStatsVisible(3), isTrue);
       expect(
-          aggregateClassStats(
-              const [ClassSession(roleId: 'chef', minutes: 15, attendees: 20)],),
-          isNull,);
+        aggregateClassStats(
+          const [ClassSession(roleId: 'chef', minutes: 15, attendees: 20)],
+        ),
+        isNull,
+      );
     });
 
     test('agregat tanpa data siswa', () {
       final stats = aggregateClassStats(const [
         ClassSession(
-            roleId: 'chef',
-            minutes: 15,
-            attendees: 20,
-            skillPoints: {'motoric': 3},
-            mood: 4,),
+          roleId: 'chef',
+          minutes: 15,
+          attendees: 20,
+          skillPoints: {'motoric': 3},
+          mood: 4,
+        ),
         ClassSession(
-            roleId: 'chef',
-            minutes: 15,
-            attendees: 22,
-            skillPoints: {'motoric': 3},),
+          roleId: 'chef',
+          minutes: 15,
+          attendees: 22,
+          skillPoints: {'motoric': 3},
+        ),
         ClassSession(roleId: 'doctor', minutes: 10, attendees: 24, mood: 5),
       ])!;
       expect(stats.sessions, 3);
@@ -190,9 +226,10 @@ void main() {
 
   group('applyMissionRun', () {
     const mission = RunMission(
-        xpReward: 20,
-        isCapstone: false,
-        skillsReward: {'motoric': 3, 'cognitive': 2, 'empathy': 0},);
+      xpReward: 20,
+      isCapstone: false,
+      skillsReward: {'motoric': 3, 'cognitive': 2, 'empathy': 0},
+    );
 
     test('XP dan poin skill ke SETIAP peserta, tidak dibagi', () {
       final out = applyMissionRun(
@@ -201,15 +238,17 @@ void main() {
         hasReflection: false,
         participants: const [
           ParticipantBefore(
-              childId: 'rafi',
-              totalXp: 30,
-              alreadyCompleted: false,
-              playedToday: false,),
+            childId: 'rafi',
+            totalXp: 30,
+            alreadyCompleted: false,
+            playedToday: false,
+          ),
           ParticipantBefore(
-              childId: 'nara',
-              totalXp: 0,
-              alreadyCompleted: false,
-              playedToday: true,),
+            childId: 'nara',
+            totalXp: 0,
+            alreadyCompleted: false,
+            playedToday: true,
+          ),
         ],
       );
       expect(out[0].xp.total, 30); // 20 + foto 5 + pertama hari ini 5
@@ -223,15 +262,19 @@ void main() {
     test('Misi Puncak 60 XP', () {
       final out = applyMissionRun(
         mission: const RunMission(
-            xpReward: null, isCapstone: true, skillsReward: {},),
+          xpReward: null,
+          isCapstone: true,
+          skillsReward: {},
+        ),
         hasPhoto: false,
         hasReflection: true,
         participants: const [
           ParticipantBefore(
-              childId: 'x',
-              totalXp: 0,
-              alreadyCompleted: false,
-              playedToday: true,),
+            childId: 'x',
+            totalXp: 0,
+            alreadyCompleted: false,
+            playedToday: true,
+          ),
         ],
       );
       expect(out.single.xp.total, 65);
@@ -244,10 +287,11 @@ void main() {
         hasReflection: true,
         participants: const [
           ParticipantBefore(
-              childId: 'x',
-              totalXp: 50,
-              alreadyCompleted: true,
-              playedToday: false,),
+            childId: 'x',
+            totalXp: 50,
+            alreadyCompleted: true,
+            playedToday: false,
+          ),
         ],
       );
       expect(out.single.xp.total, 0);
@@ -263,10 +307,11 @@ void main() {
         hasReflection: false,
         participants: const [
           ParticipantBefore(
-              childId: 'x',
-              totalXp: -5,
-              alreadyCompleted: false,
-              playedToday: true,),
+            childId: 'x',
+            totalXp: -5,
+            alreadyCompleted: false,
+            playedToday: true,
+          ),
         ],
       );
       expect(out.single.totalXpBefore, 0);

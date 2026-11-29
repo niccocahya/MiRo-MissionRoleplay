@@ -7,6 +7,15 @@ import '../../data/models/models.dart';
 import '../../features/adventure/adventure_page.dart';
 import '../../features/adventure/adventure_providers.dart';
 import '../../features/adventure/search_page.dart';
+import '../../features/badges/badge_providers.dart';
+import '../../features/badges/badges_page.dart';
+import '../../features/badges/certificate_page.dart';
+import '../../features/challenges/challenges_page.dart';
+import '../../features/growth/growth_page.dart';
+import '../../features/memories/collage_page.dart';
+import '../../features/memories/memories_page.dart';
+import '../../features/memories/moment_detail_page.dart';
+import '../../data/repositories/phase5_repositories.dart';
 import '../../features/celebrate/level_up_page.dart';
 import '../../features/celebrate/new_badge_page.dart';
 import '../../features/celebrate/streak_restart_page.dart';
@@ -333,6 +342,59 @@ final GoRouter router = GoRouter(
       },
     ),
 
+    // ==================== FASE 5 ====================
+    GoRoute(
+      path: Routes.moment,
+      redirect: (context, state) =>
+          state.extra is Moment ? null : Routes.memories,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: MomentDetailPage(moment: state.extra! as Moment),
+      ),
+    ),
+    GoRoute(
+      path: '/memories/collage',
+      pageBuilder: (context, state) {
+        final m = RegExp(r'^(\d{4})-(\d{2})$')
+            .firstMatch(state.uri.queryParameters['m'] ?? '');
+        final now = DateTime.now();
+        final month = m == null
+            ? DateTime.utc(now.year, now.month)
+            : DateTime.utc(int.parse(m[1]!), int.parse(m[2]!));
+        return appPage(key: state.pageKey, child: CollagePage(month: month));
+      },
+    ),
+    GoRoute(
+      path: Routes.badges,
+      redirect: (context, state) =>
+          state.extra is ChildProfile ? null : Routes.profile,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: BadgesPage(child: state.extra! as ChildProfile),
+      ),
+    ),
+    GoRoute(
+      path: Routes.certificate,
+      redirect: (context, state) =>
+          state.extra is (ChildProfile, CertificateInfo) ? null : Routes.profile,
+      pageBuilder: (context, state) {
+        final (child, cert) = state.extra! as (ChildProfile, CertificateInfo);
+        return appPage(
+          key: state.pageKey,
+          child: CertificatePage(child: child, cert: cert),
+        );
+      },
+    ),
+    GoRoute(
+      path: Routes.growth,
+      redirect: (context, state) =>
+          state.extra is ChildProfile ? null : Routes.progress,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: GrowthPage(child: state.extra! as ChildProfile),
+      ),
+    ),
+
     // ==================== TAB UTAMA (B2) ====================
     ShellRoute(
       builder: (context, state, child) =>
@@ -351,7 +413,7 @@ final GoRouter router = GoRouter(
           pageBuilder: (context, state) => appTabPage(
             key: state.pageKey,
             tabIndex: 1,
-            child: const ChallengesSoonPage(),
+            child: const ChallengesPage(),
           ),
         ),
         GoRoute(
@@ -359,7 +421,7 @@ final GoRouter router = GoRouter(
           pageBuilder: (context, state) => appTabPage(
             key: state.pageKey,
             tabIndex: 2,
-            child: const MemoriesSoonPage(),
+            child: const MemoriesPage(),
           ),
         ),
         GoRoute(

@@ -35,8 +35,10 @@ void main() {
 
   group('levelFromXp', () {
     test('0 XP = level 1', () {
-      expect(levelFromXp(0),
-          const LevelInfo(level: 1, xpIntoLevel: 0, xpForNext: 40),);
+      expect(
+        levelFromXp(0),
+        const LevelInfo(level: 1, xpIntoLevel: 0, xpForNext: 40),
+      );
     });
 
     test('tepat di batas dan satu di bawah', () {
@@ -94,8 +96,10 @@ void main() {
         hasReflection: true,
         isFirstOfDay: true,
       );
-      expect(xp,
-          const XpBreakdown(base: 20, photo: 5, reflection: 5, firstOfDay: 5),);
+      expect(
+        xp,
+        const XpBreakdown(base: 20, photo: 5, reflection: 5, firstOfDay: 5),
+      );
       expect(xp.total, 35);
     });
 

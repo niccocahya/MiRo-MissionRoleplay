@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -6,6 +5,7 @@ import '../../../core/l10n/tr.dart';
 import '../../../core/theme/miro_tokens.dart';
 import '../../../shared/icons/game_icons.dart';
 import '../../../shared/widgets/dashed.dart';
+import '../../../shared/widgets/fallback_network_image.dart';
 import '../../../shared/widgets/mascot/mascot.dart';
 import '../../../shared/widgets/miro_chip.dart';
 import '../../../shared/widgets/miro_icon_button.dart';
@@ -26,7 +26,7 @@ class StepCard extends StatelessWidget {
     required this.tipsOpen,
     required this.onToggleTips,
     this.tips,
-    this.imageUrl,
+    this.imageUrls = const [],
     this.titleFocus,
   });
 
@@ -37,7 +37,9 @@ class StepCard extends StatelessWidget {
   final String nextLabel;
   final String tipsTitle;
   final String? tips;
-  final String? imageUrl;
+
+  /// Kandidat URL gambar langkah (lihat `missionImageCandidates`).
+  final List<String> imageUrls;
   final VoidCallback onSpeak;
   final bool tipsOpen;
   final VoidCallback onToggleTips;
@@ -47,7 +49,6 @@ class StepCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final url = imageUrl;
     return Container(
       decoration: BoxDecoration(
         color: MiroColors.surface,
@@ -68,15 +69,10 @@ class StepCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (url != null && url.isNotEmpty)
-                  CachedNetworkImage(
-                    imageUrl: url,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) =>
-                        MascotImage(pose: MascotPose.winFor(role), height: 140),
-                  )
-                else
-                  Padding(
+                FallbackNetworkImage(
+                  urls: imageUrls,
+                  fit: BoxFit.contain,
+                  fallback: Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: MascotImage(
                       pose: role == MiroRole.chef
@@ -85,6 +81,7 @@ class StepCard extends StatelessWidget {
                       height: 144,
                     ),
                   ),
+                ),
                 Positioned(
                   left: 12,
                   top: 12,

@@ -11,6 +11,7 @@ import 'package:miro_app/core/services/image_service.dart';
 import 'package:miro_app/core/services/step_reader.dart';
 import 'package:miro_app/core/theme/miro_theme.dart';
 import 'package:miro_app/data/repositories/auth_repository.dart';
+import 'package:miro_app/data/repositories/fake_phase5.dart';
 import 'package:miro_app/data/repositories/fake_repositories.dart';
 import 'package:miro_app/features/adventure/adventure_providers.dart';
 import 'package:miro_app/features/adventure/mission_actions.dart';
@@ -69,6 +70,12 @@ Future<_Env> _pumpApp(WidgetTester tester) async {
             .overrideWithValue(FakeChildRepository(env.data)),
         missionRepositoryProvider.overrideWithValue(env.missions),
         momentRepositoryProvider.overrideWithValue(env.moments),
+        memoryRepositoryProvider
+            .overrideWithValue(FakeMemoryRepository(env.data)),
+        challengeRepositoryProvider
+            .overrideWithValue(FakeChallengeRepository(env.data)),
+        progressRepositoryProvider
+            .overrideWithValue(FakeProgressRepository(env.data)),
         clockProvider.overrideWithValue(() => env.data.now),
         hasUnreadNotificationsProvider.overrideWithValue(false),
         favoriteMissionIdsProvider.overrideWithValue(const {}),
