@@ -18,6 +18,7 @@ import 'account_actions.dart';
 import 'phase5_repositories.dart';
 import 'repositories.dart';
 import 'run_math.dart';
+import 'supabase_errors.dart';
 
 part 'supabase_phase5.dart';
 
@@ -32,9 +33,7 @@ SupabaseClient get _db => Supabase.instance.client;
 
 /// Error PostgREST/Postgres yang berarti "kolom/fungsi belum ada" (migrasi
 /// belum diterapkan).
-bool _isMissingSchema(Object e) =>
-    e is PostgrestException &&
-    const {'42703', 'PGRST204', 'PGRST202', '42883', '42P01'}.contains(e.code);
+bool _isMissingSchema(Object e) => isMissingSchemaError(e);
 
 /// Ubah error teknis menjadi [AppException] (UI memilih pesan ramah).
 /// Kegagalan jaringan: soket, batas waktu, atau `ClientException` dari

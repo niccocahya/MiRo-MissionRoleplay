@@ -5,6 +5,7 @@ import '../../core/game/level.dart';
 import '../models/json_read.dart';
 import '../models/models.dart';
 import 'repositories.dart';
+import 'supabase_errors.dart';
 
 /// Kelas milik akun Guru (`classrooms`, migrasi 0007). Tanpa data siswa:
 /// hanya perkiraan jumlah siswa.
@@ -125,9 +126,7 @@ abstract interface class ClassRepository {
   Future<ClassRunResult> completeRun(ClassRunInput input);
 }
 
-bool _missing(Object e) =>
-    e is PostgrestException &&
-    const {'42703', 'PGRST202', 'PGRST205', '42883', '42P01'}.contains(e.code);
+bool _missing(Object e) => isMissingSchemaError(e);
 
 class SupabaseClassRepository implements ClassRepository {
   SupabaseClient get _db => Supabase.instance.client;
@@ -198,7 +197,8 @@ class SupabaseClassRepository implements ClassRepository {
                 ),
                 attendees: readInt(r['attendee_count'], fallback: 1),
                 skillPoints: readIntMap(
-                    (r['missions_master'] as Map?)?['skills_reward'],),
+                  (r['missions_master'] as Map?)?['skills_reward'],
+                ),
                 mood: readIntOrNull(r['teacher_feeling']),
               ),
             ),
@@ -285,7 +285,9 @@ class FakeClassRepository implements ClassRepository {
 
   @override
   Future<ClassState> classes() async => ClassState(
-      classes: serverReady ? list : const [], serverReady: serverReady,);
+        classes: serverReady ? list : const [],
+        serverReady: serverReady,
+      );
 
   @override
   Future<String> create(NewClassroom c) async {
