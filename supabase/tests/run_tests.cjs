@@ -85,10 +85,17 @@ async function main() {
   `);
 
   console.log('3. Migrasi');
-  const files = fs.readdirSync(path.join(root, 'migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f) && !f.startsWith('0099') && !f.startsWith('0000')).sort();
-  for (const f of files) {
-    await db.exec(read('migrations/' + f));
-    console.log('  diterapkan ' + f);
+  if (process.env.DEPLOY_FILE) {
+    // Uji file gabungan untuk produksi (tool/build_deploy_sql.py).
+    await db.exec("create schema if not exists supabase_migrations;");
+    await db.exec(read('deploy/v2_production.sql'));
+    console.log('  diterapkan deploy/v2_production.sql');
+  } else {
+    const files = fs.readdirSync(path.join(root, 'migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f) && !f.startsWith('0099') && !f.startsWith('0000')).sort();
+    for (const f of files) {
+      await db.exec(read('migrations/' + f));
+      console.log('  diterapkan ' + f);
+    }
   }
   await db.exec(`grant all on all tables in schema public to authenticated;`);
 
