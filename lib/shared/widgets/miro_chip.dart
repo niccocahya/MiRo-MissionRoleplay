@@ -69,7 +69,7 @@ class MiroChip extends StatelessWidget {
 }
 
 /// Warna label kecil non-interaktif.
-enum MiroPillTone { amber, sky, green, coral, navy, white, teacher }
+enum MiroPillTone { amber, gold, sky, green, coral, navy, white, teacher }
 
 /// Label kecil non-interaktif tanpa lip ("Misi pertama", "Rekor 21",
 /// tingkat lencana, chip durasi). Bukan tombol (DESIGN_SYSTEM §0 D1).
@@ -95,6 +95,7 @@ class MiroPill extends StatelessWidget {
         ? (MiroColors.white, role!.lip)
         : switch (tone) {
             MiroPillTone.amber => (MiroColors.amber100, MiroColors.amber800),
+            MiroPillTone.gold => (MiroColors.amber500, MiroColors.navy900),
             MiroPillTone.sky => (MiroColors.sky50, MiroColors.sky700),
             MiroPillTone.green => (MiroColors.green100, MiroColors.green700),
             MiroPillTone.coral => (MiroColors.coral100, MiroColors.coral700),

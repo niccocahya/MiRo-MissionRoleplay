@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -288,7 +289,36 @@ class SupabaseMissionRepository implements MissionRepository {
       completedByChild: await completedMissionIds(input.childIds),
       activitiesBefore: await streakActivities(),
       frozenDays: const {},
+      missionRoles: {for (final m in await _missions()) m.id: m.roleId},
     );
+  }
+
+  @override
+  Future<Map<String, Set<String>>> perfectMissionIds(
+    List<String> childIds,
+  ) async {
+    if (childIds.isEmpty) return const {};
+    try {
+      final rows = await _db
+          .from('mission_run_participants')
+          .select('child_id, mission_runs!inner(mission_id, photo_count, '
+              'has_reflection)')
+          .inFilter('child_id', childIds);
+      final out = {for (final id in childIds) id: <String>{}};
+      for (final r in rows) {
+        final run = r['mission_runs'];
+        if (run is! Map) continue;
+        if (readInt(run['photo_count']) > 0 &&
+            readBool(run['has_reflection'])) {
+          out[readString(r['child_id'])]?.add(readString(run['mission_id']));
+        }
+      }
+      return out;
+    } catch (e, st) {
+      // Sebelum migrasi 0004 belum ada data sesi: tidak ada yang Sempurna.
+      if (_isMissingSchema(e)) return const {};
+      _rethrow(e, st);
+    }
   }
 
   @override
@@ -299,6 +329,7 @@ class SupabaseMissionRepository implements MissionRepository {
   Future<MissionRunResult> completeMissionRun(MissionRunInput input) async {
     try {
       final result = await _compute(input);
+      var ids = <String, String>{};
       try {
         await _db.rpc(
           'complete_mission_run',
@@ -312,12 +343,19 @@ class SupabaseMissionRepository implements MissionRepository {
             'p_has_reflection': input.hasReflection,
           },
         );
+        final logs = await _db
+            .from('mission_logs')
+            .select('id, child_id')
+            .eq('run_id', input.runId);
+        ids = {
+          for (final r in logs) readString(r['child_id']): readString(r['id']),
+        };
       } catch (e) {
         if (!_isMissingSchema(e)) rethrow;
         // RPC belum dipasang (migrasi belum diterapkan): jalur lama.
-        await _legacyWrite(input, result);
+        ids = await _legacyWrite(input, result);
       }
-      return result;
+      return result.withLogIds(ids);
     } catch (e, st) {
       _rethrow(e, st);
     }
@@ -326,21 +364,30 @@ class SupabaseMissionRepository implements MissionRepository {
   /// Penulisan lama per anak (sama dengan `mission_journal_screen.dart`),
   /// dengan bonus XP ditulis ke `earned_xp` (H2). Tidak atomik; RPC
   /// menggantikannya begitu migrasi diterapkan (H10).
-  Future<void> _legacyWrite(MissionRunInput input, MissionRunResult r) async {
+  Future<Map<String, String>> _legacyWrite(
+    MissionRunInput input,
+    MissionRunResult r,
+  ) async {
     final at = input.completedAt.toUtc().toIso8601String();
+    final ids = <String, String>{};
     for (final p in r.participants) {
       final earnedSkills = {
         for (final e in p.skillGains.entries) e.key: e.value,
       };
-      await _db.from('mission_logs').insert({
-        'child_id': p.childId,
-        'role_id': input.mission.roleId,
-        'mission_id': input.mission.id,
-        'status': p.isReplay ? 'replayed' : 'completed',
-        'earned_xp': p.xp.total,
-        'earned_skills': earnedSkills,
-        'completed_at': at,
-      });
+      final log = await _db
+          .from('mission_logs')
+          .insert({
+            'child_id': p.childId,
+            'role_id': input.mission.roleId,
+            'mission_id': input.mission.id,
+            'status': p.isReplay ? 'replayed' : 'completed',
+            'earned_xp': p.xp.total,
+            'earned_skills': earnedSkills,
+            'completed_at': at,
+          })
+          .select('id')
+          .single();
+      ids[p.childId] = readString(log['id']);
       if (p.isReplay) continue;
 
       final fresh = await _db
@@ -413,6 +460,127 @@ class SupabaseMissionRepository implements MissionRepository {
           if (e.code != '23505') rethrow; // sudah punya lencana ini
         }
       }
+    }
+    return ids;
+  }
+}
+
+/// Foto momen dan refleksi (07, 08).
+///
+/// Foto: bucket privat `memories` + tabel `memories` (migrasi 0005, H3).
+/// Sebelum migrasi diterapkan, jalur lama dipakai apa adanya (bucket
+/// `mission-assets` + `journals`) supaya fitur tidak hilang; foto itu ikut
+/// disalin ke bucket privat oleh skrip H3. Refleksi: tabel `reflections`
+/// lama, satu baris per log anak.
+class SupabaseMomentRepository implements MomentRepository {
+  @override
+  Future<int> savePhotos({
+    required String runId,
+    required Map<String, String> logIds,
+    required List<Uint8List> photos,
+  }) async {
+    final uid = _uid;
+    if (uid == null) throw const AppException(AppErrorCode.auth);
+    if (photos.isEmpty) return 0;
+    try {
+      try {
+        return await _savePrivate(uid, runId, photos);
+      } catch (e) {
+        if (!_isMissingSchema(e) && !_isMissingBucket(e)) rethrow;
+        return await _saveLegacy(uid, runId, logIds, photos);
+      }
+    } catch (e, st) {
+      _rethrow(e, st);
+    }
+  }
+
+  static bool _isMissingBucket(Object e) =>
+      e is StorageException &&
+      (e.statusCode == '404' || e.message.toLowerCase().contains('bucket'));
+
+  Future<int> _savePrivate(
+    String uid,
+    String runId,
+    List<Uint8List> photos,
+  ) async {
+    final bucket = _db.storage.from('memories');
+    final existing =
+        await _db.from('memories').select('storage_path').eq('run_id', runId);
+    final have = {for (final r in existing) readString(r['storage_path'])};
+    for (var i = 0; i < photos.length; i++) {
+      final path = '$uid/$runId/$i.jpg';
+      if (have.contains(path)) continue; // coba lagi: tidak dobel (QA §5)
+      await bucket.uploadBinary(
+        path,
+        photos[i],
+        fileOptions: const FileOptions(contentType: 'image/jpeg', upsert: true),
+      );
+      await _db.from('memories').insert({
+        'account_id': uid,
+        'run_id': runId,
+        'storage_path': path,
+      });
+    }
+    return photos.length;
+  }
+
+  Future<int> _saveLegacy(
+    String uid,
+    String runId,
+    Map<String, String> logIds,
+    List<Uint8List> photos,
+  ) async {
+    final bucket = _db.storage.from('mission-assets');
+    final urls = <String>[];
+    for (var i = 0; i < photos.length; i++) {
+      final path = '$uid/run_${runId}_$i.jpg';
+      await bucket.uploadBinary(
+        path,
+        photos[i],
+        fileOptions: const FileOptions(contentType: 'image/jpeg', upsert: true),
+      );
+      urls.add(bucket.getPublicUrl(path));
+    }
+    for (final logId in logIds.values) {
+      final existing =
+          await _db.from('journals').select('id').eq('mission_log_id', logId);
+      if (existing.isNotEmpty) continue;
+      await _db.from('journals').insert([
+        for (var i = 0; i < urls.length; i++)
+          {'mission_log_id': logId, 'step_index': i, 'image_url': urls[i]},
+      ]);
+    }
+    return photos.length;
+  }
+
+  @override
+  Future<void> saveReflection({
+    required String runId,
+    required Map<String, String> logIds,
+    required RunReflection reflection,
+  }) async {
+    if (reflection.isEmpty) return;
+    try {
+      for (final e in logIds.entries) {
+        final existing = await _db
+            .from('reflections')
+            .select('id')
+            .eq('mission_log_id', e.value);
+        if (existing.isNotEmpty) continue;
+        final child = reflection.childFeelings[e.key];
+        await _db.from('reflections').insert({
+          'mission_log_id': e.value,
+          // Kolom lama menyimpan indeks 0 sampai 4.
+          'parent_feeling': reflection.parentFeeling == null
+              ? null
+              : reflection.parentFeeling! - 1,
+          'child_feeling': child == null ? null : child - 1,
+          'notes': reflection.note.trim(),
+          'created_at': DateTime.now().toUtc().toIso8601String(),
+        });
+      }
+    } catch (e, st) {
+      _rethrow(e, st);
     }
   }
 }

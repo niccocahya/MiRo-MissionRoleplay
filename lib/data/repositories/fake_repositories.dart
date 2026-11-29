@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../core/game/level.dart';
 import '../../core/game/mission_run.dart';
 import '../../core/game/streak.dart';
@@ -9,12 +11,19 @@ import 'run_math.dart';
 /// contoh meniru mockup: akun Bunda Dinda, anak Rafi (6, level 6), Nara
 /// (5, level 3), Dimas (4, level 8), streak 12, 340 ikan.
 class FakeData {
-  FakeData({DateTime? now, this.withChildren = true, this.teacher = false})
-      : now = now ?? DateTime.utc(2026, 11, 27, 5); // Jumat 12.00 WIB
+  FakeData({
+    DateTime? now,
+    this.withChildren = true,
+    this.teacher = false,
+    this.newUser = false,
+  }) : now = now ?? DateTime.utc(2026, 11, 27, 5); // Jumat 12.00 WIB
 
   final DateTime now;
   final bool withChildren;
   final bool teacher;
+
+  /// Pengguna baru (48): belum ada misi selesai, streak 0, ikan 0.
+  final bool newUser;
 
   late Account account = Account(
     id: 'acc-dinda',
@@ -23,7 +32,7 @@ class FakeData {
     type: teacher ? AccountType.teacher : AccountType.parent,
     plan: Plan.family,
     dailyGoalMinutes: 15,
-    fish: 340,
+    fish: newUser ? 0 : 340,
     streakFreezes: 1,
     honorific: teacher ? 'Bu' : 'Bunda',
     languageCode: 'id',
@@ -58,27 +67,38 @@ class FakeData {
       : [];
 
   /// Misi selesai per anak (Rafi sudah 2 misi Koki).
-  late Map<String, Set<String>> completed = {
-    'child-rafi': {'chef_1', 'chef_2'},
-    'child-nara': {'chef_1'},
-  };
+  late Map<String, Set<String>> completed = newUser
+      ? {}
+      : {
+          'child-rafi': {'chef_1', 'chef_2'},
+          'child-nara': {'chef_1'},
+        };
+
+  /// Misi Sempurna (foto + refleksi): Roti Isi Wajah Lucu (mockup 02).
+  late Map<String, Set<String>> perfect = newUser
+      ? {}
+      : {
+          'child-rafi': {'chef_2'},
+        };
 
   /// 12 hari beruntun sampai kemarin, hari ini baru 10 dari 15 menit.
-  late List<StreakActivity> activities = [
-    for (var i = 1; i <= 12; i++)
-      ChildStreakActivity(
-        sessionKey: 'demo-$i',
-        completedAt: now.subtract(Duration(days: i)),
-        minutes: 15,
-        childIds: const ['child-rafi'],
-      ),
-    ChildStreakActivity(
-      sessionKey: 'demo-today',
-      completedAt: now.subtract(const Duration(hours: 2)),
-      minutes: 10,
-      childIds: const ['child-nara'],
-    ),
-  ];
+  late List<StreakActivity> activities = newUser
+      ? []
+      : [
+          for (var i = 1; i <= 12; i++)
+            ChildStreakActivity(
+              sessionKey: 'demo-$i',
+              completedAt: now.subtract(Duration(days: i)),
+              minutes: 15,
+              childIds: const ['child-rafi'],
+            ),
+          ChildStreakActivity(
+            sessionKey: 'demo-today',
+            completedAt: now.subtract(const Duration(hours: 2)),
+            minutes: 10,
+            childIds: const ['child-nara'],
+          ),
+        ];
 }
 
 class FakeAccountRepository implements AccountRepository {
@@ -179,6 +199,12 @@ class FakeMissionRepository implements MissionRepository {
       {for (final id in childIds) id: data.completed[id] ?? {}};
 
   @override
+  Future<Map<String, Set<String>>> perfectMissionIds(
+    List<String> childIds,
+  ) async =>
+      {for (final id in childIds) id: data.perfect[id] ?? {}};
+
+  @override
   Future<List<StreakActivity>> streakActivities() async => data.activities;
 
   @override
@@ -189,8 +215,15 @@ class FakeMissionRepository implements MissionRepository {
   Future<MissionRunResult> completeMissionRun(MissionRunInput input) async {
     final existing = _saved[input.runId];
     if (existing != null) return existing; // idempoten (QA §5)
-    final result = _compute(input);
+    final result = _compute(input).withLogIds({
+      for (final id in input.childIds) id: 'log-${input.runId}-$id',
+    });
     _saved[input.runId] = result;
+    if (input.photoCount > 0 && input.hasReflection) {
+      for (final id in input.childIds) {
+        data.perfect.putIfAbsent(id, () => {}).add(input.mission.id);
+      }
+    }
     data.activities = [
       ...data.activities,
       ChildStreakActivity(
@@ -217,6 +250,7 @@ class FakeMissionRepository implements MissionRepository {
         completedByChild: data.completed,
         activitiesBefore: data.activities,
         frozenDays: const {},
+        missionRoles: {for (final m in kDemoMissions) m.id: m.roleId},
       );
 
   ChildProfile _withXp(ChildProfile c, Iterable<ParticipantResult> results) {
@@ -264,8 +298,12 @@ MissionData _m(
       xpReward: capstone ? 60 : 20,
       isCapstone: capstone,
       skillsReward: skills,
-      stepsId: steps,
-      stepsEn: steps,
+      stepsId: [
+        for (final t in steps) MissionStep(instructions: [t]),
+      ],
+      stepsEn: [
+        for (final t in steps) MissionStep(instructions: [t]),
+      ],
       toolsId: tools,
       toolsEn: tools,
       tipId: 'Libatkan indra: "Coba rasakan, remahannya kasar atau halus?"',
@@ -366,3 +404,38 @@ final kDemoMissions = <MissionData>[
   ),
   _m('athlete_5', 'athlete', 'Olimpiade Rumah', capstone: true, minutes: 30),
 ];
+
+/// Repository momen palsu: mencatat foto dan refleksi yang disimpan.
+class FakeMomentRepository implements MomentRepository {
+  FakeMomentRepository([this.data]);
+
+  final FakeData? data;
+  final Map<String, int> photosByRun = {};
+  final Map<String, RunReflection> reflections = {};
+
+  /// Jika diisi, setiap panggilan gagal dengan error ini (uji error).
+  AppException? failWith;
+
+  @override
+  Future<int> savePhotos({
+    required String runId,
+    required Map<String, String> logIds,
+    required List<Uint8List> photos,
+  }) async {
+    final f = failWith;
+    if (f != null) throw f;
+    photosByRun[runId] = photos.length;
+    return photos.length;
+  }
+
+  @override
+  Future<void> saveReflection({
+    required String runId,
+    required Map<String, String> logIds,
+    required RunReflection reflection,
+  }) async {
+    final f = failWith;
+    if (f != null) throw f;
+    reflections[runId] = reflection;
+  }
+}

@@ -112,3 +112,15 @@ List<String> orderRoles({
       ...roleOrder.where(interestRoles.contains),
       ...roleOrder.where((r) => !interestRoles.contains(r)),
     ];
+
+/// Peran yang cocok untuk satu kesukaan anak (layar 24, PRD §6 baris 2).
+/// Kunci lama dari kuesioner lama ikut dipetakan.
+String? roleForInterest(String interest) => switch (interest.toLowerCase()) {
+      'masak' || 'memasak' || 'cooking' => 'chef',
+      'gambar' || 'menggambar' || 'drawing' || 'musik' || 'music' =>
+        'artist',
+      'baca' || 'membaca' || 'reading' || 'bicara' || 'speaking' => 'teacher',
+      'olahraga' || 'sport' || 'sports' => 'athlete',
+      'dokter' || 'merawat' || 'doctor' => 'doctor',
+      _ => null,
+    };

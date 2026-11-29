@@ -3,8 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-// Import widget custom navbar kita
-import '../../shared/widgets/custom_bottom_nav_bar.dart';
+import '../../data/models/models.dart';
+import '../../features/adventure/adventure_page.dart';
+import '../../features/adventure/adventure_providers.dart';
+import '../../features/adventure/search_page.dart';
+import '../../features/celebrate/level_up_page.dart';
+import '../../features/celebrate/new_badge_page.dart';
+import '../../features/celebrate/streak_restart_page.dart';
+import '../../features/mission/capture_page.dart';
+import '../../features/mission/done_page.dart';
+import '../../features/mission/participants_page.dart';
+import '../../features/mission/play_page.dart';
+import '../../features/mission/reflect_page.dart';
+import '../../features/mission/require_run.dart';
+import '../../features/shell/app_shell.dart';
 import '../providers/language_provider.dart';
 import '../theme/app_colors.dart';
 import 'app_page_transition.dart';
@@ -21,56 +33,14 @@ import '../../features/setup/goal_and_notifications_pages.dart';
 import '../../features/setup/more_children_page.dart';
 import 'routes.dart';
 import '../../features/identify/identify_page.dart';
-import '../../features/home/home_page.dart';
-import '../../features/missions/missions_page.dart';
 import '../../features/progress/progress_page.dart';
 import '../../features/profile/profile_page.dart';
 import '../../features/notifications/notifications_page.dart';
 import '../../features/dev/gallery_page.dart';
 
-// Urutan 4 tab navbar bawah -- SATU sumber kebenaran dipakai router (buat
-// nentuin tabIndex tiap rute, lihat appTabPage()) DAN CustomBottomNavBar
-// (buat gambar navbar-nya sendiri) biar dua-duanya nggak bisa nyimpang.
-const List<String> kTabRoutePaths = [
-  '/home',
-  '/missions',
-  '/progress',
-  '/profile',
-];
-
-class ScaffoldWithNavBar extends StatelessWidget {
-  const ScaffoldWithNavBar({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // 1. Konten Halaman (Home, Missions, dll)
-          Positioned.fill(child: child),
-
-          // 2. Floating Bottom Nav Bar (Melayang di atas)
-          const Positioned(
-            bottom: 24, // Jarak dari bawah layar
-            left: 0,
-            right: 0,
-            // BUKAN const — widget const dikanonikalisasi jadi 1 objek yang
-            // sama persis tiap kali, jadi Flutter skip rebuild-nya walau
-            // parent (ScaffoldWithNavBar) rebuild. Non-const di sini yang
-            // bikin lingkaran penandanya (AnimatedPositioned di dalam
-            // CustomBottomNavBar) bisa BERGESER pas ganti tab -- tiap
-            // navigasi manggil build() lagi dengan `location` baru, dan itu
-            // cuma kejadian kalau widget-nya beneran di-rebuild tiap kali.
-            child: Center(child: CustomBottomNavBar()),
-          ),
-        ],
-      ),
-    );
-  }
-}
+/// Tab navigasi bawah v2 (DECISIONS B2). Nama lama dipertahankan untuk
+/// `custom_bottom_nav_bar.dart` lama (tidak dipakai lagi, dihapus Fase 9).
+const List<String> kTabRoutePaths = kShellTabs;
 
 // Dulu nggak ada errorBuilder sama sekali -- rute yang nggak cocok (link
 // notifikasi yang salah ketik, deep link lama/rusak, dst.) jatuh ke
@@ -120,7 +90,7 @@ class _RouteNotFoundPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
-                  onPressed: () => context.go('/home'),
+                  onPressed: () => context.go(Routes.adventure),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
@@ -273,40 +243,127 @@ final GoRouter router = GoRouter(
 
     // Rute Notifikasi diletakkan di luar ShellRoute agar menutupi Bottom Nav Bar saat dibuka
     GoRoute(
-      path: '/notifications',
+      path: Routes.notificationsList,
       pageBuilder: (context, state) =>
           appPage(key: state.pageKey, child: const NotificationsPage()),
     ),
 
+    // Rute lama Beranda/Misi (B2) → Petualangan.
+    GoRoute(path: '/home', redirect: (context, state) => Routes.adventure),
+    GoRoute(path: '/missions', redirect: (context, state) => Routes.adventure),
+    // Progres lama bukan tab lagi; tetap bisa dibuka sampai layar 20 jadi.
+    GoRoute(
+      path: Routes.progress,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: const LegacyPageWithBack(child: ProgressPage()),
+      ),
+    ),
+    GoRoute(
+      path: Routes.search,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const SearchPage()),
+    ),
+
+    // ==================== LOOP MISI (Fase 4) ====================
+    GoRoute(
+      path: '/mission/:id/participants',
+      redirect: (context, state) =>
+          state.extra is MissionData ? null : Routes.adventure,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: ParticipantsPage(mission: state.extra! as MissionData),
+      ),
+    ),
+    GoRoute(
+      path: '/mission/:id/play',
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: const RequireRun(child: PlayPage()),
+      ),
+    ),
+    GoRoute(
+      path: '/mission/:id/capture',
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: const RequireRun(child: CapturePage()),
+      ),
+    ),
+    GoRoute(
+      path: '/mission/:id/done',
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: const RequireRun(child: DonePage()),
+      ),
+    ),
+    GoRoute(
+      path: '/mission/:id/reflect',
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: const RequireRun(child: ReflectPage()),
+      ),
+    ),
+    GoRoute(
+      path: Routes.levelUp,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: const RequireRun(needSaved: true, child: LevelUpPage()),
+      ),
+    ),
+    GoRoute(
+      path: Routes.newBadge,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: const RequireRun(needSaved: true, child: NewBadgePage()),
+      ),
+    ),
+    GoRoute(
+      path: Routes.streakRestart,
+      redirect: (context, state) =>
+          state.extra is StreakView ? null : Routes.adventure,
+      pageBuilder: (context, state) {
+        final v = state.extra! as StreakView;
+        return appPage(
+          key: state.pageKey,
+          child: StreakRestartPage(
+            brokenCount: v.brokenCount,
+            week: v.state.week,
+          ),
+        );
+      },
+    ),
+
+    // ==================== TAB UTAMA (B2) ====================
     ShellRoute(
-      builder: (context, state, child) => ScaffoldWithNavBar(child: child),
+      builder: (context, state, child) =>
+          AppShell(location: state.uri.path, child: child),
       routes: [
         GoRoute(
-          path: '/home',
+          path: Routes.adventure,
           pageBuilder: (context, state) => appTabPage(
             key: state.pageKey,
             tabIndex: 0,
-            child: const HomePage(),
+            child: const AdventurePage(),
           ),
         ),
         GoRoute(
-          path: '/missions',
+          path: Routes.challenges,
           pageBuilder: (context, state) => appTabPage(
             key: state.pageKey,
             tabIndex: 1,
-            child: MissionsPage(roleId: state.uri.queryParameters['role']),
+            child: const ChallengesSoonPage(),
           ),
         ),
         GoRoute(
-          path: '/progress',
+          path: Routes.memories,
           pageBuilder: (context, state) => appTabPage(
             key: state.pageKey,
             tabIndex: 2,
-            child: const ProgressPage(),
+            child: const MemoriesSoonPage(),
           ),
         ),
         GoRoute(
-          path: '/profile',
+          path: Routes.profile,
           pageBuilder: (context, state) => appTabPage(
             key: state.pageKey,
             tabIndex: 3,

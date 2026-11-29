@@ -136,6 +136,7 @@ void main() {
       expect(m.skillsReward, {'motoric': 3, 'cognitive': 2});
       expect(m.title('en'), 'Membuat Bola Biskuit');
       expect(m.steps('id'), hasLength(2));
+      expect(m.steps('en').first.text, 'Hancurkan!');
       expect(m.isCapstone, isFalse);
       expect(m.asCapstone().isCapstone, isTrue);
     });

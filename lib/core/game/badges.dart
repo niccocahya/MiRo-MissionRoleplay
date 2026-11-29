@@ -87,3 +87,29 @@ List<BadgeAward> awardBadges({
   }
   return out;
 }
+
+/// Hitungan lencana satu anak (PRD F11): misi selesai per peran
+/// (`{peran}_diligent`) dan streak akun (`consistent`).
+Map<String, int> badgeCounts({
+  required Map<String, int> completedPerRole,
+  required int streak,
+}) =>
+    {
+      for (final e in completedPerRole.entries) '${e.key}_diligent': e.value,
+      'consistent': streak,
+    };
+
+/// Lencana yang naik tingkat karena satu sesi: tingkat sebelum sesi dianggap
+/// sudah diberikan, jadi hasilnya sama walau dihitung ulang (idempoten).
+List<BadgeAward> badgesForRun({
+  required Map<String, int> countsBefore,
+  required Map<String, int> countsAfter,
+  List<BadgeDef> defs = kTieredBadges,
+}) =>
+    awardBadges(
+      countsAfter: countsAfter,
+      awarded: {
+        for (final d in defs) d.id: d.tierFor(countsBefore[d.id] ?? 0),
+      },
+      defs: defs,
+    );

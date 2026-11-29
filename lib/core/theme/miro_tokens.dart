@@ -177,6 +177,7 @@ abstract final class MiroRadius {
   static const xl = 20.0; // kartu
   static const xxl = 24.0; // kartu besar, foto
   static const sheet = 28.0;
+  static const levelBox = 40.0; // kotak level (21)
   static const pill = 999.0;
 
   /// Kontrol segmen (HANDOFF 15): wadah 14, tab aktif 10.
@@ -342,6 +343,16 @@ abstract final class MiroMotion {
   static const floatDelay = Duration(milliseconds: 600);
   static const pulsePeriod = Duration(milliseconds: 1400);
   static const pulseDelay = Duration(milliseconds: 900);
+
+  /// Ganti tab peran: fade + naik 10 px (HANDOFF 2).
+  static const swap = Duration(milliseconds: 280);
+
+  /// Kartu langkah berikutnya masuk dari kanan (HANDOFF 4).
+  static const stepIn = Duration(milliseconds: 320);
+
+  /// Perayaan: konfeti sekali, lalu CTA muncul terakhir (HANDOFF 5).
+  static const confetti = Duration(milliseconds: 1600);
+  static const celebrateCta = Duration(milliseconds: 2000);
 
   static const stagger = Duration(milliseconds: 60);
   static const staggerTight = Duration(milliseconds: 40);

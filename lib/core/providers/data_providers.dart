@@ -108,3 +108,57 @@ final activeChildrenProvider = FutureProvider<List<ChildProfile>>((ref) async {
     null => const [],
   };
 });
+
+final momentRepositoryProvider = Provider<MomentRepository>(
+  (ref) => SupabaseMomentRepository(),
+);
+
+/// Misi selesai dan Sempurna untuk anak-anak aktif.
+class MissionProgress {
+  const MissionProgress({
+    required this.childIds,
+    this.completed = const {},
+    this.perfect = const {},
+  });
+
+  final List<String> childIds;
+  final Map<String, Set<String>> completed;
+  final Map<String, Set<String>> perfect;
+
+  /// Anak yang sudah menyelesaikan [missionId].
+  List<String> doneBy(String missionId) => [
+        for (final id in childIds)
+          if (completed[id]?.contains(missionId) ?? false) id,
+      ];
+
+  /// Profil "Semua anak": status mengikuti anak yang paling tertinggal
+  /// (HANDOFF 2 edge case), jadi selesai hanya jika semua sudah.
+  bool isDone(String missionId) =>
+      childIds.isNotEmpty && doneBy(missionId).length == childIds.length;
+
+  bool isPerfect(String missionId) =>
+      childIds.isNotEmpty &&
+      childIds.every((id) => perfect[id]?.contains(missionId) ?? false);
+
+  /// Belum ada satu pun misi selesai (Beranda pengguna baru, 48).
+  bool get isNewUser =>
+      childIds.every((id) => completed[id]?.isEmpty ?? true);
+}
+
+final missionProgressProvider = FutureProvider<MissionProgress>((ref) async {
+  final kids = await ref.watch(activeChildrenProvider.future);
+  final repo = ref.watch(missionRepositoryProvider);
+  final ids = [for (final k in kids) k.id];
+  final results = await Future.wait([
+    repo.completedMissionIds(ids),
+    repo.perfectMissionIds(ids),
+  ]);
+  return MissionProgress(
+    childIds: ids,
+    completed: results[0],
+    perfect: results[1],
+  );
+});
+
+/// Jam app; ditimpa di tes dan golden agar tanggal tetap.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);

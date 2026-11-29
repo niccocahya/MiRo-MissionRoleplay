@@ -12,7 +12,8 @@ Catatan kerja per fase: apa yang selesai, selisih dari desain yang tersisa, kepu
 | 1. Widget | Selesai | `feat/phase-1-widgets` | Lihat di bawah |
 | 2. Data dan logika | Selesai (DB menunggu staging) | `feat/phase-2-data` | Migrasi ditulis + diuji di PGlite, belum diterapkan |
 | 3. Onboarding dan akun | Selesai | `feat/phase-3-onboarding` | 12 layar + placeholder 29 |
-| 4 sampai 9 | Belum | | |
+| 4. Loop inti misi | Selesai, menunggu cek di HP | `feat/phase-4-core-loop` | 15 layar + navigasi 4 tab |
+| 5 sampai 9 | Belum | | |
 
 ---
 
@@ -227,6 +228,78 @@ Fase ini tidak mengubah tampilan. Cek bahwa app tetap jalan seperti sebelumnya (
 
 ---
 
+## Fase 4: Loop inti misi
+
+### Selesai
+
+| Layar | File | Catatan |
+|---|---|---|
+| Navigasi 4 tab (B2) | `lib/features/shell/app_shell.dart` | Petualangan, Tantangan, Memori, Profil. Tantangan dan Memori berisi pengganti sementara sampai Fase 5 (Memori membuka buku memori lama) |
+| 02 Beranda / 48 Pengguna baru | `lib/features/adventure/adventure_page.dart`, `widgets/role_section.dart`, `widgets/role_timeline.dart` | Kartu streak + target, tab peran (kesukaan anak didahulukan), timeline: selesai, sempurna, aktif, terkunci, Misi Puncak, kartu sertifikat jika semua selesai. Tarik untuk memuat ulang. Profil "Semua anak" mengikuti anak yang paling tertinggal |
+| Cari misi (B9) | `lib/features/adventure/search_page.dart` | Judul, filter peran, filter favorit |
+| 11 Kalender streak | `lib/shared/sheets/streak_calendar_sheet.dart` | Bulan bisa digeser mundur; rekor dari `longestStreak` |
+| 19 Ganti anak | `lib/shared/sheets/child_switcher_sheet.dart` | Juga menyetel anak terpilih lama agar Profil lama ikut |
+| 18 Detail misi / 47 Misi Puncak | `lib/shared/sheets/mission_detail_sheet.dart`, `lib/features/adventure/mission_actions.dart` | Ikon hati = favorit lama (B10); Puncak: syarat, hadiah, tombol bergembok |
+| 03 Pilih peserta | `lib/features/mission/participants_page.dart` | Hanya jika ≥ 2 anak; default = anak aktif |
+| 04 Mainkan | `lib/features/mission/play_page.dart`, `widgets/step_card.dart`, `widgets/prepare_band.dart` | Satu langkah per kartu, "Siapkan dulu" bisa dicentang, Tips terbuka di langkah 1, tombol suara TTS (B8) dengan kecepatan lama, fokus pindah ke judul langkah |
+| 33 Konfirmasi keluar | `lib/shared/sheets/confirm_exit_sheet.dart` | Tombol X dan tombol kembali Android |
+| 07 Abadikan | `lib/features/mission/capture_page.dart`, `lib/core/services/image_service.dart` | Maks 3 foto; kamera/galeri; dikompres (1600 px, kualitas 80) dan EXIF dibuang di perangkat; > 15 MB ditolak |
+| 05 Perayaan | `lib/features/mission/done_page.dart`, `widgets/done_sections.dart` | Satu konfeti, ketuk = lompat ke akhir, CTA muncul terakhir, hormati Kurangi animasi |
+| 08 Refleksi | `lib/features/mission/reflect_page.dart` | Perasaan pendamping + per anak ("Sama untuk semua"), catatan 280 karakter |
+| 21 Level naik | `lib/features/celebrate/level_up_page.dart` | Satu layar per anak yang naik level |
+| 31 Lencana baru | `lib/features/celebrate/new_badge_page.dart`, `lib/shared/icons/badge_hex.dart` | Berurutan jika lebih dari satu |
+| 45 Streak terhenti | `lib/features/celebrate/streak_restart_page.dart` | Sekali per kejadian (disimpan di perangkat), hanya jika pembeku 0 |
+
+- **Sesi misi** (`lib/features/mission/mission_run_controller.dart`): run id UUID dari klien; draf (misi, peserta, langkah) disimpan di perangkat sehingga app yang ditutup di tengah misi menawarkan "Lanjutkan misi?" di Beranda. Urutan C2: 07 → 05 (pratinjau, belum menulis apa pun) → 08 → simpan sekali (`completeMissionRun`, lalu foto dan refleksi) → 21 → 31 → 02. "Lewati" di 08 dan "Lihat perkembangan anak" di 05 juga menyimpan. Gagal simpan: pesan ramah + "Coba lagi", tidak ada data dobel.
+- **XP dan poin skill** ke setiap anak peserta penuh, tidak dibagi; `mission_logs` tetap satu baris per anak (H2).
+- **Data lama**: langkah misi lama berbentuk objek `{instructions, step_tips, image_url}`; `MissionStep` membacanya (sebelumnya model v2 menganggapnya teks). Rentang usia dibaca dari `age_min`/`age_max` bila ada.
+- **Logika murni baru** (`lib/core/game/`): `mission_path.dart` (status kartu, syarat Puncak), `badgesForRun`/`badgeCounts`, `longestStreak`, `dayStatus`, `roleForInterest`.
+- **Widget baru** (galeri bagian "Loop misi"): `StreakCard`, `NewUserStreakCard`, `CrystalWeek`, `RoleTabs`, `MissionTimeline`/`TimelineRow`/`TimelineBadge`/`MissionListCard`/`MissionActiveCard`, `StatTile`, `BadgeHex`, `DashedLine`/`DashedBorder`, `KidAvatar`; `MiroSheet` mendapat `hero` dan `topGap`, `MiroPill` nada `gold`.
+- **Dihapus** (commit terpisah setelah tes hijau): `home_page`, `missions_page`, `mission_path_screen`, `mission_search_screen`. **Dipertahankan sementara**: intro/main/menang/jurnal/refleksi lama dan kalender streak lama, karena Progres lama (`/progress`, masih memuat PDF laporan B11) membuka jurnal misi lama dan "ulangi misi" dari sana. Diganti di Fase 6 (Perkembangan anak 20).
+
+### Verifikasi
+
+- `flutter test`: **247 hijau**.
+  - Golden 16 layar/sheet × 4 varian (360×640, 390×844, 430×932, 390×844 teks 1.3×) = 64, **nol overflow** (satu overflow di Refleksi 360 px ditemukan dan diperbaiki).
+  - Alur 2 (`test/features/mission/mission_flow_test.dart`) dengan router aplikasi sungguhan: 02 → 18 → 03 (Rafi + Nara) → 04 (TTS, bahan dicentang, 3 langkah) → 07 (1 foto) → 05 (belum tersimpan, +30 XP) → 08 → tersimpan sekali, foto dan refleksi tersimpan → 21 (Nara naik level) → 31 (Rafi "Koki Rajin") → 02.
+  - Alur 3: 04 → 33 (lanjut main, lalu berhenti) → 02, tidak ada yang tersimpan, draf terhapus.
+- `flutter analyze`: **221** (turun dari 249 karena file lama dihapus; baseline diperbarui), 0 warning.
+- Dibandingkan dengan desain (390×844): 02, 18, 47, 04, 05 cocok tata letak, warna, dan copy.
+
+### Bug yang ditemukan dan diperbaiki
+
+- Model v2 membaca `steps_id` lama sebagai daftar teks; data asli berupa objek, jadi langkah akan tampil sebagai `{instructions: ...}`. Sekarang `MissionStep`.
+- Riverpod 3.3.1 melempar assertion internal saat provider Beranda di-invalidate ketika Beranda tertutup layar lain (listener dijeda). Alur misi kini dibuka dengan `go` sehingga Beranda tidak ditahan di bawahnya.
+- `child_avatar.dart` lama sempat tertimpa saat menulis widget baru; dipulihkan dari git dan widget baru diberi nama `KidAvatar`.
+
+### Selisih dari desain yang tersisa
+
+- 04: pita "Siapkan dulu" berupa kartu di dalam margin (desain: pita selebar layar di belakang top bar). Animasi "SUDAH!" disederhanakan: getar + progres + kartu baru masuk dari kanan (tanpa morph centang dan Mink acungan jempol).
+- 05: chip poin keahlian lebih kecil dari desain.
+- 21: kartu hadiah level (syal avatar) dan "Nanti saja" tidak ada (belum ada item avatar di data).
+- 45: opsi "Pulihkan dengan 200 ikan" belum tampil (K28).
+- 02: ikon cari di top bar (B9) tidak ada di gambar 02; urutan tab mengikuti kesukaan anak (HANDOFF 24), jadi bisa berbeda dari gambar.
+- 08: wajah yang tidak dipilih memudar tanpa efek abu-abu.
+- Langkah misi lama tidak punya judul, jadi judul kartu "Langkah 1", "Langkah 2" (desain: "Hancurkan!").
+
+### Perlu dicek di HP
+
+Jalankan: `flutter run --dart-define-from-file=env.json`
+
+- [ ] Akun lama: Beranda baru tampil dengan streak, Ikan, dan misi yang sudah selesai sesuai riwayat.
+- [ ] Ganti tab peran: tidak patah-patah (DevTools > Performance, tidak ada frame merah).
+- [ ] Misi 1 anak: MULAI MISI langsung ke Mainkan; 2+ anak: ke Pilih peserta.
+- [ ] Tombol suara di kartu langkah membacakan langkah dalam bahasa yang dipilih, kecepatan sesuai Pengaturan lama.
+- [ ] Abadikan: kamera dan galeri bekerja; foto tersimpan; buka file di Supabase Storage dan pastikan tidak ada data lokasi.
+- [ ] Perayaan: satu konfeti, ketuk melompat ke akhir, tidak patah-patah. Dengan "Kurangi animasi" aktif: tanpa konfeti dan tanpa animasi.
+- [ ] Setelah Refleksi: XP anak dan streak di Beranda bertambah; `mission_logs` berisi satu baris per anak; tidak dobel jika SIMPAN ditekan dua kali atau koneksi putus lalu "Coba lagi".
+- [ ] Tutup paksa app di langkah 2, buka lagi: muncul "Lanjutkan misi ...?".
+- [ ] Tombol kembali Android di Mainkan memunculkan konfirmasi keluar.
+- [ ] Profil → Progres lama → jurnal misi lama dan PDF laporan masih bisa dibuka.
+- [ ] Teks sistem paling besar: Beranda, Mainkan, Perayaan, Refleksi tidak terpotong.
+
+---
+
 ## Sentry (laporan crash)
 
 ### Selesai (SDK, `chore/sentry-setup`)
@@ -290,6 +363,13 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 | K22 | 3 | `/identify?mode=add` tetap memakai layar lama. | Profil lama memakai rute ini untuk tambah anak lalu kembali ke Profil; diganti Kelola anak v2 di Fase 6. |
 | K23 | 3 | Batas tambah anak mengikuti paket akun (Gratis 1, Keluarga 5); akun lama otomatis Keluarga (H1). Mockup 27 menulis "6 anak"; dipakai 5 (C1). | PRD F2/F14, DECISIONS C1. |
 | K24 | 3 | Data anak disimpan sekali di layar 27 (bukan per langkah). | Tidak ada anak setengah jadi jika pengguna mundur; id disimpan di draft agar coba lagi tidak membuat anak dobel (QA §5). |
+| K25 | 4 | Alur misi dibuka dengan `go`, bukan `push`. | Beranda tidak tertahan di bawah alur misi, sehingga datanya dimuat ulang segar setelah penyimpanan dan menghindari assertion Riverpod 3.3.1 pada listener yang dijeda. Tombol kembali sistem ditangani per layar. |
+| K26 | 4 | Foto 07: sebelum migrasi 0005 diterapkan, foto disimpan lewat jalur lama (bucket `mission-assets` + `journals`), setelahnya otomatis ke bucket privat `memories`. | Fitur foto tidak boleh hilang sebelum migrasi; foto dari jalur lama ikut disalin oleh skrip H3. Foto tetap dikompres dan bebas EXIF di kedua jalur. |
+| K27 | 4 | Status "Sempurna" = sesi dengan foto dan refleksi (dibaca dari `mission_runs`). Sebelum migrasi 0004, semua misi selesai tampil "Selesai". | Definisi tidak ada di dokumen; foto + refleksi adalah dua bonus opsional sesi. |
+| K28 | 4 | Layar 45 tanpa opsi pulihkan 200 ikan. | Butuh kolom `fish` dan `streak_events` (migrasi 0001/0008) yang belum ada di produksi. Ditambahkan di Fase 5 bersama Tantangan dan toko Pembeku. |
+| K29 | 4 | Tab Tantangan dan Memori berisi pengganti sementara; Progres lama tetap bisa dibuka di `/progress` (dari "Lihat perkembangan anak" di 05). | Layar 09/10 dibangun di Fase 5, layar 20 di Fase 6; PDF laporan (B11) dan jurnal lama tidak boleh hilang. |
+| K30 | 4 | Akun Guru melihat pesan "Kelasmu disiapkan" di Beranda. | Beranda Guru (12) dan misi kelas (13) adalah Fase 7. |
+| K31 | 4 | Perayaan 05 menampilkan XP anak pertama (bonus misi pertama hari ini bisa berbeda per anak). | Satu angka di tile XP sesuai desain. |
 
 ---
 

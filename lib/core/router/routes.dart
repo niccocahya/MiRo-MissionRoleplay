@@ -17,8 +17,30 @@ abstract final class Routes {
   static const notifications = '/setup/notifications';
   static const setupClass = '/setup/class';
 
-  /// Beranda. Sampai Fase 4 selesai masih Beranda lama (`/home`).
-  static const home = '/home';
+  /// Tab utama (DECISIONS B2).
+  static const adventure = '/adventure';
+  static const challenges = '/challenges';
+  static const memories = '/memories';
+  static const profile = '/profile';
+
+  /// Beranda = tab Petualangan.
+  static const home = adventure;
+  static const search = '/adventure/search';
+
+  /// Perkembangan anak. Sampai layar 20 selesai (Fase 6) masih layar
+  /// Progres lama (PDF laporan tetap ada, B11).
+  static const progress = '/progress';
+  static const notificationsList = '/notifications';
+
+  static String participants(String missionId) =>
+      '/mission/$missionId/participants';
+  static String play(String missionId) => '/mission/$missionId/play';
+  static String capture(String missionId) => '/mission/$missionId/capture';
+  static String done(String missionId) => '/mission/$missionId/done';
+  static String reflect(String missionId) => '/mission/$missionId/reflect';
+  static const levelUp = '/celebrate/level';
+  static const newBadge = '/celebrate/badge';
+  static const streakRestart = '/streak/restart';
 
   static String forDestination(AuthDestination d) => switch (d) {
         AuthDestination.language => language,
