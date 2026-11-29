@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/tr.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/theme/miro_tokens.dart';
+import '../../../core/providers/data_providers.dart';
 import '../../../data/models/models.dart';
 import '../../../shared/widgets/adventure/role_tabs.dart';
 import '../../../shared/widgets/miro_feedback.dart';
 import '../adventure_providers.dart';
 import '../labels.dart';
+import '../../settings/plans_page.dart';
+import 'locked_role.dart';
 import 'role_timeline.dart';
 
 /// "Pilih peran" + tab peran + timeline misi (HANDOFF 2 baris 3 sampai 5).
@@ -27,6 +30,9 @@ class RoleSection extends ConsumerWidget {
       orElse: () => roles.first,
     );
     final role = roleColor(active.id);
+    final free = ref.watch(accountProvider).value?.plan == Plan.free;
+    bool isLocked(String id) => free && !kFreeRoles.contains(id);
+    final locked = isLocked(active.id);
     final timeline = ref.watch(roleTimelineProvider(active.id));
     final reduce = reduceMotionOf(context, ref);
     final t = timeline.value;
@@ -44,7 +50,15 @@ class RoleSection extends ConsumerWidget {
                   child: Text(context.tr('home.pickRole'), style: MiroText.h2),
                 ),
               ),
-              if (t != null) ...[
+              if (locked)
+                Text(
+                  context.tr('locked.planLabel'),
+                  style: MiroText.label.copyWith(
+                    color: MiroColors.amber800,
+                    fontWeight: FontWeight.w900,
+                  ),
+                )
+              else if (t != null) ...[
                 SizedBox(
                   width: 56,
                   child: ClipRRect(
@@ -97,6 +111,7 @@ class RoleSection extends ConsumerWidget {
                 id: r.id,
                 label: context.roleShort(r),
                 role: roleColor(r.id),
+                locked: isLocked(r.id),
               ),
           ],
           activeId: active.id,
@@ -119,6 +134,10 @@ class RoleSection extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: MiroSpace.x5),
               child: switch (timeline) {
+                AsyncData(:final value) when locked => LockedRolePreview(
+                    roleId: active.id,
+                    missions: [for (final r in value.rows) r.mission],
+                  ),
                 AsyncData(:final value) => RoleTimelineList(
                     timeline: value,
                     role: role,

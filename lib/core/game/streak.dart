@@ -19,12 +19,16 @@ class StreakActivity {
     required this.sessionKey,
     required this.completedAt,
     required this.minutes,
+    this.roleId = '',
   });
 
-  /// `mission_runs.id`, atau `mission_logs.id` untuk data lama tanpa run.
+  /// `mission_runs.id`, atau misi + menit selesai untuk data lama tanpa run.
   final String sessionKey;
   final DateTime completedAt;
   final int minutes;
+
+  /// Peran misi sesi ini (ringkasan Profil 06).
+  final String roleId;
 }
 
 /// Total menit per hari (Asia/Jakarta), tiap sesi dihitung sekali.

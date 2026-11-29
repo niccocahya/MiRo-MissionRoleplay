@@ -89,13 +89,15 @@ class FakeData {
             ChildStreakActivity(
               sessionKey: 'demo-$i',
               completedAt: now.subtract(Duration(days: i)),
-              minutes: 15,
+              minutes: i == 3 ? 30 : 15,
+              roleId: i.isEven ? 'chef' : 'doctor',
               childIds: const ['child-rafi'],
             ),
           ChildStreakActivity(
             sessionKey: 'demo-today',
             completedAt: now.subtract(const Duration(hours: 2)),
             minutes: 10,
+            roleId: 'chef',
             childIds: const ['child-nara'],
           ),
         ];
@@ -230,6 +232,7 @@ class FakeMissionRepository implements MissionRepository {
         sessionKey: input.runId,
         completedAt: input.completedAt,
         minutes: input.mission.durationMinutes,
+        roleId: input.mission.roleId,
         childIds: input.childIds,
       ),
     ];

@@ -14,7 +14,8 @@ Catatan kerja per fase: apa yang selesai, selisih dari desain yang tersisa, kepu
 | 3. Onboarding dan akun | Selesai | `feat/phase-3-onboarding` | 12 layar + placeholder 29 |
 | 4. Loop inti misi | Selesai, menunggu cek di HP | `feat/phase-4-core-loop` | 15 layar + navigasi 4 tab |
 | 5. Memori, tantangan, lencana | Selesai | `feat/phase-5-memories` | 8 layar + baseline produksi |
-| 6 sampai 9 | Belum | | |
+| 6. Profil, akun, paket | Selesai | `feat/phase-6-profile` | 11 layar + bantuan/legal |
+| 7 sampai 9 | Belum | | |
 
 ---
 
@@ -346,6 +347,63 @@ Jalankan: `flutter run --dart-define-from-file=env.json`
 
 ---
 
+## Fase 6: Profil, akun, paket
+
+### Selesai
+
+| Layar | File | Catatan |
+|---|---|---|
+| 06 Profil | `lib/features/profile/profile_home_page.dart`, `widgets/profile_cards.dart` | Jam main bulan ini, streak, sesi selesai, jumlah anak; batang 7 hari + hari terbaik dan peran tersering (`playSummary`); kartu anak membuka Perkembangan |
+| 44 Ubah profil | `edit_profile_page.dart`, `account_sheets.dart` | Nama + pratinjau sapaan Mink, sapaan Bunda/Ayah/Lainnya, **ganti email dan sandi (fitur lama)** |
+| 36 Kelola anak | `children_page.dart` | Batas paket (Gratis 1, Keluarga 5), kesukaan, level, ubah, tambah anak, pendamping |
+| 39 Ubah data anak | `child_edit_page.dart`, `widgets/avatar_picker.dart` | Foto (dikompres, bucket lama `user_photo` seperti sebelumnya), 6 warna, nama, usia 2 sampai 10, kesukaan maks 3. Menggantikan `edit_questionnaire_page` |
+| 40 Hapus anak | `delete_child.dart`, `lib/shared/sheets/type_confirm_sheet.dart` | Ringkasan misi/lencana/foto, unduh data dulu, ketik nama; memakai `ChildDeletionService` lama |
+| 41 Undang pendamping | `companions_page.dart`, `lib/data/repositories/companion_repository.dart` | Kode 6 karakter (RPC `create_invite`), salin, kirim lewat share sheet, daftar anggota (RPC baru `account_members_view`, 0013), hapus pendamping. Sebelum migrasi: pesan "aktif setelah pembaruan server" |
+| 37 Pengaturan | `lib/features/settings/settings_page.dart`, `settings_sheets.dart`, `logout.dart` | Pengingat + jam, target harian, **jenis notifikasi, kecepatan suara, ukuran teks, lisensi (fitur lama)**, Suara Mink, getar, Kurangi animasi (mati = ikuti perangkat), bahasa, paket, privasi, keluar akun dengan konfirmasi, versi + Bantuan |
+| 42 Privasi | `privacy_page.dart` | Simpan foto momen (mati = Abadikan dilewati), unduh data (`DataExportService`), kebijakan privasi dan syarat (halaman legal lama), hapus akun (`AccountDeletionService`, ketik HAPUS). Tanpa baris suara (C4) |
+| 38 Paket Keluarga | `plans_page.dart`, `widgets/plan_widgets.dart` | Status dari `parents.plan`; Keluarga = "aktif". Gratis: tile peran, manfaat, Tahunan/Bulanan, garis waktu uji coba, CTA memberi tahu pembayaran segera dibuka (Fase 8) |
+| 46 Peran terkunci | `lib/features/adventure/widgets/locked_role.dart`, `role_tabs.dart` | Paket Gratis: tab Seniman/Guru/Atlet bergembok, kartu pratinjau 3 misi + CTA ke Paket |
+| 54 Notifikasi | `lib/features/notifications/inbox_page.dart` | Grup Hari ini / Minggu ini / Sebelumnya, belum dibaca krem + titik, tandai dibaca, filter kategori lama tetap berlaku, **emoji dari teks trigger server dibuang** |
+| Bantuan, legal | halaman lama | Dibuka dari Pengaturan dan Privasi (belum di-restyle) |
+
+- Semua aksi akun lewat `AccountActions` (`lib/data/repositories/account_actions.dart`) yang memanggil layanan lama apa adanya; Fake untuk tes.
+- `MiroSettings` mendapat `voice` (tombol TTS di 04) dan `photos` (Privasi).
+- Migrasi baru: `0012` (warna avatar anak; sebelum diterapkan warna disimpan di perangkat), `0013` (daftar anggota akun dengan nama). Keduanya diuji di atas baseline produksi (35 cek).
+- **Dihapus** (commit terpisah, setelah tes hijau): `profile_page.dart` (2.600 baris) dan semua `profile/screens/*`, `progress_page`, kalender streak lama, rantai misi lama (intro/main/menang/jurnal/refleksi), `notifications_page`. Lint turun 221 → 63.
+
+### Bug yang ditemukan dan diperbaiki
+
+- Aktivitas streak dari data lama dikelompokkan per log anak: satu sesi dua anak terhitung dua kali (menit streak dan "misi selesai" membengkak). Sekarang per misi + menit selesai, sama dengan Memori.
+- Warna avatar yang dipilih saat setup (16) tidak pernah tersimpan (kolom tidak ada). Sekarang disimpan (0012, cadangan di perangkat).
+- `Semantics(scopesRoute)` tanpa `explicitChildNodes` di sheet konfirmasi hapus (assertion saat dibuka).
+
+### Verifikasi
+
+- `flutter test`: **337 hijau**. Golden 12 layar × 4 = 48, nol overflow. Tes alur 5 (`test/features/profile/child_delete_flow_test.dart`): 36 → 39 → 40, tombol HAPUS nonaktif sampai nama diketik.
+- `flutter analyze`: **63** (baseline baru), 0 warning.
+- Uji SQL di atas baseline produksi: 35 cek lulus.
+- Dibandingkan dengan desain (390×844): 06, 37, 46 cocok tata letak dan copy.
+
+### Selisih dari desain yang tersisa
+
+- 37: menambah baris yang tidak ada di gambar (jenis notifikasi, kecepatan suara, ukuran teks, lisensi) karena fitur lama wajib dipertahankan (B8, B13).
+- 42: baris "Laporan mingguan via email" tidak ditampilkan (belum ada layanan pengirim; tidak menjanjikan fitur yang tidak ada). Catatan tanggal persetujuan orang tua menunggu tabel `consents` (0008).
+- 41: pendamping yang menerima kode belum bisa memakai kode di app (layar "punya kode undangan?" dan peralihan akun aktif belum ada). Lihat K40.
+- 36: "Tambah anak" masih memakai layar tambah anak lama (`/identify?mode=add`).
+- Bantuan dan legal belum di-restyle.
+
+### Perlu dicek di HP
+
+- [ ] Profil: angka jam bulan ini, streak, dan misi selesai masuk akal untuk akun uji coba (bandingkan dengan Beranda).
+- [ ] Ubah profil: nama dan sapaan tersimpan; ganti sandi berhasil lalu bisa masuk dengan sandi baru; ganti email mengirim konfirmasi.
+- [ ] Ubah data anak: foto baru tampil di Beranda; usia dan kesukaan tersimpan.
+- [ ] Hapus anak di akun uji (bukan akun asli): anak dan fotonya hilang, tidak ada error.
+- [ ] Pengaturan: ukuran teks dan kecepatan suara berlaku; Kurangi animasi mematikan konfeti; keluar akun kembali ke Splash.
+- [ ] Privasi: matikan "Simpan foto momen" lalu mainkan misi, layar Abadikan dilewati; unduh data membuka share sheet.
+- [ ] Notifikasi: daftar notifikasi lama tampil tanpa emoji; "Tandai dibaca" menghapus titik.
+
+---
+
 ## Sentry (laporan crash)
 
 ### Selesai (SDK, `chore/sentry-setup`)
@@ -421,6 +479,11 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 | K34 | 5 | Memori hanya menampilkan sesi yang punya foto; sesi lama digabung per misi + menit selesai. | Data lama tidak punya run id. |
 | K35 | 5 | Baseline produksi ditulis sebagai `0000_baseline.sql` idempoten dari katalog Postgres (bukan `supabase db pull`). | CLI belum login; MCP read-only cukup untuk katalog. Hasilnya diuji dengan semua migrasi. |
 | K36 | 5 | Tidak ada Misi Puncak otomatis: `is_capstone` hanya dari data; 0002 membuat kolom tanpa mengisinya; app tidak lagi menebak misi terakhir sebagai Puncak. | Keputusan Nic 29 Nov 2026: produksi hanya punya misi biasa; Puncak ditandai saat kontennya ditulis. Sertifikat tetap diraih dengan menyelesaikan semua misi peran. |
+| K37 | 6 | Pengaturan memuat semua pengaturan lama (ukuran teks, kecepatan suara, jenis notifikasi, lisensi) walau tidak ada di gambar 37. | B8, B13: fitur lama tidak boleh hilang. |
+| K38 | 6 | Laporan email tidak ditampilkan di Privasi. | Tidak ada layanan pengirim; tombol tanpa fungsi melanggar kejujuran UI. |
+| K39 | 6 | Batas orang dewasa: Gratis 2 (pemilik + 1), Keluarga 3; batas anak mengikuti C1. | HANDOFF 41, C1. Server tetap memeriksa batas di `create_invite`. |
+| K40 | 6 | Penerima kode undangan belum bisa memakai kode di app. | Butuh peralihan akun aktif (anak milik akun lain) dan migrasi 0003/0006 di produksi. Dijadwalkan setelah migrasi diterapkan. |
+| K41 | 6 | Rantai misi lama dan Progres lama dihapus; jurnal misi lama tetap terlihat lewat Memori (foto) dan Perkembangan (riwayat + PDF). | Semua fungsinya sudah punya pengganti v2. |
 
 ---
 

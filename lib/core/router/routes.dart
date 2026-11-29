@@ -27,9 +27,6 @@ abstract final class Routes {
   static const home = adventure;
   static const search = '/adventure/search';
 
-  /// Perkembangan anak. Sampai layar 20 selesai (Fase 6) masih layar
-  /// Progres lama (PDF laporan tetap ada, B11).
-  static const progress = '/progress';
   static const notificationsList = '/notifications';
 
   static String participants(String missionId) =>
@@ -49,6 +46,17 @@ abstract final class Routes {
   static const badges = '/badges';
   static const certificate = '/badges/certificate';
   static const growth = '/growth';
+
+  // Fase 6
+  static const editProfile = '/profile/edit';
+  static const settings = '/settings';
+  static const privacy = '/settings/privacy';
+  static const plans = '/plans';
+  static const children = '/profile/children';
+  static const childEdit = '/profile/children/edit';
+  static const companions = '/profile/companions';
+  static const help = '/settings/help';
+
 
 
   static String forDestination(AuthDestination d) => switch (d) {

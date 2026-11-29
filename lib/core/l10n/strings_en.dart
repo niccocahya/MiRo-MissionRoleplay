@@ -1,8 +1,10 @@
+import 'strings_profile_en.dart';
 import 'strings_memories_en.dart';
 import 'strings_play_en.dart';
 
 /// English dictionary. Same keys as `strings_id.dart`.
 const Map<String, String> kStringsEn = {
+  ...kStringsProfileEn,
   ...kStringsMemoriesEn,
   ...kStringsPlayEn,
   // Common
@@ -45,12 +47,17 @@ const Map<String, String> kStringsEn = {
   // Account type (01)
   'account.question': "Hi, I'm {mascot}! Who's going to play with me?",
   'account.parentTitle': 'Parent',
-  'account.parentDesc': 'Play together with your little ones at home. Works for several children.',
-  'account.parentExample': 'Example: Rafi, Nara, and Dimas play on one account, each with their own level.',
+  'account.parentDesc':
+      'Play together with your little ones at home. Works for several children.',
+  'account.parentExample':
+      'Example: Rafi, Nara, and Dimas play on one account, each with their own level.',
   'account.teacherTitle': 'Teacher',
-  'account.teacherDesc': 'Fun activities in class. Just register the class, no student data.',
-  'account.teacherExample': 'Example: Kindergarten B, 24 students. Only the count is saved, never names.',
-  'account.note': "The account type can't be changed later. Teacher accounts don't store student data.",
+  'account.teacherDesc':
+      'Fun activities in class. Just register the class, no student data.',
+  'account.teacherExample':
+      'Example: Kindergarten B, 24 students. Only the count is saved, never names.',
+  'account.note':
+      "The account type can't be changed later. Teacher accounts don't store student data.",
 
   // Register or sign in (15)
   'auth.tabRegister': 'Sign up',
@@ -74,19 +81,25 @@ const Map<String, String> kStringsEn = {
   'auth.errName': 'Please fill in your nickname first.',
   'auth.errEmail': "Oops, that email isn't complete. Example: name@gmail.com",
   'auth.errPassword': 'Password needs at least 8 characters.',
-  'auth.errEmailTaken': 'This email is already registered. Try signing in instead.',
-  'auth.errInvalidCredentials': "The email or password doesn't match. Please try again.",
-  'auth.errProfileSetup': 'Your account was created but some details are missing. Try signing in with the same email and password.',
-  'auth.errNetwork': 'The connection is unstable. Please try again in a moment.',
+  'auth.errEmailTaken':
+      'This email is already registered. Try signing in instead.',
+  'auth.errInvalidCredentials':
+      "The email or password doesn't match. Please try again.",
+  'auth.errProfileSetup':
+      'Your account was created but some details are missing. Try signing in with the same email and password.',
+  'auth.errNetwork':
+      'The connection is unstable. Please try again in a moment.',
   'auth.errGeneric': "That didn't work. Please try again in a moment.",
 
   // Forgot password (43)
   'forgot.title': 'Forgot your password?',
-  'forgot.body': "Don't worry, {mascot} will send you a link to make a new one.",
+  'forgot.body':
+      "Don't worry, {mascot} will send you a link to make a new one.",
   'forgot.email': 'Account email',
   'forgot.cta': 'Send reset link',
   'forgot.sentTitle': 'Link sent',
-  'forgot.sentBody': "Check the inbox of {email}. Nothing there? Look in spam or resend in {time}.",
+  'forgot.sentBody':
+      "Check the inbox of {email}. Nothing there? Look in spam or resend in {time}.",
   'forgot.resend': 'Resend',
   'forgot.back': 'Back to sign in',
 
@@ -120,7 +133,8 @@ const Map<String, String> kStringsEn = {
   'learning.kinesthetic': 'Kinesthetic',
   'learning.kinestheticDesc': 'Through moving and trying things',
   'learning.unsureTitle': "Not sure? That's fine",
-  'learning.unsureBody': 'Most kids learn with a mix of all three. {mascot} will learn from the reflection after each mission.',
+  'learning.unsureBody':
+      'Most kids learn with a mix of all three. {mascot} will learn from the reflection after each mission.',
   'skills.question': 'Which skills would you like {name} to grow?',
   'skills.hint': 'Pick up to 3. {mascot} adjusts the missions',
   'skill.cognitive': 'Cognitive',
@@ -130,8 +144,10 @@ const Map<String, String> kStringsEn = {
   'skill.motoric': 'Motor skills',
   'more.title': '{name} is ready for adventure!',
   'more.edit': "Edit {name}'s details",
-  'more.question': 'Any other little ones at home? They can join missions with {name}.',
-  'more.note': 'One account works for up to 5 children. When a mission starts, you choose who joins.',
+  'more.question':
+      'Any other little ones at home? They can join missions with {name}.',
+  'more.note':
+      'One account works for up to 5 children. When a mission starts, you choose who joins.',
   'more.add': 'Add a child',
   'more.saving': "Saving your little one's details",
   'more.saveFailed': "The details weren't saved yet. Please try again.",
@@ -140,7 +156,8 @@ const Map<String, String> kStringsEn = {
   'goal.question': 'How long do you want to play with {name} each day?',
   'goal.minutes': 'minutes',
   'goal.recommended': 'Recommended',
-  'goal.note': 'This goal fills your streak crystals. You can change it anytime in Settings.',
+  'goal.note':
+      'This goal fills your streak crystals. You can change it anytime in Settings.',
   'goal.santai': 'Relaxed',
   'goal.santaiDesc': 'A little but often, good for busy days',
   'goal.rutin': 'Regular',
@@ -152,9 +169,11 @@ const Map<String, String> kStringsEn = {
 
   // Notification permission (28)
   'notif.title': 'May {mascot} remind you?',
-  'notif.body': "One reminder a day, only when the goal isn't met yet. No guilt-trip messages.",
+  'notif.body':
+      "One reminder a day, only when the goal isn't met yet. No guilt-trip messages.",
   'notif.preview': 'Sample reminder',
-  'notif.previewText': "{mascot} has the apron on. Make biscuit balls with {name} this afternoon?",
+  'notif.previewText':
+      "{mascot} has the apron on. Make biscuit balls with {name} this afternoon?",
   'notif.time': 'Reminder time',
   'notif.morning': 'Morning',
   'notif.afternoon': 'Afternoon',
@@ -163,7 +182,8 @@ const Map<String, String> kStringsEn = {
 
   // Class setup (29, placeholder until Phase 7)
   'class.placeholderTitle': 'Your class will be ready soon',
-  'class.placeholderBody': "Class setup for Teacher accounts is on its way. Meanwhile, you can look at the missions first.",
+  'class.placeholderBody':
+      "Class setup for Teacher accounts is on its way. Meanwhile, you can look at the missions first.",
   'class.placeholderCta': 'See missions',
 
   // Debug gallery

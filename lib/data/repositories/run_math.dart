@@ -58,6 +58,7 @@ MissionRunResult computeRunResult({
         sessionKey: input.runId,
         completedAt: input.completedAt,
         minutes: input.mission.durationMinutes,
+        roleId: input.mission.roleId,
         childIds: input.childIds,
       ),
     ]),
@@ -102,6 +103,7 @@ class ChildStreakActivity extends StreakActivity {
     required super.sessionKey,
     required super.completedAt,
     required super.minutes,
+    super.roleId,
     this.childIds = const [],
   });
 

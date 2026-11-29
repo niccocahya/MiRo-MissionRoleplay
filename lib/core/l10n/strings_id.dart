@@ -1,3 +1,4 @@
+import 'strings_profile_id.dart';
 import 'strings_memories_id.dart';
 import 'strings_play_id.dart';
 
@@ -6,6 +7,7 @@ import 'strings_play_id.dart';
 /// (`design/source/*.html`). Setiap kunci di sini wajib ada juga di
 /// `strings_en.dart` (dicek oleh `test/core/l10n/strings_test.dart`).
 const Map<String, String> kStringsId = {
+  ...kStringsProfileId,
   ...kStringsMemoriesId,
   ...kStringsPlayId,
   // Umum
@@ -48,12 +50,17 @@ const Map<String, String> kStringsId = {
   // Tipe akun (01)
   'account.question': 'Hai, aku {mascot}! Siapa yang akan bermain bersamaku?',
   'account.parentTitle': 'Orang Tua',
-  'account.parentDesc': 'Bermain bersama si kecil di rumah. Bisa untuk beberapa anak.',
-  'account.parentExample': 'Contoh: Rafi, Nara, dan Dimas main di satu akun, masing-masing punya level sendiri.',
+  'account.parentDesc':
+      'Bermain bersama si kecil di rumah. Bisa untuk beberapa anak.',
+  'account.parentExample':
+      'Contoh: Rafi, Nara, dan Dimas main di satu akun, masing-masing punya level sendiri.',
   'account.teacherTitle': 'Guru',
-  'account.teacherDesc': 'Kegiatan seru di kelas. Cukup daftarkan kelasnya, tanpa data siswa.',
-  'account.teacherExample': 'Contoh: TK B Melati, 24 siswa. Yang tercatat hanya jumlah, bukan nama.',
-  'account.note': 'Tipe akun tidak bisa diubah setelah dibuat. Akun guru tidak menyimpan data siswa.',
+  'account.teacherDesc':
+      'Kegiatan seru di kelas. Cukup daftarkan kelasnya, tanpa data siswa.',
+  'account.teacherExample':
+      'Contoh: TK B Melati, 24 siswa. Yang tercatat hanya jumlah, bukan nama.',
+  'account.note':
+      'Tipe akun tidak bisa diubah setelah dibuat. Akun guru tidak menyimpan data siswa.',
 
   // Daftar atau masuk (15)
   'auth.tabRegister': 'Daftar',
@@ -78,8 +85,10 @@ const Map<String, String> kStringsId = {
   'auth.errEmail': 'Ups, emailnya belum lengkap. Contoh: nama@gmail.com',
   'auth.errPassword': 'Kata sandi minimal 8 karakter.',
   'auth.errEmailTaken': 'Email ini sudah terdaftar. Coba masuk saja.',
-  'auth.errInvalidCredentials': 'Email atau kata sandi belum cocok. Coba lagi, ya.',
-  'auth.errProfileSetup': 'Akunmu sudah dibuat, tapi datanya belum lengkap. Coba masuk dengan email dan kata sandi tadi.',
+  'auth.errInvalidCredentials':
+      'Email atau kata sandi belum cocok. Coba lagi, ya.',
+  'auth.errProfileSetup':
+      'Akunmu sudah dibuat, tapi datanya belum lengkap. Coba masuk dengan email dan kata sandi tadi.',
   'auth.errNetwork': 'Koneksi sedang tidak stabil. Coba lagi sebentar lagi.',
   'auth.errGeneric': 'Belum berhasil. Coba lagi sebentar lagi.',
 
@@ -89,7 +98,8 @@ const Map<String, String> kStringsId = {
   'forgot.email': 'Email akun',
   'forgot.cta': 'Kirim link reset',
   'forgot.sentTitle': 'Link sudah dikirim',
-  'forgot.sentBody': 'Cek kotak masuk {email}. Tidak ada? Lihat folder spam atau kirim ulang dalam {time}.',
+  'forgot.sentBody':
+      'Cek kotak masuk {email}. Tidak ada? Lihat folder spam atau kirim ulang dalam {time}.',
   'forgot.resend': 'Kirim ulang',
   'forgot.back': 'Kembali ke halaman masuk',
 
@@ -123,7 +133,8 @@ const Map<String, String> kStringsId = {
   'learning.kinesthetic': 'Kinestetik',
   'learning.kinestheticDesc': 'Lewat gerak dan mencoba langsung',
   'learning.unsureTitle': 'Belum yakin? Tidak apa-apa',
-  'learning.unsureBody': 'Kebanyakan anak belajar dengan campuran ketiganya. {mascot} akan belajar dari refleksi setelah tiap misi.',
+  'learning.unsureBody':
+      'Kebanyakan anak belajar dengan campuran ketiganya. {mascot} akan belajar dari refleksi setelah tiap misi.',
   'skills.question': 'Keahlian apa yang ingin dikembangkan {name}?',
   'skills.hint': 'Pilih hingga 3. {mascot} menyesuaikan misi',
   'skill.cognitive': 'Kognitif',
@@ -133,8 +144,10 @@ const Map<String, String> kStringsId = {
   'skill.motoric': 'Motorik',
   'more.title': '{name} siap berpetualang!',
   'more.edit': 'Ubah data {name}',
-  'more.question': 'Ada si kecil lain di rumah? Mereka bisa ikut misi bersama {name}.',
-  'more.note': 'Satu akun bisa untuk sampai 5 anak. Saat mulai misi, kamu bisa pilih siapa saja yang ikut.',
+  'more.question':
+      'Ada si kecil lain di rumah? Mereka bisa ikut misi bersama {name}.',
+  'more.note':
+      'Satu akun bisa untuk sampai 5 anak. Saat mulai misi, kamu bisa pilih siapa saja yang ikut.',
   'more.add': 'Tambah anak',
   'more.saving': 'Menyimpan data si kecil',
   'more.saveFailed': 'Data si kecil belum tersimpan. Coba lagi, ya.',
@@ -143,7 +156,8 @@ const Map<String, String> kStringsId = {
   'goal.question': 'Berapa lama mau main bersama {name} setiap hari?',
   'goal.minutes': 'menit',
   'goal.recommended': 'Disarankan',
-  'goal.note': 'Target ini mengisi kristal streak. Bisa diubah kapan saja di Pengaturan.',
+  'goal.note':
+      'Target ini mengisi kristal streak. Bisa diubah kapan saja di Pengaturan.',
   'goal.santai': 'Santai',
   'goal.santaiDesc': 'Sedikit tapi rutin, cocok untuk hari sibuk',
   'goal.rutin': 'Rutin',
@@ -155,9 +169,11 @@ const Map<String, String> kStringsId = {
 
   // Izin notifikasi (28)
   'notif.title': 'Boleh {mascot} mengingatkan?',
-  'notif.body': 'Satu pengingat sehari, hanya kalau target belum tercapai. Tidak ada pesan yang bikin merasa bersalah.',
+  'notif.body':
+      'Satu pengingat sehari, hanya kalau target belum tercapai. Tidak ada pesan yang bikin merasa bersalah.',
   'notif.preview': 'Contoh pengingat',
-  'notif.previewText': '{mascot} sudah pakai celemek. Masak bola biskuit bareng {name} sore ini?',
+  'notif.previewText':
+      '{mascot} sudah pakai celemek. Masak bola biskuit bareng {name} sore ini?',
   'notif.time': 'Jam pengingat',
   'notif.morning': 'Pagi',
   'notif.afternoon': 'Sore',
@@ -166,7 +182,8 @@ const Map<String, String> kStringsId = {
 
   // Setup kelas (29, placeholder sampai Fase 7)
   'class.placeholderTitle': 'Kelasmu disiapkan sebentar lagi',
-  'class.placeholderBody': 'Pengaturan kelas untuk akun Guru sedang kami siapkan. Untuk sementara kamu bisa melihat misi lebih dulu.',
+  'class.placeholderBody':
+      'Pengaturan kelas untuk akun Guru sedang kami siapkan. Untuk sementara kamu bisa melihat misi lebih dulu.',
   'class.placeholderCta': 'Lihat misi',
 
   // Galeri debug

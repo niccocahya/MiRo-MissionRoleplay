@@ -40,7 +40,9 @@ class StepCard extends StatelessWidget {
 
   /// Kandidat URL gambar langkah (lihat `missionImageCandidates`).
   final List<String> imageUrls;
-  final VoidCallback onSpeak;
+
+  /// `null` = suara dimatikan di Pengaturan.
+  final VoidCallback? onSpeak;
   final bool tipsOpen;
   final VoidCallback onToggleTips;
 
@@ -87,15 +89,16 @@ class StepCard extends StatelessWidget {
                   top: 12,
                   child: MiroPill(label: stepLabel, role: role),
                 ),
-                Positioned(
-                  right: 8,
-                  top: 8,
-                  child: MiroIconButton(
-                    icon: PhosphorIcons.speakerHigh(PhosphorIconsStyle.bold),
-                    label: context.tr('play.listen'),
-                    onPressed: onSpeak,
+                if (onSpeak != null)
+                  Positioned(
+                    right: 8,
+                    top: 8,
+                    child: MiroIconButton(
+                      icon: PhosphorIcons.speakerHigh(PhosphorIconsStyle.bold),
+                      label: context.tr('play.listen'),
+                      onPressed: onSpeak,
+                    ),
                   ),
-                ),
               ],
             ),
           ),

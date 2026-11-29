@@ -65,7 +65,11 @@ class _PlayPageState extends ConsumerState<PlayPage> {
     ref.read(stepReaderProvider).stop();
     if (run.step + 1 >= total) {
       ref.read(missionRunProvider.notifier).finishSteps();
-      context.pushReplacement(Routes.capture(run.mission.id));
+      // Privasi 42: foto dimatikan = langsung ke Perayaan.
+      final photos = ref.read(settingsProvider).photos;
+      context.pushReplacement(
+        photos ? Routes.capture(run.mission.id) : Routes.done(run.mission.id),
+      );
       return;
     }
     setState(() => _tipsOpen = null);
@@ -205,9 +209,11 @@ class _PlayPageState extends ConsumerState<PlayPage> {
                               context.tr('play.stepTitle', args: {'n': i + 2}),
                         },
                       ),
-                onSpeak: () => ref
-                    .read(stepReaderProvider)
-                    .speak('$title. $body', lang: lang),
+                onSpeak: !ref.watch(settingsProvider.select((s) => s.voice))
+                    ? null
+                    : () => ref
+                        .read(stepReaderProvider)
+                        .speak('$title. $body', lang: lang),
               ),
             ),
           ],

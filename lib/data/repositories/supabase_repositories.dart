@@ -13,6 +13,7 @@ import '../../core/utils/miro_date.dart';
 import '../models/json_read.dart';
 import 'supabase_repository.dart';
 import '../models/models.dart';
+import 'account_actions.dart';
 import 'phase5_repositories.dart';
 import 'repositories.dart';
 import 'run_math.dart';
@@ -123,7 +124,7 @@ class SupabaseChildRepository implements ChildRepository {
   @override
   Future<String> createChild(NewChild child, {String? existingId}) async {
     try {
-      return await SupabaseRepository().submitOnboardingData(
+      final id = await SupabaseRepository().submitOnboardingData(
         name: child.name,
         age: child.age,
         interests: child.interests,
@@ -132,6 +133,8 @@ class SupabaseChildRepository implements ChildRepository {
         timePreference: '${child.dailyGoalMinutes}',
         existingChildId: existingId,
       );
+      await saveChildColor(id, child.colorIndex);
+      return id;
     } on OnboardingSubmitException catch (e, st) {
       if (e.childId != null) throw _PartialChild(e.childId!);
       _rethrow(e.cause, st);
@@ -156,9 +159,20 @@ class SupabaseChildRepository implements ChildRepository {
           .inFilter('child_id', ids);
       final byChild = {for (final q in qs) readString(q['child_id']): q};
       CrashReporting.registerSensitive(rows.map((r) => readString(r['name'])));
+      final prefs = await SharedPreferences.getInstance();
       return [
         for (final r in rows)
-          ChildProfile.fromJson(r, questionnaire: byChild[readString(r['id'])]),
+          ChildProfile.fromJson(
+            {
+              ...r,
+              // Warna pilihan tersimpan di perangkat sebelum migrasi 0012.
+              if (r['avatar_color'] == null &&
+                  prefs.getInt('child_color.${readString(r['id'])}') != null)
+                'avatar_color':
+                    prefs.getInt('child_color.${readString(r['id'])}'),
+            },
+            questionnaire: byChild[readString(r['id'])],
+          ),
       ];
     } catch (e, st) {
       _rethrow(e, st);
@@ -280,12 +294,15 @@ class SupabaseMissionRepository implements MissionRepository {
         final log = MissionLog.fromJson(r);
         final at = log.completedAt;
         if (at == null) continue;
-        final key = log.runId ?? log.id;
+        // Data lama: satu baris per anak; sesi yang sama = misi + menit.
+        final key = log.runId ??
+            '${log.missionId}|${at.toUtc().toIso8601String().substring(0, 16)}';
         final prev = bySession[key];
         bySession[key] = ChildStreakActivity(
           sessionKey: key,
           completedAt: at,
           minutes: minutes[log.missionId] ?? 10,
+          roleId: log.roleId,
           childIds: [...?prev?.childIds, log.childId],
         );
       }
