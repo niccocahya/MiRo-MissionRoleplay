@@ -11,7 +11,8 @@ Catatan kerja per fase: apa yang selesai, selisih dari desain yang tersisa, kepu
 | Sentry (SDK) | Selesai, project ditunda | `chore/sentry-setup`, `fix/ci-sentry-kotlin` | SDK terpasang, nonaktif selama `SENTRY_DSN` kosong |
 | 1. Widget | Selesai | `feat/phase-1-widgets` | Lihat di bawah |
 | 2. Data dan logika | Selesai (DB menunggu staging) | `feat/phase-2-data` | Migrasi ditulis + diuji di PGlite, belum diterapkan |
-| 3 sampai 9 | Belum | | |
+| 3. Onboarding dan akun | Selesai | `feat/phase-3-onboarding` | 12 layar + placeholder 29 |
+| 4 sampai 9 | Belum | | |
 
 ---
 
@@ -167,6 +168,65 @@ Fase ini tidak mengubah tampilan. Cek bahwa app tetap jalan seperti sebelumnya (
 
 ---
 
+## Fase 3: Onboarding dan akun
+
+### Selesai
+
+| Layar | File | Catatan |
+|---|---|---|
+| 14 Splash | `lib/features/onboarding/splash_page.dart` | Lanjut otomatis setelah minimal 1,8 s dan sesi dipulihkan. Akun lama langsung ke Beranda (H11) |
+| 23 Bahasa | `language_page.dart` | Kotak kode "ID"/"EN"; bahasa langsung diterapkan |
+| 01 Tipe akun | `account_type_page.dart` | Kartu besar dengan contoh konkret (B7), ketuk lagi = batal |
+| 15 Daftar/Masuk | `auth_page.dart`, `auth_form.dart` | Validasi saat kirim, error inline + goyang, banner error ramah, akun terakhir (B14), tombol memuat (QA §5) |
+| 43 Lupa sandi | `forgot_password_page.dart` | Pesan sama untuk semua email, kirim ulang setelah 60 s |
+| 16 Setup anak | `lib/features/setup/child_basic_page.dart` | Avatar 6 warna, nama, grid usia 5 kolom (C9) |
+| 24 / 25 / 26 | `child_preferences_pages.dart`, `multi_pick_page.dart` | Maksimal 3 dengan goyang + getar (M3); 25 boleh lebih dari satu (C5); 26 lima skill (F2) |
+| 27 Tambah anak | `more_children_page.dart` | Menyimpan anak sekali (id di draft, tidak dobel saat coba lagi); "Tambah anak" mengikuti batas paket (Gratis 1, Keluarga 5) |
+| 17 Target harian | `goal_and_notifications_pages.dart` | Disimpan ke akun |
+| 28 Izin notifikasi | sama | Pilihan + jam disimpan di perangkat (lihat "Belum") |
+| 29 Setup kelas | sama | Pengganti sementara sampai Fase 7 |
+
+- **Auth**: `lib/data/repositories/auth_repository.dart`. Logika dipindah dari `onboarding_page.dart` **tanpa mengubah perilaku**: retry jaringan 2× (2 s, 4 s) hanya untuk kegagalan jaringan, `parents` dibuat saat daftar (jika gagal: keluar + minta masuk, self-heal lewat upsert), masuk yang berhasil tetap ke Beranda walau langkah susulan gagal.
+- **Setup anak** disimpan lewat `ChildRepository.createChild`, yang memakai `SupabaseRepository.submitOnboardingData` lama (tabel dan isi sama, B15). Kunci skill disimpan ke `parent_goals`, target ke `time_preference` dan `parents.daily_goal_minutes`.
+- **Router**: rute v2 di `lib/core/router/routes.dart` + `app_router.dart`, mulai di `/` (Splash). `/onboarding` (dipakai saat keluar akun di layar lama) → Splash. `/identify` → setup v2, **kecuali** `/identify?mode=add` (tambah anak dari Profil lama) yang tetap memakai layar lama sampai Fase 6. Setelah onboarding ke `/home` lama sampai Fase 4.
+- Widget: `ChoiceCard(large: true)` untuk kartu 01/23, `MascotSays`, `SegmentBar`/`OnboardingShell` menerima sub-langkah. Token baru `MiroMotion.splash`, `MiroMotion.countdownTick`.
+- Kamus: semua teks onboarding ID/EN.
+
+### Verifikasi
+
+- `flutter test`: **172 hijau**.
+  - Golden 13 layar × 4 varian (360×640, 390×844, 430×932, 390×844 teks 1.3×) = 52, **nol overflow**.
+  - Tes alur 1 (`test/features/onboarding/onboarding_flow_test.dart`) dengan router sungguhan dan repository Fake: 14 → 23 → 01 → 15 → 16 → 24 → 25 → 26 → 27 → 17 → 28 → Beranda, termasuk error inline, batas 3 pilihan, anak tersimpan sekali, dan target tersimpan. Plus akun lama langsung ke Beranda, dan gagal masuk menampilkan pesan ramah tanpa menghapus isi form.
+- `flutter analyze`: 249 (= baseline), 0 warning.
+- Dibandingkan dengan desain (390×844): 01, 15, 16, 25, 27 cocok tata letak, warna, dan copy.
+
+### Bug yang ditemukan dan diperbaiki
+
+- `MiroTextField` memakai `Future.delayed` yang tidak bisa dibatalkan untuk menggulir field ke tengah; sekarang `Timer` yang dibatalkan di `dispose`.
+
+### Selisih dari desain yang tersisa
+
+- 16: tombol unggah foto avatar (lingkaran kamera) belum ada; avatar pinguin bayi masih pengganti (ASSET_TODO).
+- 27: tombol "Tambah anak" bergaris utuh (desain putus-putus).
+- 25: kartu "Belum yakin" berlatar biru muda (desain putih).
+- 15: tombol "Lanjutkan dengan Google" disembunyikan (K20).
+- 28: dialog izin OS belum muncul (K21).
+
+### Perlu dicek di HP
+
+- [ ] **Akun lama** (punya riwayat): buka app → Splash → langsung Beranda, tidak disuruh onboarding ulang.
+- [ ] **Akun baru**: alur lengkap 23 → 01 → 15 → 16 → 24 → 25 → 26 → 27 → 17 → 28 → Beranda; anak muncul di Beranda lama.
+- [ ] Daftar dengan email yang sudah terdaftar → pesan "Email ini sudah terdaftar".
+- [ ] Masuk dengan sandi salah → pesan ramah; isi email tetap.
+- [ ] Lupa kata sandi → email reset benar-benar terkirim; tombol kirim ulang aktif setelah 60 detik.
+- [ ] Keluar akun dari Profil lama → kembali ke Splash, lalu layar Tipe akun.
+- [ ] Profil lama → tambah anak (`/identify?mode=add`) masih jalan seperti sebelumnya.
+- [ ] Mode pesawat saat daftar → pesan koneksi, bukan crash.
+- [ ] Bahasa EN: semua teks onboarding berbahasa Inggris.
+- [ ] Teks sistem paling besar: semua layar onboarding bisa di-scroll, tombol tetap terlihat.
+
+---
+
 ## Sentry (laporan crash)
 
 ### Selesai (SDK, `chore/sentry-setup`)
@@ -225,6 +285,11 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 | K17 | 2 | Tidak ada tabel `xp_events`/`skill_events`. | H2/H6: XP tetap di `mission_logs.earned_xp` + `children.total_xp`, agar `progress_repair_service` tetap benar. |
 | K18 | 2 | `completeMissionRun` dipanggil setelah Refleksi (atau "Lewati"); layar 05 memakai `previewMissionRun`. | C2: level dan lencana dihitung setelah refleksi (+5 XP). Draft lokal di Fase 4 mencegah sesi hilang jika app ditutup sebelum refleksi (QA §6). |
 | K19 | 2 | Migrasi diuji di PGlite di atas stub skema lama. | Staging belum ada dan produksi belum bisa dibaca; ini menangkap kesalahan SQL dan logika lebih awal, tetapi **tidak** menggantikan uji staging (H4). |
+| K20 | 3 | Tombol "Lanjutkan dengan Google" (15) disembunyikan. | App lama belum punya Google OAuth; butuh konfigurasi provider Google di Supabase dan Google Cloud milik Nic (kondisi C). Ditambahkan begitu dikonfigurasi. |
+| K21 | 3 | Layar 28 menyimpan pilihan dan jam pengingat di perangkat; dialog izin OS dan push belum ada. | Butuh paket notifikasi di luar daftar izin (kondisi B). Ditanyakan di titik berhenti setelah Fase 4. |
+| K22 | 3 | `/identify?mode=add` tetap memakai layar lama. | Profil lama memakai rute ini untuk tambah anak lalu kembali ke Profil; diganti Kelola anak v2 di Fase 6. |
+| K23 | 3 | Batas tambah anak mengikuti paket akun (Gratis 1, Keluarga 5); akun lama otomatis Keluarga (H1). Mockup 27 menulis "6 anak"; dipakai 5 (C1). | PRD F2/F14, DECISIONS C1. |
+| K24 | 3 | Data anak disimpan sekali di layar 27 (bukan per langkah). | Tidak ada anak setengah jadi jika pengguna mundur; id disimpan di draft agar coba lagi tidak membuat anak dobel (QA §5). |
 
 ---
 

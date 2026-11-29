@@ -34,6 +34,7 @@ class ChoiceCard extends StatelessWidget {
     this.multi = false,
     this.shakeSignal = 0,
     this.leading,
+    this.large = false,
   });
 
   final String title;
@@ -44,6 +45,10 @@ class ChoiceCard extends StatelessWidget {
 
   /// Pengganti wadah ikon (mis. kotak kode bahasa "ID" di layar 23).
   final Widget? leading;
+
+  /// Kartu besar tipe akun (HANDOFF 01): judul 20, ikon 56, padding 16,
+  /// centang 28 di kanan (bukan di pojok).
+  final bool large;
   final bool selected;
   final VoidCallback? onTap;
   final ChoiceCardLayout layout;
@@ -66,7 +71,8 @@ class ChoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = tileSize ?? (layout == ChoiceCardLayout.grid ? 56.0 : 48.0);
+    final size =
+        tileSize ?? (layout == ChoiceCardLayout.grid || large ? 56.0 : 48.0);
     final tile = leading ??
         _IconTile(
           icon: icon,
@@ -86,7 +92,9 @@ class ChoiceCard extends StatelessWidget {
           title,
           style: layout == ChoiceCardLayout.grid
               ? MiroText.bodyStrong.copyWith(fontWeight: FontWeight.w900)
-              : MiroText.title,
+              : large
+                  ? MiroText.h3
+                  : MiroText.title,
           textAlign: layout == ChoiceCardLayout.grid
               ? TextAlign.center
               : TextAlign.start,
@@ -96,7 +104,9 @@ class ChoiceCard extends StatelessWidget {
             subtitle!,
             style: layout == ChoiceCardLayout.grid
                 ? MiroText.small.copyWith(color: MiroColors.ink2)
-                : MiroText.caption,
+                : large
+                    ? MiroText.body
+                    : MiroText.caption,
             textAlign: layout == ChoiceCardLayout.grid
                 ? TextAlign.center
                 : TextAlign.start,
@@ -114,8 +124,12 @@ class ChoiceCard extends StatelessWidget {
               tile,
               const SizedBox(width: 14),
               Expanded(child: text),
-              // Ruang untuk centang di pojok agar teks tidak tertimpa.
-              const SizedBox(width: MiroSpace.x5),
+              if (large) ...[
+                const SizedBox(width: MiroSpace.x3),
+                _Check(visible: selected, size: 28),
+              ] else
+                // Ruang untuk centang di pojok agar teks tidak tertimpa.
+                const SizedBox(width: MiroSpace.x5),
             ],
           );
 
@@ -158,21 +172,24 @@ class ChoiceCard extends StatelessWidget {
                 MiroSpace.x2,
                 14,
               )
-            : const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: MiroSpace.x3,
-              ),
+            : large
+                ? const EdgeInsets.all(MiroSpace.x4)
+                : const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: MiroSpace.x3,
+                  ),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             content,
-            Positioned(
-              top: layout == ChoiceCardLayout.grid
-                  ? -MiroSpace.x2
-                  : -MiroSpace.x1,
-              right: layout == ChoiceCardLayout.grid ? 0 : -MiroSpace.x1,
-              child: _Check(visible: selected),
-            ),
+            if (!large)
+              Positioned(
+                top: layout == ChoiceCardLayout.grid
+                    ? -MiroSpace.x2
+                    : -MiroSpace.x1,
+                right: layout == ChoiceCardLayout.grid ? 0 : -MiroSpace.x1,
+                child: _Check(visible: selected),
+              ),
           ],
         ),
       ),
@@ -220,9 +237,10 @@ class _IconTile extends StatelessWidget {
 
 /// Centang hijau yang muncul dengan pop (M2).
 class _Check extends StatelessWidget {
-  const _Check({required this.visible});
+  const _Check({required this.visible, this.size = 22});
 
   final bool visible;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -231,15 +249,15 @@ class _Check extends StatelessWidget {
       duration: MiroMotion.base,
       curve: MiroMotion.easePop,
       child: Container(
-        width: 22,
-        height: 22,
+        width: size,
+        height: size,
         decoration: const BoxDecoration(
           color: MiroColors.green500,
           shape: BoxShape.circle,
         ),
         child: Icon(
           PhosphorIcons.check(PhosphorIconsStyle.bold),
-          size: 14,
+          size: size * 0.6,
           color: MiroColors.white,
         ),
       ),

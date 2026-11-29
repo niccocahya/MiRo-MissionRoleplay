@@ -37,8 +37,37 @@ abstract interface class AccountRepository {
   Future<void> setHonorific(String honorific);
 }
 
+/// Data setup anak (layar 16, 24, 25, 26).
+class NewChild {
+  const NewChild({
+    required this.name,
+    required this.age,
+    this.colorIndex = 0,
+    this.interests = const [],
+    this.learningStyles = const [],
+    this.focusSkills = const [],
+    this.dailyGoalMinutes = 15,
+  });
+
+  final String name;
+  final int age;
+  final int colorIndex;
+  final List<String> interests;
+  final List<String> learningStyles;
+
+  /// Kunci skill (`cognitive`, ...), disimpan ke `parent_goals` (B15).
+  final List<String> focusSkills;
+
+  /// Disimpan juga ke `questionnaires.time_preference` (B15).
+  final int dailyGoalMinutes;
+}
+
 abstract interface class ChildRepository {
   Future<List<ChildProfile>> children();
+
+  /// Buat anak baru. [existingId] = coba lagi setelah gagal di tengah
+  /// (baris anak sudah ada, hanya kuesioner yang perlu diulang).
+  Future<String> createChild(NewChild child, {String? existingId});
 }
 
 /// Masukan satu sesi misi (PRD F5).

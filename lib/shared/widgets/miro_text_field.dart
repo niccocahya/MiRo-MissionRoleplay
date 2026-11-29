@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -61,6 +63,7 @@ class MiroTextField extends StatefulWidget {
 class _MiroTextFieldState extends State<MiroTextField> {
   late final FocusNode _focus = widget.focusNode ?? FocusNode();
   bool _hidden = true;
+  Timer? _scrollTimer;
   bool _focused = false;
   int _shake = 0;
 
@@ -73,11 +76,14 @@ class _MiroTextFieldState extends State<MiroTextField> {
   void _onFocus() {
     setState(() => _focused = _focus.hasFocus);
     // UX_COMFORT §3: field aktif tidak boleh tertutup keyboard.
+    _scrollTimer?.cancel();
     if (_focus.hasFocus) {
-      Future.delayed(MiroMotion.slow, () {
-        if (!mounted || !_focus.hasFocus) return;
+      // Tunggu keyboard naik dulu; dibatalkan di dispose.
+      _scrollTimer = Timer(MiroMotion.slow, () {
+        final box = context.findRenderObject();
+        if (!mounted || !_focus.hasFocus || box == null) return;
         Scrollable.maybeOf(context)?.position.ensureVisible(
-              context.findRenderObject()!,
+              box,
               alignment: 0.5,
               duration: MiroMotion.base,
             );
@@ -94,6 +100,7 @@ class _MiroTextFieldState extends State<MiroTextField> {
 
   @override
   void dispose() {
+    _scrollTimer?.cancel();
     _focus.removeListener(_onFocus);
     if (widget.focusNode == null) _focus.dispose();
     super.dispose();

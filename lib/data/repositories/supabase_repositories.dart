@@ -8,6 +8,7 @@ import '../../core/constants/skills.dart';
 import '../../core/game/streak.dart';
 import '../../core/services/crash_reporting.dart';
 import '../models/json_read.dart';
+import 'supabase_repository.dart';
 import '../models/models.dart';
 import 'repositories.dart';
 import 'run_math.dart';
@@ -111,6 +112,26 @@ class SupabaseAccountRepository implements AccountRepository {
 }
 
 class SupabaseChildRepository implements ChildRepository {
+  /// Memakai jalur simpan yang sama dengan layar lama (`identify_page`), agar
+  /// tabel dan isinya tidak berubah (DECISIONS B15).
+  @override
+  Future<String> createChild(NewChild child, {String? existingId}) async {
+    try {
+      return await SupabaseRepository().submitOnboardingData(
+        name: child.name,
+        age: child.age,
+        interests: child.interests,
+        learningStyles: child.learningStyles,
+        parentGoals: child.focusSkills,
+        timePreference: '${child.dailyGoalMinutes}',
+        existingChildId: existingId,
+      );
+    } on OnboardingSubmitException catch (e, st) {
+      if (e.childId != null) throw _PartialChild(e.childId!);
+      _rethrow(e.cause, st);
+    }
+  }
+
   @override
   Future<List<ChildProfile>> children() async {
     final uid = _uid;
@@ -234,7 +255,9 @@ class SupabaseMissionRepository implements MissionRepository {
         for (final m in await _missions()) m.id: m.durationMinutes,
       };
       final rows = await _db.from('mission_logs').select().inFilter(
-          'child_id', [for (final k in kids) k.id],).eq('status', 'completed');
+        'child_id',
+        [for (final k in kids) k.id],
+      ).eq('status', 'completed');
       final bySession = <String, ChildStreakActivity>{};
       for (final r in rows) {
         final log = MissionLog.fromJson(r);
@@ -328,7 +351,9 @@ class SupabaseMissionRepository implements MissionRepository {
       await _db
           .from('children')
           .update({'total_xp': readInt(fresh['total_xp']) + p.xp.total}).eq(
-              'id', p.childId,);
+        'id',
+        p.childId,
+      );
 
       final progress = await _db
           .from('child_role_progress')
@@ -391,3 +416,13 @@ class SupabaseMissionRepository implements MissionRepository {
     }
   }
 }
+
+/// Anak sudah dibuat tetapi kuesioner gagal: UI mengulang dengan
+/// `existingId` agar tidak ada anak dobel.
+class _PartialChild extends AppException {
+  _PartialChild(this.childId) : super(AppErrorCode.offline);
+  final String childId;
+}
+
+/// Id anak yang sudah tersimpan sebagian dari [e], jika ada.
+String? partialChildId(Object e) => e is _PartialChild ? e.childId : null;

@@ -80,10 +80,13 @@ CustomTransitionPage<T> appTabPage<T>({
       // langsung ke tab ini pas app pertama dibuka) -- pakai transisi
       // fade+naik yang netral, bukan geser ke arah yang nggak jelas.
       if (direction == 0) {
-        return _transitionBuilder(context, animation, secondaryAnimation, child);
+        return _transitionBuilder(
+            context, animation, secondaryAnimation, child,);
       }
-      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-      final curvedSecondary = CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOutCubic);
+      final curved =
+          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      final curvedSecondary = CurvedAnimation(
+          parent: secondaryAnimation, curve: Curves.easeOutCubic,);
       return SlideTransition(
         // Halaman BARU masuk dari kanan (direction 1) atau kiri (-1).
         position: Tween<Offset>(
