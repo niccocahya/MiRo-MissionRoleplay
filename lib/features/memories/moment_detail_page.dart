@@ -60,8 +60,12 @@ class _MomentDetailPageState extends ConsumerState<MomentDetailPage> {
       footer: MiroStickyFooter(
         primary: MiroButton(
           label: context.tr('moment.toCollage'),
+          // Kolase satu misi: bisa disimpan/dikirim per misi.
           onPressed: () => context.push(
-            Routes.collage(DateTime.utc(day.year, day.month)),
+            Routes.collage(
+              DateTime.utc(day.year, day.month),
+              momentId: m.id,
+            ),
           ),
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../core/router/app_page_transition.dart';
 import '../../core/constants/skills.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/router/routes.dart';
@@ -75,7 +76,7 @@ class ChildInterestsPage extends ConsumerWidget {
       items: items,
       selected: draft.interests,
       onToggle: ref.read(setupDraftProvider.notifier).toggleInterest,
-      onBack: () => context.go(Routes.setupChild),
+      onBack: () => context.goBack(Routes.setupChild),
       onNext: () => context.go(Routes.setupLearning),
     );
   }
@@ -126,7 +127,7 @@ class ChildLearningStylePage extends ConsumerWidget {
       items: items,
       selected: draft.learningStyles,
       onToggle: ref.read(setupDraftProvider.notifier).toggleLearning,
-      onBack: () => context.go(Routes.setupInterests),
+      onBack: () => context.goBack(Routes.setupInterests),
       onNext: () => context.go(Routes.setupSkills),
       note: const _UnsureNote(),
     );
@@ -186,7 +187,7 @@ class ChildSkillsPage extends ConsumerWidget {
       items: items,
       selected: draft.focusSkills,
       onToggle: ref.read(setupDraftProvider.notifier).toggleSkill,
-      onBack: () => context.go(Routes.setupLearning),
+      onBack: () => context.goBack(Routes.setupLearning),
       onNext: () => context.go(Routes.moreChildren),
     );
   }

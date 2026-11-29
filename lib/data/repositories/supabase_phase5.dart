@@ -16,7 +16,9 @@ class SupabaseMemoryRepository implements MemoryRepository {
             .from('mission_logs')
             .select()
             .inFilter('child_id', childIds)
-            .eq('status', 'completed'))
+            // Anak yang mengulang misi tercatat 'replayed'; tetap bagian dari
+            // momen yang sama (main berdua, satu sudah pernah).
+            .inFilter('status', const ['completed', 'replayed']))
           MissionLog.fromJson(r),
       ];
       if (logs.isEmpty) return const [];

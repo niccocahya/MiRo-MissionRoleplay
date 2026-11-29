@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/router/app_page_transition.dart';
 import '../../core/app_info.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/router/routes.dart';
@@ -53,7 +54,7 @@ class _NotificationsPermissionPageState
     return OnboardingShell(
       step: OnboardingSteps.notifications,
       steps: OnboardingSteps.total,
-      onBack: () => context.go(Routes.dailyGoal),
+      onBack: () => context.goBack(Routes.dailyGoal),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

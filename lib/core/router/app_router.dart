@@ -202,7 +202,9 @@ final GoRouter router = GoRouter(
         GoRoute(
           path: 'learning-style',
           pageBuilder: (context, state) => appPage(
-              key: state.pageKey, child: const ChildLearningStylePage(),),
+            key: state.pageKey,
+            child: const ChildLearningStylePage(),
+          ),
         ),
         GoRoute(
           path: 'skills',
@@ -375,7 +377,13 @@ final GoRouter router = GoRouter(
         final month = m == null
             ? DateTime.utc(now.year, now.month)
             : DateTime.utc(int.parse(m[1]!), int.parse(m[2]!));
-        return appPage(key: state.pageKey, child: CollagePage(month: month));
+        return appPage(
+          key: state.pageKey,
+          child: CollagePage(
+            month: month,
+            momentId: state.uri.queryParameters['moment'],
+          ),
+        );
       },
     ),
     GoRoute(
@@ -390,7 +398,9 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: Routes.certificate,
       redirect: (context, state) =>
-          state.extra is (ChildProfile, CertificateInfo) ? null : Routes.profile,
+          state.extra is (ChildProfile, CertificateInfo)
+              ? null
+              : Routes.profile,
       pageBuilder: (context, state) {
         final (child, cert) = state.extra! as (ChildProfile, CertificateInfo);
         return appPage(

@@ -21,6 +21,7 @@ class CollageCanvas extends StatelessWidget {
     required this.names,
     required this.items,
     required this.footer,
+    this.showEmpty = true,
   });
 
   final CollageStyle style;
@@ -31,14 +32,20 @@ class CollageCanvas extends StatelessWidget {
   final List<(String, String)> items;
   final String footer;
 
+  /// `false` = tanpa slot kosong (kolase satu misi).
+  final bool showEmpty;
+
   static const _tilt = [-0.06, 0.04, -0.03, 0.05, -0.02, 0.07];
 
   @override
   Widget build(BuildContext context) {
     final cols = style == CollageStyle.album ? 2 : 3;
     final min = style == CollageStyle.album ? 2 : 3;
-    final slots =
-        items.length < min ? min : ((items.length + cols - 1) ~/ cols) * cols;
+    final slots = !showEmpty
+        ? items.length
+        : items.length < min
+            ? min
+            : ((items.length + cols - 1) ~/ cols) * cols;
     return MiroCard(
       variant: MiroCardVariant.cream,
       radius: MiroRadius.xxl,

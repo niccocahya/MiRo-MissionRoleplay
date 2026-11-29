@@ -17,6 +17,7 @@ import '../../shared/widgets/mascot/mascot.dart';
 import '../../shared/widgets/miro_feedback.dart';
 import '../../shared/widgets/miro_list.dart';
 import '../../shared/widgets/miro_pressable.dart';
+import 'add_child.dart';
 
 /// Batas anak per paket (DECISIONS C1).
 int childLimit(Plan? plan) => plan == Plan.family ? 5 : 1;
@@ -75,7 +76,7 @@ class ChildrenPage extends ConsumerWidget {
             ],
           MiroPressable(
             onTap: list.length < max
-                ? () => context.push('/identify?mode=add')
+                ? () => openAddChild(context, ref)
                 : () => showMiroToast(context, context.tr('children.limit')),
             color: MiroColors.surface,
             lipColor: MiroColors.surface,

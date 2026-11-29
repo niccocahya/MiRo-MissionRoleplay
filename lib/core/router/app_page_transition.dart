@@ -21,12 +21,25 @@ bool _reduced(BuildContext context) {
   }
 }
 
+/// Penanda perpindahan "kembali" lewat `go` (alur misi dan onboarding
+/// memakai `go`, K25). Dibaca sekali oleh halaman yang dibuat berikutnya.
+bool _backNext = false;
+
+extension GoBack on BuildContext {
+  /// Seperti `go`, tetapi halaman tujuan masuk dari kiri (arah kembali).
+  void goBack(String location) {
+    _backNext = true;
+    GoRouter.of(this).go(location);
+  }
+}
+
 Widget _slideBuilder(
   BuildContext context,
   Animation<double> animation,
   Animation<double> secondaryAnimation,
-  Widget child,
-) {
+  Widget child, {
+  bool back = false,
+}) {
   if (_reduced(context)) {
     return FadeTransition(opacity: animation, child: child);
   }
@@ -41,7 +54,7 @@ Widget _slideBuilder(
     reverseCurve: Curves.easeInCubic,
   );
   return SlideTransition(
-    position: Tween(begin: const Offset(1, 0), end: Offset.zero)
+    position: Tween(begin: Offset(back ? -1 : 1, 0), end: Offset.zero)
         .animate(incoming),
     child: SlideTransition(
       position: Tween(begin: Offset.zero, end: const Offset(-0.3, 0))
@@ -56,12 +69,15 @@ CustomTransitionPage<T> appPage<T>({
   required LocalKey key,
   required Widget child,
 }) {
+  final back = _backNext;
+  _backNext = false;
   return CustomTransitionPage<T>(
     key: key,
     child: child,
     transitionDuration: kPageTransitionDuration,
     reverseTransitionDuration: kPageTransitionDuration,
-    transitionsBuilder: _slideBuilder,
+    transitionsBuilder: (context, a, b, child) =>
+        _slideBuilder(context, a, b, child, back: back),
   );
 }
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../core/router/app_page_transition.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/providers/data_providers.dart';
 import '../../core/router/routes.dart';
@@ -51,7 +52,7 @@ class _ClassStartPageState extends ConsumerState<ClassStartPage> {
       child: MiroScaffold(
         header: MiroPageHeader(
           title: context.tr('classRun.mode'),
-          onBack: () => context.go(Routes.adventure),
+          onBack: () => context.goBack(Routes.adventure),
         ),
         footer: MiroStickyFooter(
           primary: MiroButton(

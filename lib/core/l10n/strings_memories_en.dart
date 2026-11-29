@@ -21,7 +21,7 @@ const Map<String, String> kStringsMemoriesEn = {
   'moment.quote': 'What the children said',
   'moment.xp': '+{n} XP for each child',
   'moment.minutes': 'Played {n} min',
-  'moment.toCollage': 'ADD TO COLLAGE',
+  'moment.toCollage': 'MAKE A COLLAGE OF THIS',
   'moment.page': 'Photo {n} of {total}',
 
   'collage.title': '{month} collage',

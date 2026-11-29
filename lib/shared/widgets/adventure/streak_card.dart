@@ -94,6 +94,7 @@ class StreakCard extends StatelessWidget {
     required this.record,
     required this.onTap,
     this.who,
+    this.todayMissions = 0,
   });
 
   final StreakState streak;
@@ -102,6 +103,9 @@ class StreakCard extends StatelessWidget {
 
   /// Sapaan ("Bunda"), `null` = kalimat tanpa sapaan.
   final String? who;
+
+  /// Misi selesai hari ini; 0 = hanya menit.
+  final int todayMissions;
 
   @override
   Widget build(BuildContext context) {
@@ -115,10 +119,15 @@ class StreakCard extends StatelessWidget {
             'home.minutesToNext',
             args: {'left': s.minutesLeft, 'next': s.countIfTodayMet},
           );
-    final today = context.tr(
-      'home.todayProgress',
-      args: {'done': s.todayMinutes, 'goal': s.goal},
-    );
+    final today = todayMissions > 0
+        ? context.tr(
+            'home.todayMissions',
+            args: {'n': todayMissions, 'done': s.todayMinutes, 'goal': s.goal},
+          )
+        : context.tr(
+            'home.todayProgress',
+            args: {'done': s.todayMinutes, 'goal': s.goal},
+          );
     return MiroCard(
       variant: MiroCardVariant.navy,
       radius: MiroRadius.xxl,

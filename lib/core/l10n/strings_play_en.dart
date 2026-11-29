@@ -27,6 +27,7 @@ const Map<String, String> kStringsPlayEn = {
   'home.keepGoingPlain': 'Keep it up!',
   'home.record': 'Best {n}',
   'home.todayProgress': 'Today {done} of {goal} min',
+  'home.todayMissions': 'Today {n} missions, {done} of {goal} min',
   'home.minutesToNext': '{left} min more to reach {next}',
   'home.goalMet': 'Goal reached!',
   'home.newTitle': "Hi {name}, let's start!",

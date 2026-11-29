@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../core/router/app_page_transition.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/providers/data_providers.dart';
 import '../../core/providers/settings_provider.dart';
@@ -60,7 +61,7 @@ class _PlayPageState extends ConsumerState<PlayPage> {
     if (!stop || !mounted) return;
     await ref.read(stepReaderProvider).stop();
     await ref.read(missionRunProvider.notifier).discard();
-    if (mounted) context.go(Routes.adventure);
+    if (mounted) context.goBack(Routes.adventure);
   }
 
   void _next(MissionRunDraft run, int total) {

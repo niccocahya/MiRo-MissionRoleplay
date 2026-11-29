@@ -124,6 +124,7 @@ class StreakView {
     required this.today,
     required this.freezes,
     this.brokenCount = 0,
+    this.todayMissions = 0,
   });
 
   final StreakState state;
@@ -134,6 +135,9 @@ class StreakView {
 
   /// Panjang streak yang baru putus (layar 45), 0 jika tidak putus.
   final int brokenCount;
+
+  /// Jumlah sesi misi yang selesai hari ini (kartu streak Beranda).
+  final int todayMissions;
 
   DayStatus statusOf(DateTime day) => dayStatus(
         day: day,
@@ -165,6 +169,8 @@ final streakViewProvider = FutureProvider<StreakView>((ref) async {
     minutesByDay: byDay,
     today: today,
     freezes: account?.streakFreezes ?? 0,
+    todayMissions:
+        acts.where((a) => MiroDate.dayOf(a.completedAt) == today).length,
   );
 });
 

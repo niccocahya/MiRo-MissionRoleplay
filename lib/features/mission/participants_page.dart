@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/router/app_page_transition.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/providers/data_providers.dart';
 import '../../core/router/routes.dart';
@@ -60,7 +61,7 @@ class _ParticipantsPageState extends ConsumerState<ParticipantsPage> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.go(Routes.adventure);
+        if (!didPop) context.goBack(Routes.adventure);
       },
       child: MiroScaffold(
         header: MiroPageHeader(
@@ -70,7 +71,7 @@ class _ParticipantsPageState extends ConsumerState<ParticipantsPage> {
                   args: {'n': number, 'total': missions!.length},
                 )
               : null,
-          onBack: () => context.go(Routes.adventure),
+          onBack: () => context.goBack(Routes.adventure),
         ),
         footer: MiroStickyFooter(
           primary: MiroButton(

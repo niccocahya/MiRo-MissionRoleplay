@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../core/router/app_page_transition.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/miro_tokens.dart';
@@ -82,7 +83,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   Widget build(BuildContext context) {
     final time = '0:${_wait.toString().padLeft(2, '0')}';
     return MiroScaffold(
-      header: MiroPageHeader(onBack: () => context.go(Routes.auth)),
+      header: MiroPageHeader(onBack: () => context.goBack(Routes.auth)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
