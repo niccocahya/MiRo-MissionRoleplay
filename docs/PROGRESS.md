@@ -10,7 +10,7 @@ Catatan kerja per fase: apa yang selesai, selisih dari desain yang tersisa, kepu
 | 0. Fondasi | Selesai | `feat/phase-0-foundation` | Lihat di bawah |
 | Sentry (SDK) | Selesai, project ditunda | `chore/sentry-setup`, `fix/ci-sentry-kotlin` | SDK terpasang, nonaktif selama `SENTRY_DSN` kosong |
 | 1. Widget | Selesai | `feat/phase-1-widgets` | Lihat di bawah |
-| 2. Data dan logika | Belum | | Butuh baca skema produksi (lihat "Database") |
+| 2. Data dan logika | Selesai (DB menunggu staging) | `feat/phase-2-data` | Migrasi ditulis + diuji di PGlite, belum diterapkan |
 | 3 sampai 9 | Belum | | |
 
 ---
@@ -131,6 +131,42 @@ Semua widget di COMPONENTS §5.1 (primitif), §5.2 (layout), §5.4 (ikon), helpe
 
 ---
 
+## Fase 2: Data dan logika
+
+### Selesai
+
+- **Logika game murni** `lib/core/game/` (CLAUDE.md aturan 9): `xp.dart` (H2: `xp_reward` sumber kebenaran, bonus foto/refleksi/misi pertama +5, replay 0), `level.dart` (`40 + 20 × (n − 1)`, tanpa batas, dari `children.total_xp`), `streak.dart` (per akun, menit per sesi bukan per anak, pembeku, pemulihan 200 ikan, baris 7 hari), `badges.dart` (tier perunggu/perak/emas, tidak dobel), `quests.dart` (3 tantangan, peti 10 sampai 30 ikan atau pembeku, deterministik per seed), `recommend.dart` (keahlian fokus terlemah, irisan usia "Semua anak", kesukaan), `class_stats.dart` (agregat anonim, tersembunyi < 3 sesi), `mission_run.dart` (`applyMissionRun`: XP dan skill ke setiap peserta, tidak dibagi). `lib/core/utils/miro_date.dart`: hari Asia/Jakarta (UTC+7 tetap).
+- **Model tahan data lama** (QA §3) `lib/data/models/`: `json_read.dart` dan `models.dart` (`Account`, `ChildProfile`, `RoleData`, `MissionData`, `MissionLog`). Kolom yang belum ada sebelum migrasi memakai default yang sama dengan migrasi (akun lama = Keluarga legacy, target 15).
+- **Repository per domain** (ARCHITECTURE §5) `lib/data/repositories/`: antarmuka `AccountRepository`, `ChildRepository`, `MissionRepository` + `AppException`; implementasi Supabase dan Fake (data mockup: Bunda Dinda, Rafi/Nara/Dimas, streak 12, 340 ikan, 25 misi contoh dari HANDOFF 02). `previewMissionRun` (layar 05, tanpa menulis) dan `completeMissionRun` (setelah refleksi, idempoten `runId`). Hitungan bersama di `run_math.dart` agar Supabase, Fake, dan RPC sama.
+  - Sebelum migrasi: kolom akun baru disimpan di perangkat, dan `completeMissionRun` memakai jalur tulis lama (sama dengan `mission_journal_screen.dart`) + bonus di `earned_xp` (H2). Setelah RPC terpasang, otomatis memakai RPC (H10).
+  - `supabase_repository.dart` lama **tidak diubah** (layar lama tetap jalan). Repository memori, lencana, notifikasi, kelas, dan undangan dibuat di fase layar yang memakainya.
+- **Provider** `lib/core/providers/data_providers.dart`: provider repository (bisa ditimpa Fake), `accountProvider`, `childrenProvider`, `activeProfileProvider` (anak aktif atau "Semua anak", tersimpan di perangkat, kembali ke anak pertama jika anak tersimpan dihapus), `activeChildrenProvider`.
+- **Emoji diganti ikon** (CLAUDE.md aturan 2): `SkillDef.emoji` → `SkillDef.icon` (Phosphor duotone) + `skillIcon()`. `skillEmoji`, `kFeelingEmojis`, `feelingEmoji` ditandai `@Deprecated` (masih dipakai 3 layar lama yang diganti di Fase 4) + `feelingLevelFromIndex()` untuk `FeelingFace`.
+- **Migrasi SQL** `supabase/migrations/0001..0010` + `README.md`: kolom akun, kolom misi, anggota akun + `is_member`, sesi misi, memori + bucket privat, undangan pendamping, kelas, tantangan/peti/streak/persetujuan + RPC ikan, RLS aditif tabel lama, RPC `complete_mission_run`. Masing-masing dengan rollback. **Belum diterapkan ke mana pun.**
+- **Uji migrasi lokal** `supabase/tests/run_tests.cjs` di PGlite (Postgres 16) di atas stub skema lama: **30 cek lulus**, ditambahkan ke CI.
+
+### Verifikasi
+
+- `flutter test`: **117 hijau**. Cakupan `lib/core/game` **97,6%** (target 90%).
+- `flutter analyze`: **249** (turun dari 251), 0 warning, 0 error.
+- Uji migrasi: 30/30.
+
+### Bug yang ditemukan tes dan diperbaiki
+
+- RPC mengabaikan poin skill yang di data lama tersimpan sebagai teks JSON (`"motorik": "3"`), sehingga tidak identik dengan Dart. Sekarang dibaca seperti `readIntMap`.
+- `freeze` adalah kata kunci Postgres; kolom peti diganti `gave_freeze`.
+
+### Menunggu database (butuh Nic)
+
+- Skema produksi `kbfitbaxifwzhonmcsnx` belum terbaca: project itu tidak ada di akun Supabase yang tersambung ke connector claude.ai sesi ini, dan MCP `supabase` dari `.mcp.json` perlu diotorisasi lewat `/mcp`. Begitu bisa dibaca, `0000_baseline.sql` ditarik dan migrasi dicocokkan (langkah lengkap di `supabase/migrations/README.md`).
+- Staging `miro-staging` untuk menerapkan dan menguji migrasi.
+
+### Perlu dicek di HP
+
+Fase ini tidak mengubah tampilan. Cek bahwa app tetap jalan seperti sebelumnya (misi lama bisa diselesaikan, XP dan lencana tersimpan), karena layar lama masih memakai jalur lamanya sendiri.
+
+---
+
 ## Sentry (laporan crash)
 
 ### Selesai (SDK, `chore/sentry-setup`)
@@ -184,6 +220,11 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 | K12 | 1 | Tombol dan field memakai tinggi **minimal** 56/48/40/52, bukan tinggi tetap. | RESPONSIVE §4: teks 2× harus membungkus, bukan terpotong. Di skala 1× tampilannya sama dengan mockup. |
 | K13 | 1 | `MiroPressable` tidak memicu getar. | ANIMATION §8: getar hanya untuk momen tertentu, tidak untuk navigasi biasa; dipasang per layar sesuai tabel itu. |
 | K14 | 1 | `.mcp.json` dimasukkan `.gitignore`. | Konfigurasi lokal berisi project ref produksi. |
+| K15 | 2 | Urutan misi dalam peran = urutan alami `missions_master.id` (chef_2 < chef_10). | Kode lama memakai urutan baris tanpa `order` (tidak deterministik). Dicek dengan data produksi saat baseline tersedia. |
+| K16 | 2 | Tidak ada tabel `class_sessions`; sesi kelas = `mission_runs.classroom_id`. | Satu sumber kebenaran untuk sesi; RPC yang sama melayani orang tua dan guru. |
+| K17 | 2 | Tidak ada tabel `xp_events`/`skill_events`. | H2/H6: XP tetap di `mission_logs.earned_xp` + `children.total_xp`, agar `progress_repair_service` tetap benar. |
+| K18 | 2 | `completeMissionRun` dipanggil setelah Refleksi (atau "Lewati"); layar 05 memakai `previewMissionRun`. | C2: level dan lencana dihitung setelah refleksi (+5 XP). Draft lokal di Fase 4 mencegah sesi hilang jika app ditutup sebelum refleksi (QA §6). |
+| K19 | 2 | Migrasi diuji di PGlite di atas stub skema lama. | Staging belum ada dan produksi belum bisa dibaca; ini menangkap kesalahan SQL dan logika lebih awal, tetapi **tidak** menggantikan uji staging (H4). |
 
 ---
 
@@ -206,7 +247,7 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 
 ### Pemetaan konsep → nama asli
 
-Diisi di awal Fase 2 setelah skema produksi dibaca (catatan Nic: nama di DECISIONS §D dan contoh SQL hanyalah konsep). Yang sudah diketahui dari kode:
+Dari kode Flutter (skema produksi belum terbaca; dicocokkan ulang saat baseline ditarik). Konsep di DECISIONS §D / PRD §8 → nama yang dipakai migrasi:
 
 | Konsep di dokumen | Nama asli | Sumber |
 |---|---|---|
@@ -219,3 +260,19 @@ Diisi di awal Fase 2 setelah skema produksi dibaca (catatan Nic: nama di DECISIO
 | Foto jurnal | `journals` + bucket `mission-assets` (publik) | `storage_upload_service.dart` |
 | Foto profil | bucket `user_photo` (publik) | `storage_upload_service.dart` |
 | Bahasa akun | `parents.language_code` | `language_provider.dart` |
+| Account (`accounts` di SECURITY §3) | `parents` (H9) | migrasi 0001, 0003 |
+| `account_members.account_id` | → `parents.id` | 0003 |
+| ChildProfile | `children` (+ `questionnaires`: kesukaan, gaya belajar, `parent_goals` = keahlian fokus) | kode, B15 |
+| MissionRun / RunParticipant | **baru**: `mission_runs`, `mission_run_participants`; `mission_logs` tetap per anak + kolom baru `run_id` | 0004 |
+| Memory | **baru**: `memories` + bucket privat `memories`; foto lama tetap di `journals` / `mission-assets` | 0005 |
+| Invite | **baru**: `invites` (+ `invite_attempts` untuk batas percobaan) | 0006 |
+| Classroom | **baru**: `classrooms` | 0007 |
+| ClassSession (`class_sessions`) | **tidak dibuat**: = `mission_runs` dengan `classroom_id` | 0007, K16 |
+| DailyQuest / QuestProgress | **baru**: `daily_quests`, `chest_opens` | 0008 |
+| StreakEvent | **baru**: `streak_events` (freeze/restore) | 0008 |
+| Consent | **baru**: `consents` | 0008 |
+| XpEvent / SkillEvent | **tidak dibuat**: tetap `mission_logs.earned_xp` / `earned_skills` + `children.total_xp` / `child_stats` | H2, H6, K17 |
+| BadgeAward | `child_achievements` (lencana misi, sudah ada); tier v2 dihitung dari hitungan | kode |
+| Reflection | `reflections` (perasaan = indeks 0..4) | kode |
+| Durasi misi | `missions_master.duration` (teks) → kolom baru `duration_minutes` | 0002, H7 |
+| Misi Puncak | kolom baru `missions_master.is_capstone`; urutan = urutan alami `id` | 0002, H8, K15 |

@@ -1,3 +1,6 @@
+import 'package:flutter/widgets.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
+
 /// Definisi 5 skill yang dilatih app ini.
 ///
 /// Sebelumnya pengetahuan yang SAMA soal 5 skill ini kesebar di 5 file dan
@@ -18,7 +21,7 @@ class SkillDef {
     required this.statColumn,
     required this.nameId,
     required this.nameEn,
-    required this.emoji,
+    required this.icon,
     this.aliases = const [],
   });
 
@@ -31,7 +34,8 @@ class SkillDef {
 
   final String nameId;
   final String nameEn;
-  final String emoji;
+  /// Ikon fitur (DESIGN_SYSTEM §5.4), pengganti emoji (CLAUDE.md aturan 2).
+  final IconData icon;
 
   /// Ejaan lain yang mungkin nyangkut di data lama (dulu sempat ada key
   /// berbahasa Indonesia).
@@ -46,7 +50,7 @@ const List<SkillDef> kSkills = [
     statColumn: 'cognitive_score',
     nameId: 'Kognitif',
     nameEn: 'Cognitive',
-    emoji: '🧠',
+    icon: PhosphorIconsDuotone.brain,
     aliases: ['kognitif'],
   ),
   SkillDef(
@@ -54,7 +58,7 @@ const List<SkillDef> kSkills = [
     statColumn: 'empathy_score',
     nameId: 'Empati',
     nameEn: 'Empathy',
-    emoji: '💗',
+    icon: PhosphorIconsDuotone.handHeart,
     aliases: ['empati'],
   ),
   SkillDef(
@@ -62,7 +66,7 @@ const List<SkillDef> kSkills = [
     statColumn: 'creativity_score',
     nameId: 'Kreativitas',
     nameEn: 'Creativity',
-    emoji: '🎨',
+    icon: PhosphorIconsDuotone.paintBrushBroad,
     aliases: ['kreativitas'],
   ),
   SkillDef(
@@ -70,7 +74,7 @@ const List<SkillDef> kSkills = [
     statColumn: 'literacy_score',
     nameId: 'Literasi',
     nameEn: 'Literacy',
-    emoji: '📚',
+    icon: PhosphorIconsDuotone.bookOpenText,
     aliases: ['literasi'],
   ),
   SkillDef(
@@ -78,7 +82,7 @@ const List<SkillDef> kSkills = [
     statColumn: 'motoric_score',
     nameId: 'Motorik',
     nameEn: 'Motoric',
-    emoji: '🧩',
+    icon: PhosphorIconsDuotone.handGrabbing,
     aliases: ['motorik'],
   ),
 ];
@@ -102,5 +106,19 @@ SkillDef? skillByKey(String? rawKey) {
 String skillStatColumn(String rawKey) =>
     skillByKey(rawKey)?.statColumn ?? '${rawKey.toLowerCase()}_score';
 
-/// Emoji buat sebuah key skill (bintang kalau nggak dikenal).
-String skillEmoji(String rawKey) => skillByKey(rawKey)?.emoji ?? '🌟';
+/// Ikon fitur untuk sebuah key skill (layar baru).
+IconData skillIcon(String rawKey) =>
+    skillByKey(rawKey)?.icon ?? PhosphorIconsDuotone.star;
+
+/// Emoji untuk layar lama (`mission_intro_screen.dart`) sampai diganti di
+/// Fase 4. Layar baru memakai [skillIcon] (CLAUDE.md aturan 2).
+@Deprecated('Pakai skillIcon. Dihapus di Fase 9.')
+String skillEmoji(String rawKey) =>
+    const {
+      'cognitive': '🧠',
+      'empathy': '💗',
+      'creativity': '🎨',
+      'literacy': '📚',
+      'motoric': '🧩',
+    }[skillByKey(rawKey)?.key] ??
+    '🌟';
