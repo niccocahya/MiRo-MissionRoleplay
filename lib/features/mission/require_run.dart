@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../core/router/app_page_transition.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/miro_tokens.dart';
 import 'mission_run_controller.dart';
@@ -28,7 +28,7 @@ class RequireRun extends ConsumerWidget {
       // Rute yang sudah ditinggalkan (selesai lalu pindah) tidak ikut
       // mengalihkan.
       if (context.mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
-        context.go(Routes.adventure);
+        context.goBack(Routes.adventure);
       }
     });
     return const ColoredBox(color: MiroColors.app);

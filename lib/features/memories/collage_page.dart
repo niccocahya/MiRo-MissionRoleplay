@@ -31,10 +31,13 @@ final monthSessionsProvider =
 /// Kolase bulanan (HANDOFF 35): kanvas krem berisi sampai 6 polaroid, gaya
 /// Ceria/Grid/Album, simpan ke galeri atau kirim lewat share sheet.
 class CollagePage extends ConsumerStatefulWidget {
-  const CollagePage({super.key, required this.month});
+  const CollagePage({super.key, required this.month, this.momentId});
 
   /// Bulan (UTC tanggal 1).
   final DateTime month;
+
+  /// Kolase satu misi (dari Detail momen 34): hanya foto momen ini.
+  final String? momentId;
 
   @override
   ConsumerState<CollagePage> createState() => _CollagePageState();
@@ -54,7 +57,9 @@ class _CollagePageState extends ConsumerState<CollagePage> {
       args: {'names': names, 'month': month},
     );
     final png = await ImageExport.capture(_canvas);
-    final name = 'miro-kolase-${widget.month.year}-${widget.month.month}';
+    final name = widget.momentId == null
+        ? 'miro-kolase-${widget.month.year}-${widget.month.month}'
+        : 'miro-misi-${widget.momentId.hashCode.abs()}';
     final ok = png != null &&
         (share
             ? await ImageExport.share(png, name, text)
@@ -78,10 +83,12 @@ class _CollagePageState extends ConsumerState<CollagePage> {
           in ref.watch(allMissionsProvider).value ?? const <MissionData>[])
         m.id: m.title(lang),
     };
+    final single = widget.momentId;
     final moments = [
       for (final m in ref.watch(momentsProvider).value ?? const <Moment>[])
-        if (_inMonth(m.completedAt)) m,
+        if (single != null ? m.id == single : _inMonth(m.completedAt)) m,
     ];
+    final one = single != null ? moments.firstOrNull : null;
     final childIds = {for (final m in moments) ...m.childIds};
     final names = [
       for (final k in kids)
@@ -91,7 +98,9 @@ class _CollagePageState extends ConsumerState<CollagePage> {
 
     return MiroScaffold(
       header: MiroPageHeader(
-        title: context.tr('collage.title', args: {'month': month}),
+        title: one != null
+            ? (titles[one.missionId] ?? '')
+            : context.tr('collage.title', args: {'month': month}),
         onBack: () => context.pop(),
       ),
       footer: MiroStickyFooter(
@@ -127,20 +136,29 @@ class _CollagePageState extends ConsumerState<CollagePage> {
             key: _canvas,
             child: CollageCanvas(
               style: _style,
-              heading: context.tr('collage.heading', args: {'month': month}),
+              heading: one != null
+                  ? (titles[one.missionId] ?? '')
+                  : context.tr('collage.heading', args: {'month': month}),
+              showEmpty: one == null,
               names: names,
-              items: [
-                for (final m in moments.take(6))
-                  (m.photoUrls.first, titles[m.missionId] ?? ''),
-              ],
-              footer: context.tr(
-                'collage.footer',
-                args: {
-                  'n': moments.length,
-                  'm': ref.watch(monthSessionsProvider(widget.month)).value ??
-                      moments.length,
-                },
-              ),
+              items: one != null
+                  ? [for (final u in one.photoUrls) (u, '')]
+                  : [
+                      for (final m in moments.take(6))
+                        (m.photoUrls.first, titles[m.missionId] ?? ''),
+                    ],
+              footer: one != null
+                  ? '${one.completedAt.toLocal().day} ${context.monthName(one.completedAt.toLocal().month)} ${one.completedAt.toLocal().year}'
+                  : context.tr(
+                      'collage.footer',
+                      args: {
+                        'n': moments.length,
+                        'm': ref
+                                .watch(monthSessionsProvider(widget.month))
+                                .value ??
+                            moments.length,
+                      },
+                    ),
             ),
           ),
           const SizedBox(height: MiroSpace.x4),

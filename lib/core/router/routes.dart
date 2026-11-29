@@ -41,8 +41,9 @@ abstract final class Routes {
 
   // Fase 5
   static const moment = '/memories/moment';
-  static String collage(DateTime month) =>
-      '/memories/collage?m=${month.year}-${month.month.toString().padLeft(2, '0')}';
+  static String collage(DateTime month, {String? momentId}) =>
+      '/memories/collage?m=${month.year}-${month.month.toString().padLeft(2, '0')}'
+      '${momentId == null ? '' : '&moment=${Uri.encodeQueryComponent(momentId)}'}';
   static const badges = '/badges';
   static const certificate = '/badges/certificate';
   static const growth = '/growth';
@@ -60,9 +61,6 @@ abstract final class Routes {
   // Fase 7
   static String classStart(String missionId) => '/mission/$missionId/class';
   static const classStats = '/class/stats';
-
-
-
 
   static String forDestination(AuthDestination d) => switch (d) {
         AuthDestination.language => language,

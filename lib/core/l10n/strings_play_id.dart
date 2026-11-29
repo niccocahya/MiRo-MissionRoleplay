@@ -30,6 +30,7 @@ const Map<String, String> kStringsPlayId = {
   'home.keepGoingPlain': 'Pertahankan!',
   'home.record': 'Rekor {n}',
   'home.todayProgress': 'Hari ini {done} dari {goal} menit',
+  'home.todayMissions': 'Hari ini {n} misi, {done} dari {goal} menit',
   'home.minutesToNext': '{left} menit lagi jadi {next}',
   'home.goalMet': 'Target tercapai!',
   'home.newTitle': 'Halo {name}, ayo mulai!',

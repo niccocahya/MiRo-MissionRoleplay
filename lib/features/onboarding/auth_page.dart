@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../core/router/app_page_transition.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/providers/data_providers.dart';
 import '../../core/providers/language_provider.dart';
@@ -46,15 +47,17 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     super.dispose();
   }
 
-  String _failureText(AuthFailure f) => context.tr(switch (f) {
-        AuthFailure.emailTaken => 'auth.errEmailTaken',
-        AuthFailure.invalidCredentials => 'auth.errInvalidCredentials',
-        AuthFailure.passwordTooShort => 'auth.errPassword',
-        AuthFailure.invalidEmail => 'auth.errEmail',
-        AuthFailure.profileSetupFailed => 'auth.errProfileSetup',
-        AuthFailure.network => 'auth.errNetwork',
-        AuthFailure.generic => 'auth.errGeneric',
-      },);
+  String _failureText(AuthFailure f) => context.tr(
+        switch (f) {
+          AuthFailure.emailTaken => 'auth.errEmailTaken',
+          AuthFailure.invalidCredentials => 'auth.errInvalidCredentials',
+          AuthFailure.passwordTooShort => 'auth.errPassword',
+          AuthFailure.invalidEmail => 'auth.errEmail',
+          AuthFailure.profileSetupFailed => 'auth.errProfileSetup',
+          AuthFailure.network => 'auth.errNetwork',
+          AuthFailure.generic => 'auth.errGeneric',
+        },
+      );
 
   Future<void> _submit() async {
     setState(() => _banner = null);
@@ -124,7 +127,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       plain: true,
       step: OnboardingSteps.auth,
       steps: OnboardingSteps.total,
-      onBack: () => context.go(Routes.accountType),
+      onBack: () => context.goBack(Routes.accountType),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../core/router/app_page_transition.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/utils/copy.dart';
 import '../../core/providers/data_providers.dart';
@@ -109,7 +110,7 @@ class CapturePage extends ConsumerWidget {
       // Panel biru muda di belakang judul (desain 07: tinggi 246, sudut 32).
       backgroundDecoration: teacher ? null : const MiroHeaderPanel(height: 246),
       header: MiroPageHeader(
-        onBack: () => context.pushReplacement(Routes.play(run.mission.id)),
+        onBack: () => context.goBack(Routes.play(run.mission.id)),
         trailing: MiroPill(
           label: context.trFor('capture.allDone', teacher: teacher),
           tone: MiroPillTone.sky,

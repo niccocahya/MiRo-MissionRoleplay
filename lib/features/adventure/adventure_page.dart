@@ -25,6 +25,7 @@ import '../mission/offline_sync.dart';
 import 'adventure_providers.dart';
 import 'resume_prompt.dart';
 import 'widgets/role_section.dart';
+import '../profile/add_child.dart';
 
 /// Beranda: peran dan misi (HANDOFF 2) + pengguna baru (48).
 class AdventurePage extends ConsumerStatefulWidget {
@@ -68,8 +69,7 @@ class _AdventurePageState extends ConsumerState<AdventurePage> {
       children: kids,
       current: current,
       onManage: () => context.go(Routes.profile),
-      onAdd:
-          kids.length < limit ? () => context.push('/identify?mode=add') : null,
+      onAdd: kids.length < limit ? () => openAddChild(context, ref) : null,
     );
     if (picked == null) return;
     await ref.read(activeProfileProvider.notifier).select(picked);
@@ -195,6 +195,7 @@ class _AdventurePageState extends ConsumerState<AdventurePage> {
                         streak: value.state,
                         record: value.record,
                         who: account?.honorific,
+                        todayMissions: value.todayMissions,
                         onTap: () => _openCalendar(value),
                       ),
                 AsyncError() => const SizedBox.shrink(),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/router/app_page_transition.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/miro_tokens.dart';
@@ -44,7 +45,7 @@ class _ChildBasicPageState extends ConsumerState<ChildBasicPage> {
       step: OnboardingSteps.child,
       steps: OnboardingSteps.total,
       onBack: () =>
-          context.go(adding ? Routes.moreChildren : Routes.accountType),
+          context.goBack(adding ? Routes.moreChildren : Routes.accountType),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

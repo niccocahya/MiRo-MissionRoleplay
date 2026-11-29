@@ -23,7 +23,7 @@ const Map<String, String> kStringsMemoriesId = {
   'moment.quote': 'Kata anak setelah main',
   'moment.xp': '+{n} XP untuk tiap anak',
   'moment.minutes': 'Main {n} menit',
-  'moment.toCollage': 'MASUKKAN KE KOLASE',
+  'moment.toCollage': 'BUAT KOLASE MISI INI',
   'moment.page': 'Foto {n} dari {total}',
 
   // Kolase (35)
