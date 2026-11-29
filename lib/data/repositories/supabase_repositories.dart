@@ -193,8 +193,9 @@ List<MissionData> orderMissions(List<MissionData> missions) {
       if ((ka == null) != (kb == null)) return ka == null ? 1 : -1;
       return _naturalCompare(a.id, b.id);
     });
-  if (sorted.isEmpty || sorted.any((m) => m.isCapstone)) return sorted;
-  return [...sorted.take(sorted.length - 1), sorted.last.asCapstone()];
+  // Misi Puncak hanya dari data (`is_capstone`), tidak ditebak dari urutan:
+  // konten Puncak belum ditulis (K36).
+  return sorted;
 }
 
 class SupabaseMissionRepository implements MissionRepository {
