@@ -194,7 +194,7 @@ class _PlayPageState extends ConsumerState<PlayPage> {
                 tipsOpen: _tipsOpen ?? i == 0,
                 onToggleTips: () =>
                     setState(() => _tipsOpen = !(_tipsOpen ?? i == 0)),
-                imageUrl: step?.imageUrl,
+                imageUrls: step?.imageCandidates ?? const [],
                 titleFocus: _titleFocus,
                 nextLabel: last
                     ? context.tr('play.nextCapture')

@@ -1,7 +1,9 @@
+import 'strings_memories_en.dart';
 import 'strings_play_en.dart';
 
 /// English dictionary. Same keys as `strings_id.dart`.
 const Map<String, String> kStringsEn = {
+  ...kStringsMemoriesEn,
   ...kStringsPlayEn,
   // Common
   'common.next': 'NEXT',

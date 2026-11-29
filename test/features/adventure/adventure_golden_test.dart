@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:miro_app/core/game/streak.dart';
 import 'package:miro_app/core/providers/data_providers.dart';
+import 'package:miro_app/data/repositories/fake_phase5.dart';
 import 'package:miro_app/data/repositories/fake_repositories.dart';
+import 'package:miro_app/data/repositories/phase5_repositories.dart';
 import 'package:miro_app/features/adventure/adventure_page.dart';
 import 'package:miro_app/features/adventure/adventure_providers.dart';
 import 'package:miro_app/features/adventure/mission_actions.dart';
@@ -13,11 +15,22 @@ import 'package:miro_app/shared/sheets/streak_calendar_sheet.dart';
 import '../../helpers/golden.dart';
 
 /// Override data contoh mockup (Rafi, streak 12, Koki 2/5).
-List<Override> adventureOverrides(FakeData data) => [
+List<Override> adventureOverrides(
+  FakeData data, {
+  MemoryRepository? memory,
+  ChallengeRepository? challenge,
+}) =>
+    [
       accountRepositoryProvider.overrideWithValue(FakeAccountRepository(data)),
       childRepositoryProvider.overrideWithValue(FakeChildRepository(data)),
       missionRepositoryProvider.overrideWithValue(FakeMissionRepository(data)),
       momentRepositoryProvider.overrideWithValue(FakeMomentRepository(data)),
+      memoryRepositoryProvider
+          .overrideWithValue(memory ?? FakeMemoryRepository(data)),
+      challengeRepositoryProvider
+          .overrideWithValue(challenge ?? FakeChallengeRepository(data)),
+      progressRepositoryProvider
+          .overrideWithValue(FakeProgressRepository(data)),
       clockProvider.overrideWithValue(() => data.now),
       hasUnreadNotificationsProvider.overrideWithValue(true),
       favoriteMissionIdsProvider.overrideWithValue(const {}),

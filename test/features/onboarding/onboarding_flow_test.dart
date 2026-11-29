@@ -26,34 +26,46 @@ GoRouter _router() => GoRouter(
       routes: [
         GoRoute(path: Routes.splash, builder: (_, __) => const SplashPage()),
         GoRoute(
-            path: Routes.language, builder: (_, __) => const LanguagePage(),),
+          path: Routes.language,
+          builder: (_, __) => const LanguagePage(),
+        ),
         GoRoute(
-            path: Routes.accountType,
-            builder: (_, __) => const AccountTypePage(),),
+          path: Routes.accountType,
+          builder: (_, __) => const AccountTypePage(),
+        ),
         GoRoute(path: Routes.auth, builder: (_, __) => const AuthPage()),
         GoRoute(
-            path: Routes.setupChild,
-            builder: (_, __) => const ChildBasicPage(),),
+          path: Routes.setupChild,
+          builder: (_, __) => const ChildBasicPage(),
+        ),
         GoRoute(
-            path: Routes.setupInterests,
-            builder: (_, __) => const ChildInterestsPage(),),
+          path: Routes.setupInterests,
+          builder: (_, __) => const ChildInterestsPage(),
+        ),
         GoRoute(
-            path: Routes.setupLearning,
-            builder: (_, __) => const ChildLearningStylePage(),),
+          path: Routes.setupLearning,
+          builder: (_, __) => const ChildLearningStylePage(),
+        ),
         GoRoute(
-            path: Routes.setupSkills,
-            builder: (_, __) => const ChildSkillsPage(),),
+          path: Routes.setupSkills,
+          builder: (_, __) => const ChildSkillsPage(),
+        ),
         GoRoute(
-            path: Routes.moreChildren,
-            builder: (_, __) => const MoreChildrenPage(),),
+          path: Routes.moreChildren,
+          builder: (_, __) => const MoreChildrenPage(),
+        ),
         GoRoute(
-            path: Routes.dailyGoal, builder: (_, __) => const DailyGoalPage(),),
+          path: Routes.dailyGoal,
+          builder: (_, __) => const DailyGoalPage(),
+        ),
         GoRoute(
-            path: Routes.notifications,
-            builder: (_, __) => const NotificationsPermissionPage(),),
+          path: Routes.notifications,
+          builder: (_, __) => const NotificationsPermissionPage(),
+        ),
         GoRoute(
-            path: Routes.home,
-            builder: (_, __) => const Scaffold(body: Text('BERANDA')),),
+          path: Routes.home,
+          builder: (_, __) => const Scaffold(body: Text('BERANDA')),
+        ),
       ],
     );
 
@@ -160,7 +172,9 @@ void main() {
     tester,
   ) async {
     await _pumpApp(
-        tester, FakeAuthRepository(destination: AuthDestination.home),);
+      tester,
+      FakeAuthRepository(destination: AuthDestination.home),
+    );
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('BERANDA'), findsOneWidget);
@@ -182,8 +196,10 @@ void main() {
     await tester.enterText(fields.at(0), 'dinda@contoh.id');
     await tester.enterText(fields.at(1), 'salah');
     await _tapText(tester, 'MASUK');
-    expect(find.text('Email atau kata sandi belum cocok. Coba lagi, ya.'),
-        findsOneWidget,);
+    expect(
+      find.text('Email atau kata sandi belum cocok. Coba lagi, ya.'),
+      findsOneWidget,
+    );
     expect(find.text('dinda@contoh.id'), findsOneWidget);
   });
 }

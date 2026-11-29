@@ -42,8 +42,10 @@ void main() {
     });
 
     test('readIntMap menerima nilai teks', () {
-      expect(readIntMap({'motoric': '3', 'cognitive': 2.0}),
-          {'motoric': 3, 'cognitive': 2},);
+      expect(
+        readIntMap({'motoric': '3', 'cognitive': 2.0}),
+        {'motoric': 3, 'cognitive': 2},
+      );
       expect(readIntMap('bukan map'), isEmpty);
     });
   });
@@ -110,7 +112,8 @@ void main() {
 
     test('usia di luar 2 sampai 10 dibatasi, XP null = 0', () {
       final c = ChildProfile.fromJson(
-          {'id': 'c2', 'name': 'Dimas', 'age': 14, 'total_xp': null},);
+        {'id': 'c2', 'name': 'Dimas', 'age': 14, 'total_xp': null},
+      );
       expect(c.age, 10);
       expect(c.totalXp, 0);
     });

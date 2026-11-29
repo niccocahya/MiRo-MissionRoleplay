@@ -40,6 +40,7 @@ class QuestCounters {
     this.newRolesThisWeek = 0,
     this.togetherSessions = 0,
     this.groupSessions = 0,
+    this.rolesThisWeek = 0,
   });
 
   final int missions;
@@ -47,6 +48,9 @@ class QuestCounters {
   final int newRolesThisWeek;
   final int togetherSessions;
   final int groupSessions;
+
+  /// Peran berbeda yang dimainkan minggu ini (tantangan mingguan 10).
+  final int rolesThisWeek;
 }
 
 /// Tiga tantangan untuk hari ini. Pilihan mengikuti tipe akun:
@@ -99,4 +103,51 @@ ChestReward openChest({required int seed, required bool canReceiveFreeze}) {
     return const ChestReward(freeze: true);
   }
   return ChestReward(fish: 10 + r.nextInt(21));
+}
+
+/// Satu baris `mission_logs` yang relevan untuk tantangan.
+class QuestLog {
+  const QuestLog({
+    required this.sessionKey,
+    required this.roleId,
+    required this.childId,
+    required this.completedAt,
+  });
+
+  /// Run id, atau misi + menit selesai untuk data lama.
+  final String sessionKey;
+  final String roleId;
+  final String childId;
+  final DateTime completedAt;
+}
+
+/// Hitungan tantangan hari [today] (hari Jakarta dari [dayOf]).
+/// Sesi dihitung sekali walau tercatat per anak.
+QuestCounters countQuests({
+  required List<QuestLog> logs,
+  required DateTime today,
+  required DateTime Function(DateTime) dayOf,
+  required DateTime weekStart,
+  int photos = 0,
+}) {
+  final todaySessions = <String, Set<String>>{};
+  final firstByRole = <String, DateTime>{};
+  final weekRoles = <String>{};
+  for (final l in logs) {
+    final day = dayOf(l.completedAt);
+    if (day == today) {
+      todaySessions.putIfAbsent(l.sessionKey, () => {}).add(l.childId);
+    }
+    if (!day.isBefore(weekStart)) weekRoles.add(l.roleId);
+    final prev = firstByRole[l.roleId];
+    if (prev == null || day.isBefore(prev)) firstByRole[l.roleId] = day;
+  }
+  return QuestCounters(
+    missions: todaySessions.length,
+    photos: photos,
+    togetherSessions: todaySessions.values.where((c) => c.length >= 2).length,
+    newRolesThisWeek:
+        firstByRole.values.where((d) => !d.isBefore(weekStart)).length,
+    rolesThisWeek: weekRoles.length,
+  );
 }

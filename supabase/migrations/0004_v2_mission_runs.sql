@@ -7,7 +7,7 @@ create table if not exists public.mission_runs (
   -- Dibuat oleh klien (UUID): membuat complete_mission_run idempoten (QA §5).
   id uuid primary key,
   account_id uuid not null references public.parents(id) on delete cascade,
-  mission_id text not null,
+  mission_id uuid not null references public.missions_master(id) on delete restrict,
   classroom_id uuid,
   attendee_count integer check (attendee_count is null or attendee_count between 1 and 60),
   group_count integer check (group_count is null or group_count between 2 and 10),

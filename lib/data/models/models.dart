@@ -163,12 +163,32 @@ class MissionStep {
     this.instructions = const [],
     this.tips = const [],
     this.imageUrl,
+    this.imageCandidates = const [],
   });
 
   final String? title;
   final List<String> instructions;
   final List<String> tips;
   final String? imageUrl;
+
+  /// URL gambar yang dicoba berurutan (nama file di storage lama tidak
+  /// konsisten: `.PNG`, `.jpg`, `.PNG.jpg`). Diisi repository.
+  final List<String> imageCandidates;
+
+  MissionStep withImages(List<String> urls) => MissionStep(
+        title: title,
+        instructions: instructions,
+        tips: tips,
+        imageUrl: imageUrl,
+        imageCandidates: urls,
+      );
+
+  /// Nomor misi dari path gambar langkah lama (`CHEF/M3_1.PNG` → 3).
+  int? get missionNumber {
+    final m =
+        RegExp(r'M(\d+)_', caseSensitive: false).firstMatch(imageUrl ?? '');
+    return m == null ? null : int.tryParse(m.group(1)!);
+  }
 
   /// Teks untuk dibacakan (TTS) dan untuk ringkasan.
   String get text => instructions.join(' ');
@@ -233,6 +253,8 @@ class MissionData {
     this.achievementRewardId,
     this.ageMin,
     this.ageMax,
+    this.orderKey,
+    this.isActive = true,
   });
 
   final String id;
@@ -263,6 +285,38 @@ class MissionData {
   /// tidak memblokir (HANDOFF 3).
   final int? ageMin;
   final int? ageMax;
+
+  /// Urutan dalam peran: `sort_order` jika ada, selain itu nomor `M{n}` dari
+  /// gambar langkah pertama (id produksi berupa uuid, `created_at` sama).
+  final int? orderKey;
+
+  /// `is_active = false` tidak ditampilkan.
+  final bool isActive;
+
+  MissionData withSteps(List<MissionStep> id, List<MissionStep> en) =>
+      MissionData(
+        id: this.id,
+        roleId: roleId,
+        titleId: titleId,
+        titleEn: titleEn,
+        descriptionId: descriptionId,
+        descriptionEn: descriptionEn,
+        durationMinutes: durationMinutes,
+        xpReward: xpReward,
+        isCapstone: isCapstone,
+        skillsReward: skillsReward,
+        stepsId: id,
+        stepsEn: en,
+        toolsId: toolsId,
+        toolsEn: toolsEn,
+        tipId: tipId,
+        tipEn: tipEn,
+        achievementRewardId: achievementRewardId,
+        ageMin: ageMin,
+        ageMax: ageMax,
+        orderKey: orderKey,
+        isActive: isActive,
+      );
 
   String title(String lang) => lang == 'id' ? titleId : titleEn;
   String description(String lang) =>
@@ -298,11 +352,19 @@ class MissionData {
         achievementRewardId: achievementRewardId,
         ageMin: ageMin,
         ageMax: ageMax,
+        orderKey: orderKey,
+        isActive: isActive,
       );
 
   factory MissionData.fromJson(Map<String, dynamic> j) {
     final capstone = readBool(j['is_capstone']);
     final rawXp = readIntOrNull(j['xp_reward']);
+    final stepsId = MissionStep.listFrom(j['steps_id']);
+    String? tips(Object? general, Object? material) {
+      final list = readStringList(general);
+      return list.isNotEmpty ? list.join(' ') : readStringOrNull(material);
+    }
+
     return MissionData(
       id: readString(j['id']),
       roleId: readString(j['role_id']),
@@ -320,15 +382,18 @@ class MissionData {
         for (final e in readIntMap(j['skills_reward']).entries)
           (skillByKey(e.key)?.key ?? e.key): e.value,
       },
-      stepsId: MissionStep.listFrom(j['steps_id']),
+      stepsId: stepsId,
       stepsEn: MissionStep.listFrom(j['steps_en']),
       toolsId: readStringList(j['tools_id']),
       toolsEn: readStringList(j['tools_en']),
-      tipId: readStringOrNull(j['parent_material_id']),
-      tipEn: readStringOrNull(j['parent_material_en']),
+      tipId: tips(j['general_tips_id'], j['parent_material_id']),
+      tipEn: tips(j['general_tips_en'], j['parent_material_en']),
       achievementRewardId: readStringOrNull(j['achievement_reward_id']),
       ageMin: readIntOrNull(j['age_min'] ?? j['min_age']),
       ageMax: readIntOrNull(j['age_max'] ?? j['max_age']),
+      orderKey: readIntOrNull(j['sort_order']) ??
+          stepsId.map((s) => s.missionNumber).whereType<int>().firstOrNull,
+      isActive: readBool(j['is_active'], fallback: true),
     );
   }
 }
@@ -344,6 +409,7 @@ class MissionLog {
     this.completedAt,
     this.earnedXp = 0,
     this.runId,
+    this.earnedSkills = const {},
   });
 
   final String id;
@@ -359,6 +425,9 @@ class MissionLog {
   /// `mission_logs.run_id` (baru, migrasi 0003); `null` untuk data lama.
   final String? runId;
 
+  /// Poin skill sesi ini (`earned_skills`), kunci skill baku.
+  final Map<String, int> earnedSkills;
+
   factory MissionLog.fromJson(Map<String, dynamic> j) => MissionLog(
         id: readString(j['id']),
         childId: readString(j['child_id']),
@@ -369,5 +438,9 @@ class MissionLog {
         completedAt: readDate(j['completed_at']),
         earnedXp: readInt(j['earned_xp']),
         runId: readStringOrNull(j['run_id']),
+        earnedSkills: {
+          for (final e in readIntMap(j['earned_skills']).entries)
+            (skillByKey(e.key)?.key ?? e.key): e.value,
+        },
       );
 }

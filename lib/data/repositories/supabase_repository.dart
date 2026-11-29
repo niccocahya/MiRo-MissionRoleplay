@@ -72,19 +72,25 @@ class SupabaseRepository {
       }
 
       // 2. Simpan ke tabel questionnaires
-      await _client.from('questionnaires').upsert({
-        'child_id': childId,
-        'interests': interests,
-        'learning_styles': learningStyles,
-        'parent_goals': parentGoals,
-        'time_preference': timePreference,
-      }, onConflict: 'child_id',);
+      await _client.from('questionnaires').upsert(
+        {
+          'child_id': childId,
+          'interests': interests,
+          'learning_styles': learningStyles,
+          'parent_goals': parentGoals,
+          'time_preference': timePreference,
+        },
+        onConflict: 'child_id',
+      );
 
       // 3. Inisialisasi Stats Radar Chart (Biar awal-awal tidak null/error)
-      await _client.from('child_stats').upsert({
-        'child_id': childId,
-        // Kolom lainnya akan mengikuti default value di database (misal: 0)
-      }, onConflict: 'child_id',);
+      await _client.from('child_stats').upsert(
+        {
+          'child_id': childId,
+          // Kolom lainnya akan mengikuti default value di database (misal: 0)
+        },
+        onConflict: 'child_id',
+      );
 
       // 4. Inisialisasi progres peta misi (Batch Insert lebih disarankan)
       final roles = ['doctor', 'chef', 'artist', 'teacher', 'athlete'];

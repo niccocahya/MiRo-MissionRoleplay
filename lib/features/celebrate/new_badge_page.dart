@@ -44,8 +44,9 @@ class NewBadgePage extends ConsumerStatefulWidget {
 class _NewBadgePageState extends ConsumerState<NewBadgePage> {
   int _i = 0;
 
-  Future<void> _finish(String route) async {
-    context.go(route);
+  Future<void> _finish(String route, {Object? extra}) async {
+    context.go(Routes.adventure);
+    if (route != Routes.adventure) context.push(route, extra: extra);
     await ref.read(missionRunProvider.notifier).discard();
   }
 
@@ -152,7 +153,7 @@ class _NewBadgePageState extends ConsumerState<NewBadgePage> {
         secondary: MiroTextLink(
           label: context.tr('badge.collection'),
           tone: MiroTextLinkTone.sky,
-          onPressed: () => _finish(Routes.profile),
+          onPressed: () => _finish(Routes.badges, extra: child),
         ),
       ),
     );

@@ -56,9 +56,13 @@ class _DonePageState extends ConsumerState<DonePage> {
   Future<void> _seeProgress() async {
     setState(() => _saving = true);
     try {
+      final run = ref.read(missionRunProvider);
       await ref.read(missionRunProvider.notifier).commit();
+      final kids = await ref.read(childrenProvider.future);
       if (!mounted) return;
-      context.go(Routes.progress);
+      final first = kids.where((k) => run?.childIds.contains(k.id) ?? false);
+      context.go(Routes.adventure);
+      if (first.isNotEmpty) context.push(Routes.growth, extra: first.first);
       await ref.read(missionRunProvider.notifier).discard();
     } on AppException {
       if (mounted) showMiroToast(context, context.tr('reflect.saveError'));

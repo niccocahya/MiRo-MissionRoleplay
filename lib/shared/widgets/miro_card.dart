@@ -21,6 +21,12 @@ enum MiroCardVariant {
 
   /// Navy dengan lip navy gelap (kartu streak, kode undangan).
   navy,
+
+  /// Coral muda dengan border/lip coral (kartu Kolase di Memori 09).
+  coral,
+
+  /// Amber muda dengan border/lip amber (peti harian 10).
+  reward,
 }
 
 /// Kartu MiRO (DESIGN_SYSTEM §7.8, DECISIONS C8: lip kartu 3). Jika [onTap]
@@ -81,6 +87,16 @@ class MiroCard extends StatelessWidget {
           MiroColors.navy900,
           MiroColors.navy950,
           null,
+        ),
+      MiroCardVariant.reward => (
+          MiroColors.amber50,
+          MiroColors.amber300,
+          MiroColors.amber300,
+        ),
+      MiroCardVariant.coral => (
+          MiroColors.coral100,
+          MiroColors.coral200,
+          MiroColors.coral200,
         ),
     };
 

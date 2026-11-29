@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/models/models.dart';
+import '../../data/repositories/phase5_repositories.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/repositories/supabase_repositories.dart';
 
@@ -162,3 +163,23 @@ final missionProgressProvider = FutureProvider<MissionProgress>((ref) async {
 
 /// Jam app; ditimpa di tes dan golden agar tanggal tetap.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+final memoryRepositoryProvider =
+    Provider<MemoryRepository>((ref) => SupabaseMemoryRepository());
+
+final challengeRepositoryProvider = Provider<ChallengeRepository>(
+  (ref) => SupabaseChallengeRepository(
+    children: ref.watch(childRepositoryProvider),
+  ),
+);
+
+final progressRepositoryProvider =
+    Provider<ProgressRepository>((ref) => SupabaseProgressRepository());
+
+/// Semua momen berfoto milik semua anak akun (09).
+final momentsProvider = FutureProvider<List<Moment>>((ref) async {
+  final kids = await ref.watch(childrenProvider.future);
+  return ref
+      .watch(memoryRepositoryProvider)
+      .moments([for (final k in kids) k.id]);
+});

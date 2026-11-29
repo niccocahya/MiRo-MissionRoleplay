@@ -6,9 +6,9 @@
 
 | File | Isi | Aman untuk data lama |
 |---|---|---|
-| `0000_baseline.sql` | **Belum ada.** Skema produksi yang ditarik dengan `supabase db pull` (lihat bawah) | - |
+| `0000_baseline.sql` | Skema produksi (dibaca read-only lewat MCP, 29 Nov 2026): tabel, constraint, indeks, RLS, trigger, bucket. Idempoten, tanpa data. Untuk staging kosong dan uji lokal | Ya, no-op di produksi |
 | `0001_v2_parents_columns.sql` | Kolom akun v2 di `parents`; akun lama → paket Keluarga `legacy` + onboarding selesai (H1, H11) | Ya, semua kolom baru ber-default |
-| `0002_v2_missions_columns.sql` | `duration_minutes` (H7), `is_capstone` (H8), XP 10 → 20 dan Puncak 60 (H2); nilai lama disimpan di `xp_reward_before_v2` | Ya, bisa di-rollback |
+| `0002_v2_missions_columns.sql` | `sort_order` dari gambar langkah `M{n}` (id produksi = uuid), durasi kosong → 10 (H7), `is_capstone` (H8), XP 10 → 20 dan Puncak 60 (H2); nilai lama disimpan di `xp_reward_before_v2` | Ya, bisa di-rollback |
 | `0003_v2_account_members.sql` | `account_members`, `is_member()`, `is_owner()`; pemilik lama jadi anggota | Ya |
 | `0004_v2_mission_runs.sql` | `mission_runs`, `mission_run_participants`, `mission_logs.run_id` (nullable) | Ya |
 | `0005_v2_memories.sql` | `memories` + bucket privat `memories` (H3). Tidak menyentuh `mission-assets` | Ya |
@@ -17,13 +17,14 @@
 | `0008_v2_quests_streak_consents.sql` | Tantangan, peti, event streak, persetujuan; RPC pembeku/pemulihan | Ya |
 | `0009_v2_rls_additive_legacy.sql` | Kebijakan RLS **tambahan** berbasis anggota di tabel lama (H9). Kebijakan lama tidak dicabut | Ya |
 | `0010_v2_complete_mission_run.sql` | RPC atomik dan idempoten pengganti 5 tulisan klien (H10) | Ya |
+| `0011_v2_open_daily_chest.sql` | RPC `open_daily_chest()`: peti harian sekali sehari, diperiksa server (misi + foto hari ini) | Ya, hanya fungsi baru |
 | `0099_…` (belum ditulis) | Pencabutan kebijakan lama, **hanya** setelah tes lintas akun lulus di staging dengan baseline asli | Butuh nama kebijakan produksi |
 
 Setiap file punya bagian **Rollback** di bawahnya.
 
-## Sudah diuji (lokal, di atas STUB)
+## Sudah diuji (lokal, di atas baseline produksi)
 
-`supabase/tests/run_tests.cjs` menjalankan stub skema lama (`tests/stub_legacy_schema.sql`, rekonstruksi dari kode, **bukan** baseline produksi), data lama contoh, semua migrasi, lalu 30 cek: backfill H1/H2/H7/H8/H11, RPC memberi XP identik dengan `test/data/repositories_test.dart` (Rafi +30, Nara +25), idempotensi `run_id`, replay tanpa XP, poin skill dari data lama berbentuk teks, RLS lintas akun, undangan pendamping sekali pakai, pendamping tidak bisa menghapus anak, aturan ikan dan pembeku.
+`supabase/tests/run_tests.cjs` menjalankan stub layanan Supabase (`tests/stub_legacy_schema.sql`: auth, storage, peran), lalu `0000_baseline.sql` (skema produksi asli), data lama contoh berbentuk produksi (id misi uuid, langkah `CHEF/M{n}_1.PNG`), semua migrasi, lalu 33 cek: backfill H1/H2/H7/H8/H11, RPC memberi XP identik dengan `test/data/repositories_test.dart` (Rafi +30, Nara +25), idempotensi `run_id`, replay tanpa XP, poin skill dari data lama berbentuk teks, RLS lintas akun, undangan pendamping sekali pakai, pendamping tidak bisa menghapus anak, aturan ikan dan pembeku.
 
 ```bash
 # PGlite (Postgres 16 WASM) dipasang di luar repo:

@@ -259,12 +259,4 @@ const Map<String, String> kStringsPlayId = {
   'search.all': 'Semua',
   'search.noFavorites': 'Belum ada misi favorit. Ketuk ikon hati di detail misi.',
 
-  // Tab yang dibangun di Fase 5
-  'soon.challengesTitle': 'Tantangan harian segera hadir',
-  'soon.challengesBody':
-      'Peti harian, tantangan, dan Pembeku Streak sedang kami siapkan.',
-  'soon.memoriesTitle': 'Memori baru segera hadir',
-  'soon.memoriesBody':
-      'Kolase dan album momen sedang kami siapkan. Foto lama tetap aman dan bisa dilihat.',
-  'soon.memoriesCta': 'Lihat foto lama',
 };
