@@ -178,6 +178,7 @@ abstract final class MiroRadius {
   static const xl = 20.0; // kartu
   static const xxl = 24.0; // kartu besar, foto
   static const sheet = 28.0;
+  static const panel = 32.0; // panel latar header (Abadikan 07)
   static const levelBox = 40.0; // kotak level (21)
   static const pill = 999.0;
 
@@ -228,6 +229,15 @@ abstract final class MiroText {
     fontFamily: family,
     fontSize: 32,
     height: 38 / 32,
+    fontWeight: FontWeight.w900,
+    color: MiroColors.ink,
+  );
+
+  /// Judul halaman form (Refleksi 08, Masuk 15, Lupa sandi 43): 28 px.
+  static const pageTitle = TextStyle(
+    fontFamily: family,
+    fontSize: 28,
+    height: 34 / 28,
     fontWeight: FontWeight.w900,
     color: MiroColors.ink,
   );

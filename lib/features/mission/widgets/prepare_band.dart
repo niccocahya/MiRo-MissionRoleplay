@@ -23,12 +23,9 @@ class PrepareBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-      decoration: BoxDecoration(
-        color: role.soft,
-        borderRadius: BorderRadius.circular(MiroRadius.xl),
-      ),
+    // Desain 04: daftar alat langsung di atas panel biru muda layar.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: MiroSpace.x2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -37,7 +34,7 @@ class PrepareBand extends StatelessWidget {
               Expanded(
                 child: Text(
                   context.tr('play.prepare'),
-                  style: MiroText.title.copyWith(fontSize: 15),
+                  style: MiroText.cardTitle,
                 ),
               ),
               Semantics(

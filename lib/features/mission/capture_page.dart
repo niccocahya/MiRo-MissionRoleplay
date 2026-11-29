@@ -106,6 +106,8 @@ class CapturePage extends ConsumerWidget {
     void next() => context.pushReplacement(Routes.done(run.mission.id));
 
     return MiroScaffold(
+      // Panel biru muda di belakang judul (desain 07: tinggi 246, sudut 32).
+      backgroundDecoration: const MiroHeaderPanel(height: 246),
       header: MiroPageHeader(
         onBack: () => context.pushReplacement(Routes.play(run.mission.id)),
         trailing: MiroPill(
@@ -203,12 +205,14 @@ class CapturePage extends ConsumerWidget {
             const ClassCaptureExtras()
           else ...[
             MascotTip(
+              outlined: true,
               title: context.tr('capture.tipTitle'),
               body: context.tr('capture.tip'),
             ),
             const SizedBox(height: MiroSpace.x3),
             MiroBanner(
               tone: MiroBannerTone.cream,
+              bordered: true,
               icon: PhosphorIcons.star(PhosphorIconsStyle.fill),
               message: context.tr('capture.bonus'),
             ),

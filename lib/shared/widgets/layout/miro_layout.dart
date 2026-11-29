@@ -332,3 +332,31 @@ class ScreenHero extends StatelessWidget {
     );
   }
 }
+
+/// Panel biru muda di belakang bagian atas layar (desain 04 tinggi 200,
+/// 07 tinggi 246; sudut bawah 32). Dipasang lewat
+/// `MiroScaffold.backgroundDecoration`.
+class MiroHeaderPanel extends StatelessWidget {
+  const MiroHeaderPanel({super.key, required this.height});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: const DecoratedBox(
+          decoration: BoxDecoration(
+            color: MiroColors.sky50,
+            borderRadius: BorderRadius.vertical(
+              bottom: Radius.circular(MiroRadius.panel),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

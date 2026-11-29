@@ -91,8 +91,14 @@ class MiroBanner extends StatelessWidget {
           color: bg,
           borderRadius:
               BorderRadius.circular(bordered ? MiroRadius.xl : MiroRadius.lg),
-          border:
-              bordered ? Border.all(color: MiroColors.sky200, width: 2) : null,
+          border: bordered
+              ? Border.all(
+                  color: tone == MiroBannerTone.cream
+                      ? MiroColors.amber300
+                      : MiroColors.sky200,
+                  width: 2,
+                )
+              : null,
         ),
         child: Row(
           crossAxisAlignment: leading != null
