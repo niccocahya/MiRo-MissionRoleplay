@@ -104,37 +104,68 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                       ),
                     ),
                   ),
-                  const Spacer(),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: MiroSpace.x8),
-                          child: Semantics(
-                            liveRegion: true,
-                            child: Text(
-                              context.tr('splash.loading'),
-                              style: MiroText.label.copyWith(
-                                color: MiroColors.navy700,
-                              ),
-                            ),
+                  // Desain 14: maskot kanan, lalu titik halaman dan teks
+                  // memuat di tengah bawah.
+                  const Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomRight,
+                      child: Padding(
+                        padding: EdgeInsets.only(right: MiroSpace.x1),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.bottomRight,
+                          child: MascotImage(
+                            pose: MascotPose.wave,
+                            height: 306,
+                            width: 250,
+                            float: true,
                           ),
                         ),
                       ),
-                      const MascotImage(
-                        pose: MascotPose.wave,
-                        height: 306,
-                        width: 250,
-                        float: true,
-                      ),
-                    ],
+                    ),
                   ),
+                  const SizedBox(height: MiroSpace.x6),
+                  const Center(child: _Dots()),
+                  const SizedBox(height: 14),
+                  Center(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        context.tr('splash.loading'),
+                        style: MiroText.label.copyWith(color: MiroColors.ink2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: MiroSpace.x10),
                 ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Tiga titik halaman (desain 14): yang pertama memanjang.
+class _Dots extends StatelessWidget {
+  const _Dots();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget dot({bool active = false}) => Container(
+          width: active ? 24 : 8,
+          height: 8,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          decoration: BoxDecoration(
+            color: active ? MiroColors.navy900 : MiroColors.navy300,
+            borderRadius: BorderRadius.circular(MiroRadius.pill),
+          ),
+        );
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [dot(active: true), dot(), dot()],
       ),
     );
   }
