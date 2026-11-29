@@ -20,7 +20,6 @@ import '../../shared/widgets/miro_button.dart';
 import '../../shared/widgets/miro_card.dart';
 import '../../shared/widgets/miro_feedback.dart';
 import '../../shared/widgets/miro_text_link.dart';
-import '../../shared/widgets/radio_card.dart';
 import '../adventure/labels.dart';
 import 'billing_controller.dart';
 import 'widgets/plan_widgets.dart';
@@ -166,24 +165,31 @@ class _PlansPageState extends ConsumerState<PlansPage> {
                   text: context.tr('plans.collage'),
                 ),
                 const SizedBox(height: MiroSpace.x4),
-                Semantics(
-                  container: true,
-                  child: Column(
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      RadioCard(
-                        title: context.tr('plans.yearly'),
-                        subtitle:
-                            '$yearlyPrice, ${context.tr('plans.yearlyMonthly')}. ${context.tr('plans.save')}',
-                        selected: _yearly,
-                        onTap: () => setState(() => _yearly = true),
+                      Expanded(
+                        child: PlanPriceCard(
+                          title: context.tr('plans.yearly'),
+                          price: yearlyPrice,
+                          per: context.tr('plans.yearlyMonthly'),
+                          note: context.tr('plans.save'),
+                          highlight: true,
+                          selected: _yearly,
+                          onTap: () => setState(() => _yearly = true),
+                        ),
                       ),
-                      const SizedBox(height: 10),
-                      RadioCard(
-                        title: context.tr('plans.monthly'),
-                        subtitle:
-                            '$monthlyPrice ${context.tr('plans.perMonth')}. ${context.tr('plans.cancelAnytime')}',
-                        selected: !_yearly,
-                        onTap: () => setState(() => _yearly = false),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: PlanPriceCard(
+                          title: context.tr('plans.monthly'),
+                          price: monthlyPrice,
+                          per: context.tr('plans.perMonth'),
+                          note: context.tr('plans.cancelAnytime'),
+                          selected: !_yearly,
+                          onTap: () => setState(() => _yearly = false),
+                        ),
                       ),
                     ],
                   ),
