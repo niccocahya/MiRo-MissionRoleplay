@@ -52,6 +52,8 @@ class MiroSheet extends StatelessWidget {
     this.titleTrailing,
     this.footer,
     this.showClose = false,
+    this.hero,
+    this.topGap,
     this.padding = const EdgeInsets.fromLTRB(
       MiroSpace.x5,
       0,
@@ -67,29 +69,47 @@ class MiroSheet extends StatelessWidget {
   final Widget? titleTrailing;
   final Widget? footer;
   final bool showClose;
+
+  /// Panel ilustrasi selebar sheet di atas isi (18, 47); pegangan sheet
+  /// digambar di atasnya.
+  final Widget? hero;
+
+  /// Jika diisi, sheet setinggi layar dikurangi jarak atas ini (18: 70 px)
+  /// dan tombol footer menempel di bawah.
+  final double? topGap;
   final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    return Padding(
+    final gap = topGap;
+    final sheet = Padding(
       padding: EdgeInsets.only(bottom: bottomInset),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 10),
-          Center(
-            child: Container(
-              width: 40,
-              height: 5,
-              decoration: BoxDecoration(
-                color: MiroColors.line,
-                borderRadius: BorderRadius.circular(MiroRadius.pill),
+          if (hero == null) ...[
+            const SizedBox(height: 10),
+            const _Handle(),
+            const SizedBox(height: MiroSpace.x3),
+          ] else
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(MiroRadius.sheet),
+              ),
+              child: Stack(
+                children: [
+                  hero!,
+                  const Positioned(
+                    top: 10,
+                    left: 0,
+                    right: 0,
+                    child: _Handle(),
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(height: MiroSpace.x3),
           if (title != null || showClose)
             Padding(
               padding: EdgeInsets.fromLTRB(
@@ -119,6 +139,7 @@ class MiroSheet extends StatelessWidget {
               ),
             ),
           Flexible(
+            fit: gap == null ? FlexFit.loose : FlexFit.tight,
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 padding.left,
@@ -142,6 +163,11 @@ class MiroSheet extends StatelessWidget {
         ],
       ),
     );
+    if (gap == null) return sheet;
+    final h = MediaQuery.sizeOf(context).height -
+        MediaQuery.paddingOf(context).top -
+        gap;
+    return SizedBox(height: h, child: sheet);
   }
 }
 
@@ -256,6 +282,24 @@ class _DangerOutline extends StatelessWidget {
       loading: loading,
       variant: MiroButtonVariant.dangerOutline,
       size: MiroButtonSize.m,
+    );
+  }
+}
+
+class _Handle extends StatelessWidget {
+  const _Handle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 40,
+        height: 5,
+        decoration: BoxDecoration(
+          color: MiroColors.line,
+          borderRadius: BorderRadius.circular(MiroRadius.pill),
+        ),
+      ),
     );
   }
 }

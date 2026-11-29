@@ -1,3 +1,4 @@
+import '../../core/game/badges.dart';
 import '../../core/game/mission_run.dart';
 import '../../core/game/streak.dart';
 import '../../core/utils/miro_date.dart';
@@ -13,6 +14,7 @@ MissionRunResult computeRunResult({
   required Map<String, Set<String>> completedByChild,
   required List<StreakActivity> activitiesBefore,
   required Set<DateTime> frozenDays,
+  Map<String, String> missionRoles = const {},
 }) {
   final today = MiroDate.dayOf(input.completedAt);
   final byId = {for (final c in children) c.id: c};
@@ -64,10 +66,33 @@ MissionRunResult computeRunResult({
     frozenDays: frozenDays,
   );
 
+  // Lencana: misi selesai per peran sebelum dan sesudah sesi ini.
+  final badges = <String, List<BadgeAward>>{};
+  for (final p in participants) {
+    final perRole = <String, int>{};
+    for (final id in completedByChild[p.childId] ?? const <String>{}) {
+      final role = missionRoles[id];
+      if (role != null) perRole[role] = (perRole[role] ?? 0) + 1;
+    }
+    final afterRole = {...perRole};
+    if (!p.isReplay) {
+      afterRole[input.mission.roleId] =
+          (afterRole[input.mission.roleId] ?? 0) + 1;
+    }
+    final won = badgesForRun(
+      countsBefore:
+          badgeCounts(completedPerRole: perRole, streak: before.count),
+      countsAfter:
+          badgeCounts(completedPerRole: afterRole, streak: after.count),
+    );
+    if (won.isNotEmpty) badges[p.childId] = won;
+  }
+
   return MissionRunResult(
     participants: participants,
     streakBefore: before,
     streakAfter: after,
+    badges: badges,
   );
 }
 

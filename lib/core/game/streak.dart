@@ -191,3 +191,63 @@ bool canRestoreStreak({
 /// Bisakah membeli satu Pembeku Streak lagi?
 bool canBuyFreeze({required int fish, required int owned}) =>
     owned < StreakRules.maxFreezes && fish >= StreakRules.freezeCost;
+
+/// Rekor streak terpanjang ("Rekor 21"): deret hari tercapai terpanjang;
+/// hari pembeku menyambung deret tanpa menambah hitungan (sama dengan
+/// [computeStreak]).
+int longestStreak({
+  required Map<DateTime, int> minutesByDay,
+  required int goal,
+  Set<DateTime> frozenDays = const {},
+  Set<DateTime> restoredDays = const {},
+}) {
+  final safeGoal = goal <= 0 ? 1 : goal;
+  final met = <DateTime>{
+    for (final e in minutesByDay.entries)
+      if (e.value >= safeGoal) e.key,
+    ...restoredDays,
+  };
+  if (met.isEmpty) return 0;
+  final days = met.toList()..sort();
+  var best = 0;
+  var run = 0;
+  DateTime? last;
+  for (final d in days) {
+    if (last == null) {
+      run = 1;
+    } else {
+      // Hari kosong di antara dua hari tercapai harus semuanya pembeku.
+      var gapOk = true;
+      var g = MiroDate.previous(d);
+      while (g.isAfter(last)) {
+        if (!frozenDays.contains(g)) {
+          gapOk = false;
+          break;
+        }
+        g = MiroDate.previous(g);
+      }
+      run = gapOk ? run + 1 : 1;
+    }
+    if (run > best) best = run;
+    last = d;
+  }
+  return best;
+}
+
+/// Status satu hari di kalender bulan (11).
+DayStatus dayStatus({
+  required DateTime day,
+  required DateTime today,
+  required Map<DateTime, int> minutesByDay,
+  required int goal,
+  Set<DateTime> frozenDays = const {},
+  Set<DateTime> restoredDays = const {},
+}) {
+  final safeGoal = goal <= 0 ? 1 : goal;
+  return _statusOf(
+    day,
+    today,
+    (d) => (minutesByDay[d] ?? 0) >= safeGoal || restoredDays.contains(d),
+    frozenDays,
+  );
+}

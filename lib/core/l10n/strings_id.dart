@@ -1,8 +1,11 @@
+import 'strings_play_id.dart';
+
 /// Kamus Bahasa Indonesia. Kunci dikelompokkan per area dengan awalan
 /// (`common.`, `nav.`, `onboarding.`, …). Teks persis dari mockup
 /// (`design/source/*.html`). Setiap kunci di sini wajib ada juga di
 /// `strings_en.dart` (dicek oleh `test/core/l10n/strings_test.dart`).
 const Map<String, String> kStringsId = {
+  ...kStringsPlayId,
   // Umum
   'common.next': 'LANJUT',
   'common.save': 'SIMPAN',

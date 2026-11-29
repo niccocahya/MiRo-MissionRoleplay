@@ -132,8 +132,11 @@ class ChildProfile {
 
 /// Peran = baris `roles_master`.
 class RoleData {
-  const RoleData(
-      {required this.id, required this.nameId, required this.nameEn,});
+  const RoleData({
+    required this.id,
+    required this.nameId,
+    required this.nameEn,
+  });
 
   final String id;
   final String nameId;
@@ -144,9 +147,68 @@ class RoleData {
   factory RoleData.fromJson(Map<String, dynamic> j) => RoleData(
         id: readString(j['id']),
         nameId: readString(j['role_name_id']),
-        nameEn: readString(j['role_name_en'],
-            fallback: readString(j['role_name_id']),),
+        nameEn: readString(
+          j['role_name_en'],
+          fallback: readString(j['role_name_id']),
+        ),
       );
+}
+
+/// Satu langkah misi. Data lama (`steps_id`) berisi objek
+/// `{instructions: [...], step_tips|tips: [...], image_url}`; data contoh
+/// boleh berupa teks biasa. Bentuk lain diabaikan tanpa crash (QA §4).
+class MissionStep {
+  const MissionStep({
+    this.title,
+    this.instructions = const [],
+    this.tips = const [],
+    this.imageUrl,
+  });
+
+  final String? title;
+  final List<String> instructions;
+  final List<String> tips;
+  final String? imageUrl;
+
+  /// Teks untuk dibacakan (TTS) dan untuk ringkasan.
+  String get text => instructions.join(' ');
+
+  static MissionStep? from(Object? v) {
+    if (v is String) {
+      final t = v.trim();
+      return t.isEmpty ? null : MissionStep(instructions: [t]);
+    }
+    if (v is Map) {
+      final m = v.cast<Object?, Object?>();
+      final instructions = m['instructions'] is List
+          ? readStringList(m['instructions'])
+          : [
+              if (readStringOrNull(m['instruction'] ?? m['text']) != null)
+                readString(m['instruction'] ?? m['text']),
+            ];
+      final step = MissionStep(
+        title: readStringOrNull(m['title'] ?? m['name']),
+        instructions: instructions,
+        tips: m['step_tips'] is List || m['tips'] is List
+            ? readStringList(m['step_tips'] ?? m['tips'])
+            : [
+                if (readStringOrNull(m['step_tips'] ?? m['tips']) != null)
+                  readString(m['step_tips'] ?? m['tips']),
+              ],
+        imageUrl: readStringOrNull(m['image_url']),
+      );
+      return step.instructions.isEmpty && step.title == null ? null : step;
+    }
+    return null;
+  }
+
+  static List<MissionStep> listFrom(Object? v) {
+    if (v is! List) return const [];
+    return [
+      for (final e in v)
+        if (MissionStep.from(e) case final step?) step,
+    ];
+  }
 }
 
 /// Misi = baris `missions_master`.
@@ -169,6 +231,8 @@ class MissionData {
     this.tipId,
     this.tipEn,
     this.achievementRewardId,
+    this.ageMin,
+    this.ageMax,
   });
 
   final String id;
@@ -187,16 +251,31 @@ class MissionData {
   /// misi terakhir di tiap peran.
   final bool isCapstone;
   final Map<String, int> skillsReward;
-  final List<String> stepsId;
-  final List<String> stepsEn;
+  final List<MissionStep> stepsId;
+  final List<MissionStep> stepsEn;
   final List<String> toolsId;
   final List<String> toolsEn;
   final String? tipId;
   final String? tipEn;
   final String? achievementRewardId;
 
+  /// Rentang usia (`age_min`/`age_max`), jika data punya. Hanya informasi,
+  /// tidak memblokir (HANDOFF 3).
+  final int? ageMin;
+  final int? ageMax;
+
   String title(String lang) => lang == 'id' ? titleId : titleEn;
-  List<String> steps(String lang) => lang == 'id' ? stepsId : stepsEn;
+  String description(String lang) =>
+      lang == 'id' || descriptionEn.isEmpty ? descriptionId : descriptionEn;
+  String? tip(String lang) => lang == 'id' ? tipId : (tipEn ?? tipId);
+
+  /// Langkah dalam bahasa [lang]; jika kosong, bahasa lain (data lama kadang
+  /// hanya terisi satu bahasa).
+  List<MissionStep> steps(String lang) {
+    final own = lang == 'id' ? stepsId : stepsEn;
+    return own.isNotEmpty ? own : (lang == 'id' ? stepsEn : stepsId);
+  }
+
   List<String> tools(String lang) => lang == 'id' ? toolsId : toolsEn;
 
   MissionData asCapstone() => MissionData(
@@ -217,6 +296,8 @@ class MissionData {
         tipId: tipId,
         tipEn: tipEn,
         achievementRewardId: achievementRewardId,
+        ageMin: ageMin,
+        ageMax: ageMax,
       );
 
   factory MissionData.fromJson(Map<String, dynamic> j) {
@@ -239,13 +320,15 @@ class MissionData {
         for (final e in readIntMap(j['skills_reward']).entries)
           (skillByKey(e.key)?.key ?? e.key): e.value,
       },
-      stepsId: readStringList(j['steps_id']),
-      stepsEn: readStringList(j['steps_en']),
+      stepsId: MissionStep.listFrom(j['steps_id']),
+      stepsEn: MissionStep.listFrom(j['steps_en']),
       toolsId: readStringList(j['tools_id']),
       toolsEn: readStringList(j['tools_en']),
       tipId: readStringOrNull(j['parent_material_id']),
       tipEn: readStringOrNull(j['parent_material_en']),
       achievementRewardId: readStringOrNull(j['achievement_reward_id']),
+      ageMin: readIntOrNull(j['age_min'] ?? j['min_age']),
+      ageMax: readIntOrNull(j['age_max'] ?? j['max_age']),
     );
   }
 }

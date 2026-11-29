@@ -9,6 +9,7 @@ import '../../shared/widgets/miro_controls.dart';
 import 'gallery_sections_a.dart';
 import 'gallery_sections_b.dart';
 import 'gallery_sections_c.dart';
+import 'gallery_sections_d.dart';
 
 /// Galeri widget (COMPONENTS §7). Hanya terdaftar di router saat
 /// `kDebugMode`; dipakai untuk memeriksa semua varian dan state widget di
@@ -45,6 +46,7 @@ class GalleryPage extends ConsumerWidget {
           GalleryStatus(),
           GalleryMascot(),
           GalleryLayout(),
+          GalleryAdventure(),
           SizedBox(height: MiroSpace.x10),
         ],
       ),
