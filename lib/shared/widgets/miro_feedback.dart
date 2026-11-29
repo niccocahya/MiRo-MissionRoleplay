@@ -219,9 +219,13 @@ class MiroEmptyState extends StatelessWidget {
         illustration ??
             const MascotImage(pose: MascotPose.thinking, height: 120),
         const SizedBox(height: MiroSpace.x3),
-        Text(title, style: MiroText.h3, textAlign: TextAlign.center),
-        const SizedBox(height: MiroSpace.x1),
-        Text(body, style: MiroText.body, textAlign: TextAlign.center),
+        Text(title, style: MiroText.h2, textAlign: TextAlign.center),
+        const SizedBox(height: MiroSpace.x2),
+        Text(
+          body,
+          style: MiroText.body.copyWith(color: MiroColors.ink2),
+          textAlign: TextAlign.center,
+        ),
         if (steps.isNotEmpty) ...[
           const SizedBox(height: MiroSpace.x4),
           for (var i = 0; i < steps.length; i++)
@@ -244,7 +248,9 @@ class MiroEmptyState extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: MiroSpace.x3),
-                  Expanded(child: Text(steps[i], style: MiroText.body)),
+                  Expanded(
+                    child: Text(steps[i], style: MiroText.bodyStrong),
+                  ),
                 ],
               ),
             ),

@@ -11,13 +11,13 @@ import '../../core/utils/miro_date.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/phase5_repositories.dart';
 import '../../shared/widgets/kid_avatar.dart';
-import '../../shared/widgets/mascot/mascot.dart';
 import '../../shared/widgets/miro_card.dart';
 import '../../shared/widgets/miro_chip.dart';
 import '../../shared/widgets/miro_feedback.dart';
 import '../../shared/widgets/moment_image.dart';
 import '../adventure/labels.dart';
 import '../adventure/search_page.dart';
+import 'widgets/empty_album_art.dart';
 import 'widgets/moment_card.dart';
 
 /// Filter anak di Memori; `null` = semua.
@@ -104,7 +104,7 @@ class MemoriesPage extends ConsumerWidget {
     } else if (list.isEmpty) {
       final kid = kids.where((k) => k.id == filter).firstOrNull;
       body = MiroEmptyState(
-        illustration: const MascotImage(pose: MascotPose.wave, height: 130),
+        illustration: const EmptyAlbumArt(),
         title: kid == null
             ? context.tr('memories.emptyTitle')
             : context.tr('memories.emptyChildTitle', args: {'name': kid.name}),

@@ -107,7 +107,7 @@ class CapturePage extends ConsumerWidget {
 
     return MiroScaffold(
       // Panel biru muda di belakang judul (desain 07: tinggi 246, sudut 32).
-      backgroundDecoration: const MiroHeaderPanel(height: 246),
+      backgroundDecoration: teacher ? null : const MiroHeaderPanel(height: 246),
       header: MiroPageHeader(
         onBack: () => context.pushReplacement(Routes.play(run.mission.id)),
         trailing: MiroPill(
