@@ -121,6 +121,7 @@ class _PlayPageState extends ConsumerState<PlayPage> {
       },
       child: MiroScaffold(
         background: MiroColors.app,
+        backgroundDecoration: const MiroHeaderPanel(height: 200),
         header: Padding(
           padding: const EdgeInsets.fromLTRB(8, 8, MiroSpace.x5, 0),
           child: Row(

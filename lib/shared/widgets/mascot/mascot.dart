@@ -182,7 +182,11 @@ class MascotTip extends StatefulWidget {
     required this.body,
     this.collapsible = false,
     this.initiallyOpen = true,
+    this.outlined = false,
   });
+
+  /// Putih bergaris (Abadikan 07); bawaan biru muda (Langkah 04).
+  final bool outlined;
 
   final String title;
   final String body;
@@ -211,7 +215,7 @@ class _MascotTipState extends State<MascotTip> {
           child: const Center(child: TipIcon()),
         ),
         const SizedBox(width: MiroSpace.x3),
-        Expanded(child: Text(widget.title, style: MiroText.title)),
+        Expanded(child: Text(widget.title, style: MiroText.cardTitle)),
         if (widget.collapsible)
           AnimatedRotation(
             turns: _open ? 0.5 : 0,
@@ -228,8 +232,13 @@ class _MascotTipState extends State<MascotTip> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: MiroColors.sky50,
-        borderRadius: BorderRadius.circular(MiroRadius.lg),
+        color: widget.outlined ? MiroColors.surface : MiroColors.sky50,
+        borderRadius: BorderRadius.circular(
+          widget.outlined ? MiroRadius.xl : MiroRadius.lg,
+        ),
+        border: widget.outlined
+            ? Border.all(color: MiroColors.line, width: 2)
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

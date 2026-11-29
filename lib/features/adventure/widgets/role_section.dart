@@ -47,7 +47,7 @@ class RoleSection extends ConsumerWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text(context.tr('home.pickRole'), style: MiroText.h2),
+                  child: Text(context.tr('home.pickRole'), style: MiroText.h3),
                 ),
               ),
               if (locked)

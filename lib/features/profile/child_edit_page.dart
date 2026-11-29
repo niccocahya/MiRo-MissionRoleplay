@@ -62,7 +62,8 @@ class _ChildEditPageState extends ConsumerState<ChildEditPage> {
         showMiroToast(
           context,
           context.tr(
-              error == PhotoError.tooBig ? 'capture.tooBig' : 'capture.failed',),
+            error == PhotoError.tooBig ? 'capture.tooBig' : 'capture.failed',
+          ),
         );
       case null:
         break;
@@ -93,7 +94,9 @@ class _ChildEditPageState extends ConsumerState<ChildEditPage> {
       ref.invalidate(childrenProvider);
       if (!mounted) return;
       showMiroToast(
-          context, context.tr('childEdit.saved', args: {'name': name}),);
+        context,
+        context.tr('childEdit.saved', args: {'name': name}),
+      );
       context.pop();
     } on AppException {
       if (mounted) showMiroToast(context, context.tr('common.failed'));

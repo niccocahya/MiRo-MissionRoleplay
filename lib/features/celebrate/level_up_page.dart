@@ -9,7 +9,7 @@ import '../../core/router/routes.dart';
 import '../../core/theme/miro_tokens.dart';
 import '../../data/models/models.dart';
 import '../../shared/icons/game_icons.dart';
-import '../../shared/widgets/celebrate/stat_tile.dart';
+import '../../shared/widgets/miro_card.dart';
 import '../../shared/widgets/layout/miro_layout.dart';
 import '../../shared/widgets/layout/miro_nav.dart';
 import '../../shared/widgets/miro_button.dart';
@@ -72,11 +72,25 @@ class _LevelUpPageState extends ConsumerState<LevelUpPage> {
     final lv = p.levelAfter;
     final badges = saved.badges[p.childId]?.length ?? 0;
 
-    Widget tile(String label, String value) => StatTile(
-          label: label,
-          color: MiroColors.sky300,
-          lipColor: MiroColors.sky500,
-          child: Text(value, style: MiroText.h3),
+    // Desain 21: kartu putih, angka 24 di atas label; lencana baru krem.
+    Widget tile(String label, String value, {bool highlight = false}) =>
+        MiroCard(
+          variant: highlight ? MiroCardVariant.cream : MiroCardVariant.surface,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          child: Semantics(
+            label: '$value $label',
+            excludeSemantics: true,
+            child: Column(
+              children: [
+                Text(value, style: MiroText.h2),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: MiroText.small.copyWith(color: MiroColors.ink2),
+                ),
+              ],
+            ),
+          ),
         );
 
     return CelebrationLayout(
@@ -141,7 +155,13 @@ class _LevelUpPageState extends ConsumerState<LevelUpPage> {
                 child: tile(context.tr('level.roles'), '${stats?.$2 ?? '-'}'),
               ),
               const SizedBox(width: 10),
-              Expanded(child: tile(context.tr('level.badges'), '+$badges')),
+              Expanded(
+                child: tile(
+                  context.tr('level.badges'),
+                  '+$badges',
+                  highlight: badges > 0,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: MiroSpace.x5),

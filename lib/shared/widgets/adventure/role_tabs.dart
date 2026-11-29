@@ -64,22 +64,35 @@ class RoleTabs extends StatelessWidget {
         return KeyEventResult.ignored;
       },
       child: SizedBox(
-        height: 64 + 6 + 8 + 22 * scale,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: padding,
-          itemCount: items.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 10),
-          itemBuilder: (context, i) => _RoleTab(
-            item: items[i],
-            active: items[i].id == activeId,
-            onTap: () => onChange(items[i].id),
-          ),
+        height: _kTile + 6 + 8 + 22 * scale,
+        // Desain 02: tile 60 px dibagi rata selebar layar; kalau tidak muat
+        // (layar sempit atau peran bertambah), jarak minimum 10 lalu geser.
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final inner = c.maxWidth - padding.horizontal;
+            final n = items.length;
+            final spread = n < 2 ? 10.0 : (inner - n * _kTile) / (n - 1);
+            final gap = spread < 10 ? 10.0 : spread;
+            return ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: padding,
+              itemCount: items.length,
+              separatorBuilder: (_, __) => SizedBox(width: gap),
+              itemBuilder: (context, i) => _RoleTab(
+                item: items[i],
+                active: items[i].id == activeId,
+                onTap: () => onChange(items[i].id),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 }
+
+/// Lebar tile peran (desain 02: 60 x 60, radius 20).
+const _kTile = 60.0;
 
 class _RoleTab extends StatelessWidget {
   const _RoleTab({
@@ -103,7 +116,7 @@ class _RoleTab extends StatelessWidget {
           : item.label,
       excludeSemantics: true,
       child: SizedBox(
-        width: 64,
+        width: _kTile,
         child: Column(
           children: [
             Stack(
@@ -123,8 +136,8 @@ class _RoleTab extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(MiroRadius.xl - 3),
                     child: SizedBox(
-                      width: 58,
-                      height: 58,
+                      width: _kTile - 6,
+                      height: _kTile - 6,
                       child: Image.asset(
                         MascotPose.winFor(role).asset,
                         opacity: AlwaysStoppedAnimation(item.locked ? 0.6 : 1),

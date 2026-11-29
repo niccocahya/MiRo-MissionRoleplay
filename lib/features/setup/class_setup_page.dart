@@ -12,8 +12,9 @@ import '../../data/repositories/repositories.dart';
 import '../../shared/widgets/layout/miro_layout.dart';
 import '../../shared/widgets/mascot/mascot.dart';
 import '../../shared/widgets/mascot/mascot_says.dart';
-import '../../shared/widgets/miro_avatar.dart';
+import '../../shared/sheets/class_switcher_sheet.dart';
 import '../../shared/widgets/miro_button.dart';
+import '../../shared/widgets/miro_card.dart';
 import '../../shared/widgets/miro_chip.dart';
 import '../../shared/widgets/miro_controls.dart';
 import '../../shared/widgets/miro_feedback.dart';
@@ -92,114 +93,131 @@ class _ClassSetupPageState extends ConsumerState<ClassSetupPage> {
   Widget build(BuildContext context) {
     final ready = ref.watch(classesProvider).value?.serverReady ?? true;
     final who = ref.watch(accountProvider).value?.honorific ?? 'Bu';
-    return MiroScaffold(
-      header: MiroPageHeader(
-        onBack: () =>
-            widget.fromOnboarding ? context.go(Routes.auth) : context.pop(),
+    final footer = MiroStickyFooter(
+      primary: MiroButton(
+        label: context.tr('common.next'),
+        loading: _saving,
+        onPressed: () => _save(ready),
       ),
-      footer: MiroStickyFooter(
-        primary: MiroButton(
-          label: context.tr('common.next'),
-          loading: _saving,
-          onPressed: () => _save(ready),
+    );
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MascotSays(
+          pose: MascotPose.wave,
+          text: context.tr('class.setupTitle', args: {'who': who}),
         ),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MascotSays(
-            pose: MascotPose.wave,
-            text: context.tr('class.setupTitle', args: {'who': who}),
+        const SizedBox(height: MiroSpace.x4),
+        if (!ready) ...[
+          MiroBanner(
+            tone: MiroBannerTone.cream,
+            icon: PhosphorIcons.hourglass(PhosphorIconsStyle.bold),
+            message: context.tr('class.serverWait'),
           ),
           const SizedBox(height: MiroSpace.x4),
-          if (!ready) ...[
-            MiroBanner(
-              tone: MiroBannerTone.cream,
-              icon: PhosphorIcons.hourglass(PhosphorIconsStyle.bold),
-              message: context.tr('class.serverWait'),
-            ),
-            const SizedBox(height: MiroSpace.x4),
+        ],
+        MiroTextField(
+          label: context.tr('class.name'),
+          hint: context.tr('class.nameHint'),
+          controller: _name,
+          error: _error,
+          maxLength: 30,
+        ),
+        const SizedBox(height: MiroSpace.x4),
+        Text(context.tr('class.color'), style: MiroText.cardTitle),
+        const SizedBox(height: MiroSpace.x2),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (var i = 0; i < kClassColors.length; i++)
+              MiroPressable(
+                onTap: () => setState(() => _color = i),
+                radius: MiroRadius.md,
+                color: kClassColors[i],
+                lipColor: MiroColors.navy200,
+                lip: MiroLip.iconButton,
+                selected: i == _color,
+                semanticsLabel: context.tr('class.colorN', args: {'n': i + 1}),
+                border: Border.all(
+                  color: i == _color ? MiroColors.navy900 : kClassColors[i],
+                  width: 3,
+                ),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Icon(
+                    PhosphorIcons.star(PhosphorIconsStyle.fill),
+                    color: MiroColors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
           ],
-          MiroTextField(
-            label: context.tr('class.name'),
-            hint: context.tr('class.nameHint'),
-            controller: _name,
-            error: _error,
-            maxLength: 30,
-          ),
-          const SizedBox(height: MiroSpace.x4),
-          Text(context.tr('class.color'), style: MiroText.title),
-          const SizedBox(height: MiroSpace.x2),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (var i = 0; i < kAvatarColors.length; i++)
-                MiroPressable(
-                  onTap: () => setState(() => _color = i),
-                  circle: true,
-                  color: kAvatarColors[i],
-                  lipColor: kAvatarColors[i],
-                  lip: 0,
-                  selected: i == _color,
-                  semanticsLabel:
-                      context.tr('class.colorN', args: {'n': i + 1}),
-                  border: Border.all(
-                    color:
-                        i == _color ? MiroRole.teacher.base : MiroColors.white,
-                    width: 3,
-                  ),
-                  child: SizedBox(
-                    width: 44,
-                    height: 44,
-                    child: Icon(
-                      PhosphorIcons.star(PhosphorIconsStyle.fill),
-                      color: MiroColors.white,
-                      size: 20,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: MiroSpace.x4),
-          Text(context.tr('class.age'), style: MiroText.title),
-          const SizedBox(height: MiroSpace.x2),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final r in kClassAgeRanges)
-                MiroChip(
-                  label: classAgeLabel(context, r),
-                  selected: _ages == r,
-                  onTap: () => setState(() => _ages = r),
-                ),
-            ],
-          ),
-          const SizedBox(height: MiroSpace.x4),
-          Row(
+        ),
+        const SizedBox(height: MiroSpace.x4),
+        Text(context.tr('class.age'), style: MiroText.cardTitle),
+        const SizedBox(height: MiroSpace.x2),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final r in kClassAgeRanges)
+              MiroChip(
+                label: classAgeLabel(context, r),
+                selected: _ages == r,
+                onTap: () => setState(() => _ages = r),
+              ),
+          ],
+        ),
+        const SizedBox(height: MiroSpace.x4),
+        // Desain 29: satu kartu, label di kiri dan stepper ringkas di kanan.
+        MiroCard(
+          lip: 0,
+          padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+          child: Row(
             children: [
               Expanded(
-                child:
-                    Text(context.tr('class.students'), style: MiroText.title),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.tr('class.students'),
+                      style: MiroText.cardTitle,
+                    ),
+                    Text(
+                      context.tr('class.noNames'),
+                      style: MiroText.small.copyWith(color: MiroColors.ink3),
+                    ),
+                  ],
+                ),
               ),
-              MiroPill(
-                label: context.tr('class.noNames'),
-                tone: MiroPillTone.green,
-                icon: PhosphorIcons.lockSimple(PhosphorIconsStyle.bold),
+              MiroStepper(
+                compact: true,
+                value: _students,
+                min: 1,
+                max: 60,
+                onChanged: (v) => setState(() => _students = v),
               ),
             ],
           ),
-          const SizedBox(height: MiroSpace.x2),
-          MiroStepper(
-            value: _students,
-            min: 1,
-            max: 60,
-            caption: context.tr('class.studentsCount', args: {'n': _students}),
-            onChanged: (v) => setState(() => _students = v),
-          ),
-        ],
-      ),
+        ),
+      ],
+    );
+    // Dari onboarding: latar gradien + progres seperti layar setup lain (29).
+    if (widget.fromOnboarding) {
+      return OnboardingShell(
+        step: OnboardingSteps.child,
+        steps: OnboardingSteps.total,
+        onBack: () => context.go(Routes.auth),
+        body: body,
+        footer: footer,
+      );
+    }
+    return MiroScaffold(
+      header: MiroPageHeader(onBack: () => context.pop()),
+      footer: footer,
+      body: body,
     );
   }
 }

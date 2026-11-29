@@ -10,6 +10,7 @@ import '../widgets/miro_button.dart';
 import '../widgets/miro_chip.dart';
 import '../widgets/miro_icon_button.dart';
 import '../widgets/miro_sheet.dart';
+import 'mission_detail_parts.dart';
 
 /// Isi sheet Detail misi (18) dan Misi Puncak (47) yang sudah diterjemahkan.
 class MissionDetailData {
@@ -76,7 +77,8 @@ class MissionDetailSheet extends StatelessWidget {
       ),
       footer: MiroButton(
         label: data.startLabel,
-        icon: data.canStart ? null : PhosphorIcons.lock(PhosphorIconsStyle.bold),
+        icon:
+            data.canStart ? null : PhosphorIcons.lock(PhosphorIconsStyle.bold),
         onPressed: data.canStart
             ? () {
                 Navigator.of(context).pop();
@@ -101,6 +103,7 @@ class MissionDetailSheet extends StatelessWidget {
                 for (var i = 0; i < data.chips.length; i++)
                   MiroPill(
                     label: data.chips[i],
+                    size: MiroPillSize.m,
                     tone: i >= data.skillChipFrom && !peak
                         ? MiroPillTone.sky
                         : MiroPillTone.white,
@@ -111,28 +114,28 @@ class MissionDetailSheet extends StatelessWidget {
               const SizedBox(height: MiroSpace.x4),
               Text(
                 m.description(lang),
-                style: MiroText.bodyLg.copyWith(color: MiroColors.ink2),
+                style: MiroText.body.copyWith(color: MiroColors.ink2),
               ),
             ],
             if (peak && data.requirements.isNotEmpty) ...[
               const SizedBox(height: MiroSpace.x4),
-              _Requirements(items: data.requirements),
+              DetailRequirements(items: data.requirements),
               const SizedBox(height: MiroSpace.x3),
-              _Rewards(title: data.rewardTitle ?? '', xp: m.xpReward),
+              DetailRewards(title: data.rewardTitle ?? '', xp: m.xpReward),
             ],
             if (!peak && tools.isNotEmpty) ...[
               const SizedBox(height: MiroSpace.x5),
-              _Needs(tools: tools),
+              DetailNeeds(tools: tools),
             ],
             if (!peak && steps.isNotEmpty) ...[
               const SizedBox(height: MiroSpace.x5),
               Text(
                 context.tr('detail.steps', args: {'n': steps.length}),
-                style: MiroText.title,
+                style: MiroText.cardTitle,
               ),
               const SizedBox(height: MiroSpace.x2),
               for (var i = 0; i < steps.length; i++)
-                _StepLine(
+                DetailStepLine(
                   n: i + 1,
                   text: steps[i].title ??
                       context.tr('detail.stepN', args: {'n': i + 1}),
@@ -211,219 +214,6 @@ class _Hero extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Needs extends StatelessWidget {
-  const _Needs({required this.tools});
-
-  final List<String> tools;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: MiroColors.navy50,
-        borderRadius: BorderRadius.circular(MiroRadius.lg),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.tr('detail.needs'), style: MiroText.title),
-          const SizedBox(height: MiroSpace.x2),
-          LayoutBuilder(
-            builder: (context, c) => Wrap(
-              runSpacing: 6,
-              children: [
-                for (final t in tools)
-                  SizedBox(
-                    width: c.maxWidth / 2,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          margin: const EdgeInsets.only(top: 8, right: 8),
-                          width: 7,
-                          height: 7,
-                          decoration: const BoxDecoration(
-                            color: MiroColors.sky500,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            t,
-                            style: MiroText.bodyStrong
-                                .copyWith(fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StepLine extends StatelessWidget {
-  const _StepLine({required this.n, required this.text, required this.role});
-
-  final int n;
-  final String text;
-  final MiroRole role;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: MiroSpace.x2),
-      child: Row(
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: role.soft,
-              borderRadius: BorderRadius.circular(MiroRadius.sm),
-            ),
-            child: Text(
-              '$n',
-              style: MiroText.label.copyWith(
-                color: role.lip,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          const SizedBox(width: MiroSpace.x3),
-          Expanded(
-            child: Text(
-              text,
-              style: MiroText.bodyStrong.copyWith(fontWeight: FontWeight.w900),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Requirements extends StatelessWidget {
-  const _Requirements({required this.items});
-
-  final List<(String, bool)> items;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(MiroSpace.x4),
-      decoration: BoxDecoration(
-        color: MiroColors.cream100,
-        borderRadius: BorderRadius.circular(MiroRadius.lg),
-        border: Border.all(color: MiroColors.amber200, width: 2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.tr('capstone.requirements'),
-            style: MiroText.title.copyWith(color: MiroColors.amber800),
-          ),
-          const SizedBox(height: MiroSpace.x2),
-          for (final (text, met) in items)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(
-                children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: met ? MiroColors.green600 : MiroColors.white,
-                      shape: BoxShape.circle,
-                      border: met
-                          ? null
-                          : Border.all(color: MiroColors.navy200, width: 2),
-                    ),
-                    child: met
-                        ? Icon(
-                            PhosphorIcons.check(PhosphorIconsStyle.bold),
-                            size: 14,
-                            color: MiroColors.white,
-                          )
-                        : null,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      text,
-                      style: MiroText.bodyStrong.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: met ? MiroColors.ink : MiroColors.navy500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Rewards extends StatelessWidget {
-  const _Rewards({required this.title, required this.xp});
-
-  final String title;
-  final int xp;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget tile(String label, String value, {required bool dark}) => Container(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-          decoration: BoxDecoration(
-            color: dark ? MiroColors.navy900 : MiroColors.amber75,
-            borderRadius: BorderRadius.circular(MiroRadius.lg),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: MiroText.label.copyWith(
-                  color: dark ? MiroColors.amber500 : MiroColors.amber800,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              Text(
-                value,
-                style: dark
-                    ? MiroText.bodyStrong.copyWith(
-                        color: MiroColors.white,
-                        fontWeight: FontWeight.w900,
-                      )
-                    : MiroText.h2,
-              ),
-            ],
-          ),
-        );
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: tile(context.tr('capstone.reward'), title, dark: true),
-          ),
-          const SizedBox(width: 10),
-          Expanded(child: tile('XP', '+$xp', dark: false)),
         ],
       ),
     );

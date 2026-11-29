@@ -151,66 +151,94 @@ class _ReflectPageState extends ConsumerState<ReflectPage> {
           Row(
             children: [
               Expanded(
-                child: Text(context.tr('reflect.title'), style: MiroText.h1),
+                child: Text(
+                  context.tr('reflect.title'),
+                  style: MiroText.pageTitle,
+                ),
               ),
               MiroPill(
                 label: context.tr('reflect.xp'),
                 tone: MiroPillTone.amber,
+                size: MiroPillSize.m,
+                outlined: true,
+                icon: PhosphorIcons.star(PhosphorIconsStyle.fill),
               ),
             ],
           ),
-          const SizedBox(height: MiroSpace.x5),
-          _Label(
-            text: parentLabel,
-            value: _parent == null ? null : context.tr('feeling.$_parent'),
-          ),
-          const SizedBox(height: MiroSpace.x2),
-          FeelingScale(
-            value: _parent,
-            label: parentLabel,
-            onChanged: (v) => setState(() => _parent = v),
+          const SizedBox(height: MiroSpace.x4),
+          FeelCard(
+            children: [
+              FeelLabel(
+                text: parentLabel,
+                value: _parent == null ? null : context.tr('feeling.$_parent'),
+              ),
+              FeelingScale(
+                value: _parent,
+                label: parentLabel,
+                onChanged: (v) => setState(() => _parent = v),
+              ),
+            ],
           ),
           if (!run.isClass) ...[
-            const SizedBox(height: MiroSpace.x5),
-            Row(
+            const SizedBox(height: MiroSpace.x3),
+            FeelCard(
               children: [
-                Expanded(child: _Label(text: context.tr('reflect.child'))),
-                if (!run.isClass && players.length > 1)
-                  MiroSwitch(
-                    value: _same,
-                    label: context.tr('reflect.same'),
-                    onChanged: (v) => setState(() => _same = v),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FeelLabel(text: context.tr('reflect.child')),
+                    ),
+                    if (players.length > 1) ...[
+                      ExcludeSemantics(
+                        child: Text(
+                          context.tr('reflect.same'),
+                          style:
+                              MiroText.label.copyWith(color: MiroColors.ink2),
+                        ),
+                      ),
+                      const SizedBox(width: MiroSpace.x2),
+                      MiroSwitch(
+                        value: _same,
+                        label: context.tr('reflect.same'),
+                        onChanged: (v) => setState(() => _same = v),
+                        activeColor: MiroColors.sky500,
+                      ),
+                    ],
+                  ],
+                ),
+                for (final k in players)
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 52,
+                        child: Column(
+                          children: [
+                            KidAvatar(child: k, size: 32),
+                            Text(
+                              k.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: MiroText.small
+                                  .copyWith(fontWeight: FontWeight.w900),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: MiroSpace.x2),
+                      Expanded(
+                        child: FeelingScale(
+                          size: 34,
+                          pad: 10,
+                          value: _kids[k.id],
+                          label: k.name,
+                          onChanged: (v) => setKid(k.id, v),
+                        ),
+                      ),
+                    ],
                   ),
               ],
             ),
-            const SizedBox(height: MiroSpace.x2),
           ],
-          if (!run.isClass)
-            for (final k in players)
-              Padding(
-                padding: const EdgeInsets.only(bottom: MiroSpace.x2),
-                child: Row(
-                  children: [
-                    KidAvatar(child: k, size: 36),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        k.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: MiroText.title,
-                      ),
-                    ),
-                    FeelingScale(
-                      size: 30,
-                      expand: false,
-                      value: _kids[k.id],
-                      label: k.name,
-                      onChanged: (v) => setKid(k.id, v),
-                    ),
-                  ],
-                ),
-              ),
           const SizedBox(height: MiroSpace.x4),
           MiroTextField(
             label: '${context.tr('reflect.note')} '
@@ -234,30 +262,6 @@ class _ReflectPageState extends ConsumerState<ReflectPage> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Label extends StatelessWidget {
-  const _Label({required this.text, this.value});
-
-  final String text;
-  final String? value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Text(text, style: MiroText.title)),
-        if (value != null)
-          Text(
-            value!,
-            style: MiroText.label.copyWith(
-              color: MiroColors.coral700,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-      ],
     );
   }
 }

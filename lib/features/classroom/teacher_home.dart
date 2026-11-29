@@ -63,7 +63,7 @@ class TeacherClassHeader extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(value, style: MiroText.h2),
+                Text(value, style: MiroText.h3),
                 Text(
                   label,
                   style: MiroText.label.copyWith(color: MiroColors.ink2),

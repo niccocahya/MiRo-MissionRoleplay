@@ -300,7 +300,7 @@ class MissionActiveCard extends StatelessWidget {
                   title,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: MiroText.h2,
+                  style: MiroText.h3,
                 ),
                 const SizedBox(height: 10),
                 Wrap(

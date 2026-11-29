@@ -42,6 +42,7 @@ import '../../features/setup/child_basic_page.dart';
 import '../../features/setup/child_preferences_pages.dart';
 import '../../features/setup/class_setup_page.dart';
 import '../../features/setup/goal_and_notifications_pages.dart';
+import '../../features/setup/notifications_permission_page.dart';
 import '../../features/setup/more_children_page.dart';
 import 'routes.dart';
 import '../../features/identify/identify_page.dart';

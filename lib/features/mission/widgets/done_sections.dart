@@ -125,7 +125,7 @@ class DoneSummary extends ConsumerWidget {
                 else ...[
                   Text(
                     context.tr('done.skillsFor', args: {'names': names}),
-                    style: MiroText.title,
+                    style: MiroText.cardTitle,
                   ),
                   const SizedBox(height: MiroSpace.x2),
                   Wrap(
@@ -142,9 +142,16 @@ class DoneSummary extends ConsumerWidget {
                             },
                           ),
                           icon: skillIcon(e.key),
+                          tone: MiroPillTone.sky,
+                          size: MiroPillSize.l,
                         ),
                       if (badge != null)
-                        MiroPill(label: badge, tone: MiroPillTone.amber),
+                        MiroPill(
+                          label: badge,
+                          tone: MiroPillTone.amber,
+                          size: MiroPillSize.l,
+                          outlined: true,
+                        ),
                     ],
                   ),
                 ],

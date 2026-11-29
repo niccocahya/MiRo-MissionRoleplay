@@ -68,6 +68,10 @@ class MiroChip extends StatelessWidget {
   }
 }
 
+/// Ukuran label: `s` meta kecil (12 px, "15 menit"), `m` chip hadiah
+/// tinggi 32 (13 px, 34), `l` chip hadiah besar (15 px, ikon 20; 03, 05).
+enum MiroPillSize { s, m, l }
+
 /// Warna label kecil non-interaktif.
 enum MiroPillTone { amber, gold, sky, green, coral, navy, white, teacher }
 
@@ -80,10 +84,16 @@ class MiroPill extends StatelessWidget {
     this.tone = MiroPillTone.white,
     this.icon,
     this.role,
+    this.size = MiroPillSize.s,
+    this.outlined = false,
   });
 
   final String label;
   final MiroPillTone tone;
+  final MiroPillSize size;
+
+  /// Garis 2 px warna teks pudar (lencana di Perayaan 05).
+  final bool outlined;
   final IconData? icon;
 
   /// Jika diisi, teks memakai warna lip peran di latar putih ("Koki").
@@ -106,23 +116,43 @@ class MiroPill extends StatelessWidget {
                 MiroColors.navy900,
               ),
           };
+    final (padding, iconSize, style) = switch (size) {
+      MiroPillSize.s => (
+          const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          14.0,
+          MiroText.small,
+        ),
+      MiroPillSize.m => (
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          16.0,
+          MiroText.label.copyWith(fontWeight: FontWeight.w900),
+        ),
+      MiroPillSize.l => (
+          EdgeInsets.fromLTRB(icon != null ? 8 : 12, 6, 12, 6),
+          20.0,
+          MiroText.cardTitle,
+        ),
+    };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: padding,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(MiroRadius.pill),
+        border: outlined
+            ? Border.all(color: fg.withValues(alpha: .45), width: 2)
+            : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: fg),
-            const SizedBox(width: MiroSpace.x1),
+            Icon(icon, size: iconSize, color: fg),
+            SizedBox(width: size == MiroPillSize.s ? MiroSpace.x1 : 6),
           ],
           Flexible(
             child: Text(
               label,
-              style: MiroText.small.copyWith(color: fg),
+              style: style.copyWith(color: fg),
             ),
           ),
         ],

@@ -49,8 +49,10 @@ class GrowthSections extends StatelessWidget {
         MiroCard(
           child: Column(
             children: [
-              radar([for (final s in kSkillKeys) context.skillLabel(s)],
-                  role.base,),
+              radar(
+                [for (final s in kSkillKeys) context.skillLabel(s)],
+                role.base,
+              ),
               const SizedBox(height: MiroSpace.x2),
               ExcludeSemantics(
                 child: Row(
@@ -98,7 +100,7 @@ class GrowthSections extends StatelessWidget {
                                 'growth.topTitle',
                                 args: {'skill': context.skillLabel(top)},
                               ),
-                        style: MiroText.title,
+                        style: MiroText.cardTitle,
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -138,8 +140,12 @@ class GrowthSections extends StatelessWidget {
               child: Row(
                 children: [
                   SizedBox(
-                    width: 100,
-                    child: Text(context.skillLabel(s), style: MiroText.title),
+                    width: 92,
+                    child: Text(
+                      context.skillLabel(s),
+                      style:
+                          MiroText.label.copyWith(fontWeight: FontWeight.w900),
+                    ),
                   ),
                   Expanded(
                     child: MiroProgressBar(

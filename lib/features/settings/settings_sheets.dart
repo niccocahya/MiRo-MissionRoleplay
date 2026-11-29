@@ -10,7 +10,7 @@ import '../../core/theme/miro_tokens.dart';
 import '../../shared/widgets/miro_controls.dart';
 import '../../shared/widgets/miro_sheet.dart';
 import '../../shared/widgets/radio_card.dart';
-import '../setup/goal_and_notifications_pages.dart';
+import '../setup/notifications_permission_page.dart';
 
 /// Pengingat harian (disimpan di perangkat, sama dengan layar 28).
 class ReminderPrefs {

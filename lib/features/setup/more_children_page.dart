@@ -19,7 +19,6 @@ import '../../shared/widgets/miro_button.dart';
 import '../../shared/widgets/miro_card.dart';
 import '../../shared/widgets/miro_chip.dart';
 import '../../shared/widgets/miro_feedback.dart';
-import '../../shared/widgets/miro_pressable.dart';
 import '../../shared/widgets/miro_text_link.dart';
 import 'setup_draft.dart';
 
@@ -79,12 +78,19 @@ class _MoreChildrenPageState extends ConsumerState<MoreChildrenPage> {
     final name = draft.name.trim();
     final saved = !_saving && !_failed;
 
-    final chips = [
-      context.tr('child.ageN', args: {'n': draft.age ?? 0}),
-      for (final i in draft.interests) context.tr('interest.$i'),
-      for (final l in draft.learningStyles) context.tr('learning.$l'),
-      for (final s in draft.focusSkills) context.tr('skill.$s'),
+    // Desain 27: warna chip per jenis (kesukaan, gaya belajar, keahlian).
+    final chips = <(String, MiroPillTone)>[
+      for (final i in draft.interests)
+        (context.tr('interest.$i'), MiroPillTone.coral),
+      for (final l in draft.learningStyles)
+        (context.tr('learning.$l'), MiroPillTone.sky),
+      for (final s in draft.focusSkills)
+        (context.tr('skill.$s'), MiroPillTone.green),
     ];
+    void addAnother() {
+      ref.read(setupDraftProvider.notifier).startAnotherChild();
+      context.go(Routes.setupChild);
+    }
 
     return OnboardingShell(
       step: 5,
@@ -94,47 +100,48 @@ class _MoreChildrenPageState extends ConsumerState<MoreChildrenPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: MiroSpace.x2),
-          MascotSays(text: context.tr('more.question', args: {'name': name})),
-          const SizedBox(height: MiroSpace.x4),
           MiroCard(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    MiroAvatar(
-                        size: 52, background: kAvatarColors[draft.colorIndex],),
-                    const SizedBox(width: MiroSpace.x3),
-                    Expanded(
-                      child: Text(
-                        context.tr('more.title', args: {'name': name}),
-                        style: MiroText.title,
-                      ),
-                    ),
-                  ],
+                MiroAvatar(
+                  size: 72,
+                  background: kAvatarColors[draft.colorIndex],
+                ),
+                const SizedBox(height: MiroSpace.x3),
+                Text(
+                  context.tr('more.title', args: {'name': name}),
+                  textAlign: TextAlign.center,
+                  style: MiroText.h2,
                 ),
                 const SizedBox(height: MiroSpace.x3),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    for (final c in chips)
-                      MiroPill(label: c, tone: MiroPillTone.sky),
+                    Text(
+                      context.tr('child.ageN', args: {'n': draft.age ?? 0}),
+                      style:
+                          MiroText.label.copyWith(fontWeight: FontWeight.w900),
+                    ),
+                    for (final (label, tone) in chips)
+                      MiroPill(label: label, tone: tone),
                   ],
                 ),
                 MiroTextLink(
                   label: context.tr('more.edit', args: {'name': name}),
-                  tone: MiroTextLinkTone.sky,
-                  textAlign: TextAlign.start,
                   onPressed: () => context.go(Routes.setupChild),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: MiroSpace.x4),
+          MascotSays(text: context.tr('more.question', args: {'name': name})),
           const SizedBox(height: MiroSpace.x3),
           if (_saving)
-            MiroBanner(
-                tone: MiroBannerTone.info, message: context.tr('more.saving'),)
+            MiroBanner(message: context.tr('more.saving'))
           else if (_failed)
             MiroBanner(
               tone: MiroBannerTone.danger,
@@ -147,62 +154,31 @@ class _MoreChildrenPageState extends ConsumerState<MoreChildrenPage> {
                 onPressed: _save,
               ),
             ),
-          if (saved && canAdd) ...[
-            _DashedAdd(
-              label: context.tr('more.add'),
-              onTap: () {
-                ref.read(setupDraftProvider.notifier).startAnotherChild();
-                context.go(Routes.setupChild);
-              },
-            ),
-            const SizedBox(height: MiroSpace.x2),
-          ],
+          if (_saving || _failed) const SizedBox(height: MiroSpace.x3),
           Text(context.tr('more.note'), style: MiroText.caption),
           const SizedBox(height: MiroSpace.x4),
         ],
       ),
-      footer: MiroStickyFooter(
-        primary: MiroButton(
-          label: context.tr('common.later'),
-          variant: MiroButtonVariant.secondary,
-          onPressed: saved ? () => context.go(Routes.dailyGoal) : null,
-        ),
-      ),
-    );
-  }
-}
-
-/// Tombol garis putus-putus "Tambah anak" (HANDOFF 19, 27, 36).
-class _DashedAdd extends StatelessWidget {
-  const _DashedAdd({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return MiroPressable(
-      onTap: onTap,
-      color: MiroColors.surface,
-      lipColor: MiroColors.app,
-      lip: 0,
-      radius: MiroRadius.lg,
-      border: Border.all(color: MiroColors.navy300, width: 2),
-      semanticsLabel: label,
-      excludeChildSemantics: true,
-      child: SizedBox(
-        height: 52,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(PhosphorIcons.plus(PhosphorIconsStyle.bold),
-                size: 20, color: MiroColors.ink2,),
-            const SizedBox(width: MiroSpace.x2),
-            Text(label,
-                style: MiroText.bodyStrong.copyWith(color: MiroColors.ink2),),
-          ],
-        ),
-      ),
+      // Desain 27: tombol utama "Tambah anak", "Nanti saja" sebagai tautan.
+      footer: canAdd
+          ? MiroStickyFooter(
+              primary: MiroButton(
+                label: context.tr('more.add'),
+                icon: PhosphorIcons.usersThree(PhosphorIconsStyle.bold),
+                onPressed: saved ? addAnother : null,
+              ),
+              secondary: MiroTextLink(
+                label: context.tr('common.later'),
+                tone: MiroTextLinkTone.ink,
+                onPressed: saved ? () => context.go(Routes.dailyGoal) : null,
+              ),
+            )
+          : MiroStickyFooter(
+              primary: MiroButton(
+                label: context.tr('common.next'),
+                onPressed: saved ? () => context.go(Routes.dailyGoal) : null,
+              ),
+            ),
     );
   }
 }

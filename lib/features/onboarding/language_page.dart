@@ -23,7 +23,8 @@ class LanguagePage extends ConsumerStatefulWidget {
 }
 
 class _LanguagePageState extends ConsumerState<LanguagePage> {
-  String? _picked;
+  /// Bawaan = bahasa yang sedang aktif (desain 23: ID sudah terpilih).
+  late String? _picked = ref.read(languageProvider);
 
   Future<void> _pick(String code) async {
     setState(() => _picked = code);
@@ -47,26 +48,35 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
             mascotWidth: 116,
             bubbleLift: 62,
           ),
-          const SizedBox(height: MiroSpace.x5),
-          for (final (code, label) in const [
-            ('id', 'Bahasa Indonesia'),
-            ('en', 'English'),
+          const SizedBox(height: MiroSpace.x4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: MiroSpace.x1),
+            child: Text(
+              context.tr('lang.note'),
+              style: MiroText.label.copyWith(color: MiroColors.ink2),
+            ),
+          ),
+          const SizedBox(height: MiroSpace.x2),
+          // Nama dan keterangan tiap bahasa ditulis dalam bahasanya sendiri.
+          for (final (code, label, sub) in const [
+            (
+              'id',
+              'Bahasa Indonesia',
+              'Semua misi dan tips dalam Bahasa Indonesia'
+            ),
+            ('en', 'English', 'Missions and tips in English'),
           ]) ...[
             ChoiceCard(
-              large: true,
               title: label,
+              subtitle: sub,
               icon: null,
               leading:
                   _CodeBox(code: code.toUpperCase(), selected: _picked == code),
               selected: _picked == code,
               onTap: () => _pick(code),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
           ],
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: MiroSpace.x1),
-            child: Text(context.tr('lang.note'), style: MiroText.caption),
-          ),
         ],
       ),
       footer: MiroStickyFooter(

@@ -35,7 +35,7 @@ Future<void> deleteChildFlow(
   Widget stat(int n, String label) => Expanded(
         child: Column(
           children: [
-            Text('$n', style: MiroText.h2),
+            Text('$n', style: MiroText.h3),
             Text(label, style: MiroText.label.copyWith(color: MiroColors.ink2)),
           ],
         ),

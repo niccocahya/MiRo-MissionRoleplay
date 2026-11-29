@@ -13,13 +13,12 @@ import '../../core/utils/miro_date.dart';
 import '../../data/models/models.dart';
 import '../../shared/widgets/layout/miro_layout.dart';
 import '../../shared/widgets/miro_button.dart';
+import '../../shared/widgets/charts/skill_radar.dart';
 import '../../shared/widgets/miro_card.dart';
-import '../../shared/widgets/miro_chip.dart';
 import '../../shared/widgets/miro_feedback.dart';
 import '../../shared/widgets/miro_progress.dart';
 import '../adventure/adventure_providers.dart';
 import '../adventure/labels.dart';
-import '../growth/widgets/growth_sections.dart' show skillColor;
 import 'teacher_home.dart';
 import 'widgets/class_stats_empty.dart';
 
@@ -83,9 +82,9 @@ class _Stats extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final roles = ref.watch(rolesProvider).value ?? const <RoleData>[];
-    final maxSkill =
-        stats.skillCoverage.values.fold<int>(1, (a, b) => a > b ? a : b);
     final unplayed = stats.unplayedRoles([for (final r in roles) r.id]);
+    final maxRole =
+        stats.roleCounts.values.fold<int>(1, (a, b) => a > b ? a : b);
 
     Widget tile(String v, String l) => Expanded(
           child: MiroCard(
@@ -117,64 +116,91 @@ class _Stats extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: MiroSpace.x5),
-        Text(context.tr('stats.skills'), style: MiroText.h3),
-        const SizedBox(height: 4),
-        Text(
-          context.tr('stats.skillsNote'),
-          style: MiroText.label.copyWith(color: MiroColors.ink2),
+        const SizedBox(height: MiroSpace.x3),
+        // Desain 30: radar keahlian dalam kartu, lalu peran sebagai bar.
+        MiroCard(
+          lip: 0,
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(context.tr('stats.skills'), style: MiroText.cardTitle),
+              SkillRadar(
+                labels: [for (final s in kSkillKeys) context.skillLabel(s)],
+                now: [for (final s in kSkillKeys) stats.skillCoverage[s] ?? 0],
+                before: [for (final _ in kSkillKeys) 0],
+                fill: MiroRole.teacher.base,
+                semanticsLabel: context.tr('stats.skills'),
+              ),
+              Text(
+                context.tr('stats.skillsNote'),
+                textAlign: TextAlign.center,
+                style: MiroText.small.copyWith(color: MiroColors.ink2),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: MiroSpace.x3),
-        for (final s in kSkillKeys)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 100,
-                  child: Text(context.skillLabel(s), style: MiroText.title),
-                ),
-                Expanded(
-                  child: MiroProgressBar(
-                    value: (stats.skillCoverage[s] ?? 0) / maxSkill,
-                    color: skillColor(s),
-                    height: 10,
+        MiroCard(
+          lip: 0,
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.tr('stats.roles'),
+                      style: MiroText.cardTitle,
+                    ),
+                  ),
+                  Text(
+                    context
+                        .tr('stats.roleSessions', args: {'n': stats.sessions}),
+                    style: MiroText.small.copyWith(color: MiroColors.ink2),
+                  ),
+                ],
+              ),
+              const SizedBox(height: MiroSpace.x2),
+              for (final r in roles)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 70,
+                        child: Text(
+                          context.roleShort(r),
+                          style: MiroText.label
+                              .copyWith(fontWeight: FontWeight.w900),
+                        ),
+                      ),
+                      Expanded(
+                        child: MiroProgressBar(
+                          value: (stats.roleCounts[r.id] ?? 0) / maxRole,
+                          color: roleColor(r.id).base,
+                          height: 8,
+                        ),
+                      ),
+                      SizedBox(
+                        width: 56,
+                        child: Text(
+                          context.tr(
+                            'stats.roleSessions',
+                            args: {'n': stats.roleCounts[r.id] ?? 0},
+                          ),
+                          textAlign: TextAlign.end,
+                          style:
+                              MiroText.small.copyWith(color: MiroColors.ink2),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+            ],
           ),
-        const SizedBox(height: MiroSpace.x5),
-        Row(
-          children: [
-            Expanded(
-              child: Text(context.tr('stats.roles'), style: MiroText.h3),
-            ),
-            Text(
-              context.tr('stats.roleSessions', args: {'n': stats.sessions}),
-              style: MiroText.label.copyWith(color: MiroColors.ink2),
-            ),
-          ],
         ),
-        const SizedBox(height: MiroSpace.x2),
-        for (final r in roles)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(context.roleShort(r), style: MiroText.bodyStrong),
-                ),
-                MiroPill(
-                  label: context.tr(
-                    'stats.roleSessions',
-                    args: {'n': stats.roleCounts[r.id] ?? 0},
-                  ),
-                  role: roleColor(r.id),
-                ),
-              ],
-            ),
-          ),
         if (unplayed.isNotEmpty) ...[
           const SizedBox(height: MiroSpace.x3),
           MiroBanner(

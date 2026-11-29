@@ -3,6 +3,8 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/theme/miro_tokens.dart';
 import '../../../shared/widgets/mascot/mascot.dart';
+import '../../../shared/widgets/miro_pressable.dart';
+import '../../../shared/widgets/radio_card.dart';
 
 /// Tile peran, baris manfaat, dan garis waktu uji coba (HANDOFF 38).
 class PlanRoleTile extends StatelessWidget {
@@ -99,38 +101,133 @@ class PlanTimeline extends StatelessWidget {
 
   final List<(String, String)> steps;
 
+  static const _dots = [
+    MiroColors.green600,
+    MiroColors.amber500,
+    MiroColors.coral500,
+  ];
+
+  /// Desain 38: tiga kolom sejajar, titik + garis di atas, tanggal dan
+  /// keterangan di bawah.
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (i, (label, what)) in steps.indexed)
-          Row(
-            children: [
-              Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: i == 0 ? MiroColors.green500 : MiroColors.navy200,
-                  shape: BoxShape.circle,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: _dots[i % _dots.length],
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    if (i < steps.length - 1)
+                      const Expanded(
+                        child: SizedBox(
+                          height: 3,
+                          child: ColoredBox(color: MiroColors.line),
+                        ),
+                      ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: MiroSpace.x3),
-              SizedBox(
-                width: 110,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(label, style: MiroText.title),
+                const SizedBox(height: MiroSpace.x1),
+                Text(
+                  label,
+                  style: MiroText.small.copyWith(fontWeight: FontWeight.w900),
                 ),
-              ),
-              Expanded(
-                child: Text(
-                  what,
-                  style: MiroText.label.copyWith(color: MiroColors.ink2),
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: Text(
+                    what,
+                    style: MiroText.small.copyWith(
+                      color: MiroColors.ink3,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
       ],
+    );
+  }
+}
+
+/// Kartu harga (38): dua berdampingan, terpilih = garis coral 3 + lip.
+class PlanPriceCard extends StatelessWidget {
+  const PlanPriceCard({
+    super.key,
+    required this.title,
+    required this.price,
+    required this.per,
+    required this.note,
+    required this.selected,
+    required this.onTap,
+    this.highlight = false,
+  });
+
+  final String title;
+  final String price;
+  final String per;
+  final String note;
+  final bool selected;
+  final VoidCallback onTap;
+
+  /// Catatan hijau ("Lebih hemat 36%").
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return MiroPressable(
+      onTap: onTap,
+      selected: selected,
+      semanticsLabel: '$title, $price $per. $note',
+      excludeChildSemantics: true,
+      color: MiroColors.surface,
+      lipColor: selected ? MiroColors.coral700 : MiroColors.line,
+      lip: selected ? MiroLip.button : MiroLip.card,
+      radius: MiroRadius.xl,
+      border: Border.all(
+        color: selected ? MiroColors.coral500 : MiroColors.line,
+        width: selected ? 3 : 2,
+      ),
+      padding: const EdgeInsets.all(MiroSpace.x3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(title, style: MiroText.cardTitle)),
+              RadioDot(selected: selected),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(price, style: MiroText.h3),
+          Text(
+            per,
+            style: MiroText.small.copyWith(
+              color: MiroColors.ink2,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: MiroSpace.x1),
+          Text(
+            note,
+            style: MiroText.small.copyWith(
+              color: highlight ? MiroColors.green800 : MiroColors.ink3,
+              fontWeight: highlight ? FontWeight.w800 : FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -3,20 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/app_info.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/providers/data_providers.dart';
 import '../../core/router/routes.dart';
 import '../../core/services/crash_reporting.dart';
 import '../../core/theme/miro_tokens.dart';
 import '../../shared/widgets/layout/miro_layout.dart';
-import '../../shared/widgets/mascot/mascot.dart';
+import '../../shared/widgets/mascot/mascot_says.dart';
 import '../../shared/widgets/miro_button.dart';
 import '../../shared/widgets/miro_chip.dart';
 import '../../shared/widgets/miro_feedback.dart';
-import '../../shared/widgets/miro_text_link.dart';
 import '../../shared/widgets/radio_card.dart';
 import 'setup_draft.dart';
 
@@ -69,14 +66,10 @@ class _DailyGoalPageState extends ConsumerState<DailyGoalPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: MiroSpace.x3),
-          Semantics(
-            header: true,
-            child: Text(
-              context.tr(
-                'goal.question',
-                args: {'name': name.isEmpty ? '' : name},
-              ),
-              style: MiroText.h2,
+          MascotSays(
+            text: context.tr(
+              'goal.question',
+              args: {'name': name.isEmpty ? '' : name},
             ),
           ),
           const SizedBox(height: MiroSpace.x4),
@@ -93,7 +86,8 @@ class _DailyGoalPageState extends ConsumerState<DailyGoalPage> {
                       label: context.tr('goal.recommended'),
                       tone: MiroPillTone.green,
                     )
-                  : null,
+                  // Desain 17: tanpa lingkaran radio.
+                  : const SizedBox.shrink(),
             ),
             const SizedBox(height: 10),
           ],
@@ -128,7 +122,7 @@ class _MinuteBox extends StatelessWidget {
         width: 52,
         height: 52,
         decoration: BoxDecoration(
-          color: selected ? MiroColors.coral500 : MiroColors.navy100,
+          color: selected ? MiroColors.coral500 : MiroColors.coral100,
           borderRadius: BorderRadius.circular(MiroRadius.md),
         ),
         child: MediaQuery.withClampedTextScaling(
@@ -139,113 +133,19 @@ class _MinuteBox extends StatelessWidget {
               Text(
                 '$minutes',
                 style: MiroText.title.copyWith(
-                  color: selected ? MiroColors.white : MiroColors.ink,
+                  color: selected ? MiroColors.white : MiroColors.coral700,
                   height: 1,
                 ),
               ),
               Text(
                 context.tr('goal.minutes'),
                 style: MiroText.small.copyWith(
-                  color: selected ? MiroColors.white : MiroColors.ink3,
+                  fontSize: 11,
+                  color: selected ? MiroColors.white : MiroColors.coral700,
                 ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Pilihan jam pengingat (PRD F13).
-const kReminderTimes = [
-  ('07.00', 'morning'),
-  ('16.30', 'afternoon'),
-  ('19.00', 'evening'),
-];
-
-/// Kunci pengaturan pengingat (dibaca layar Pengaturan 37).
-const kReminderEnabledKey = 'reminder.enabled';
-const kReminderTimeKey = 'reminder.time';
-
-/// Izin notifikasi (28). Menyimpan pilihan dan jam pengingat. Dialog izin OS
-/// dan penjadwalan push butuh paket notifikasi di luar daftar izin
-/// (CLAUDE.md), jadi menunggu keputusan Nic (lihat docs/PROGRESS.md).
-class NotificationsPermissionPage extends ConsumerStatefulWidget {
-  const NotificationsPermissionPage({super.key});
-
-  @override
-  ConsumerState<NotificationsPermissionPage> createState() =>
-      _NotificationsPermissionPageState();
-}
-
-class _NotificationsPermissionPageState
-    extends ConsumerState<NotificationsPermissionPage> {
-  int _time = 1;
-
-  Future<void> _finish({required bool allow}) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(kReminderEnabledKey, allow);
-    await prefs.setString(kReminderTimeKey, kReminderTimes[_time].$1);
-    if (mounted) context.go(Routes.home);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final name = ref.watch(setupDraftProvider.select((d) => d.name.trim()));
-    return OnboardingShell(
-      step: OnboardingSteps.notifications,
-      steps: OnboardingSteps.total,
-      onBack: () => context.go(Routes.dailyGoal),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: MiroSpace.x3),
-          ScreenHero(
-            title: context.tr('notif.title'),
-            body: context.tr('notif.body'),
-            illustration: const MascotImage(
-              pose: MascotPose.wave,
-              height: 120,
-              width: 98,
-              float: true,
-            ),
-          ),
-          const SizedBox(height: MiroSpace.x4),
-          Text(context.tr('notif.preview'), style: MiroText.label),
-          const SizedBox(height: 6),
-          MiroBanner(
-            tone: MiroBannerTone.cream,
-            title: kAppName,
-            message: context.tr(
-              'notif.previewText',
-              args: {'name': name.isEmpty ? '' : name},
-            ),
-          ),
-          const SizedBox(height: MiroSpace.x4),
-          Text(context.tr('notif.time'), style: MiroText.label),
-          const SizedBox(height: 6),
-          for (var i = 0; i < kReminderTimes.length; i++) ...[
-            RadioCard(
-              title: kReminderTimes[i].$1,
-              subtitle: context.tr('notif.${kReminderTimes[i].$2}'),
-              selected: _time == i,
-              onTap: () => setState(() => _time = i),
-            ),
-            const SizedBox(height: MiroSpace.x2),
-          ],
-          const SizedBox(height: MiroSpace.x3),
-        ],
-      ),
-      footer: MiroStickyFooter(
-        primary: MiroButton(
-          label: context.tr('notif.allow'),
-          onPressed: () => _finish(allow: true),
-        ),
-        secondary: MiroTextLink(
-          label: context.tr('common.later'),
-          tone: MiroTextLinkTone.ink,
-          onPressed: () => _finish(allow: false),
         ),
       ),
     );

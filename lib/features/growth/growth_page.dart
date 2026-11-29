@@ -118,11 +118,13 @@ class _GrowthPageState extends ConsumerState<GrowthPage> {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text(k.name, style: MiroText.h1)),
+                        Expanded(child: Text(k.name, style: MiroText.h2)),
                         Text(
                           context.tr('growth.level', args: {'n': lv.level}),
-                          style: MiroText.title
-                              .copyWith(color: MiroColors.amber800),
+                          style: MiroText.label.copyWith(
+                            color: MiroColors.amber800,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                       ],
                     ),
