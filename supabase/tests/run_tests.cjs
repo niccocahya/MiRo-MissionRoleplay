@@ -199,6 +199,24 @@ async function main() {
   const membersByB = (await as(db, B, () => db.query(`select * from public.account_members_view('${A}')`))).rows;
   check('akun lain tidak bisa melihat anggota A', membersByB.length === 0, membersByB);
 
+  console.log('11. Sesi kelas (0014)');
+  const CLS = '30000000-0000-4000-8000-000000000001';
+  await as(db, B, () => db.query(`insert into public.classrooms (id, account_id, name, age_range, est_students) values ('${CLS}', '${B}', 'TK B Melati', '5-6', 24)`));
+  const runC = '30000000-0000-4000-8000-0000000000a1';
+  const classCall = (uid, attendees = 21) => as(db, uid, () => db.query(
+    `select public.complete_class_run($1, $2, $3, $4, $5, $6, null, 1, true, 4::smallint) as r`,
+    [runC, CLS, CHEF_3, now.toISOString(), now.toISOString(), attendees]));
+  const c1 = (await classCall(B)).rows[0].r;
+  check('kelas dapat XP misi + foto + refleksi', c1.xp === 30 && c1.total_xp_after === 30, c1);
+  const c2 = (await classCall(B)).rows[0].r;
+  const clsXp = (await db.query(`select total_xp from public.classrooms where id = '${CLS}'`)).rows[0].total_xp;
+  check('sesi kelas idempoten', JSON.stringify(c1) === JSON.stringify(c2) && clsXp === 30, { c2, clsXp });
+  let notMine = false;
+  try { await as(db, A, () => db.query(`select public.complete_class_run(gen_random_uuid(), '${CLS}', '${CHEF_3}', now(), now(), 5, null, 0, false)`)); } catch (e) { notMine = /forbidden/.test(e.message); }
+  check('akun lain tidak bisa memakai kelas B', notMine);
+  const logsForClass = (await db.query(`select count(*)::int n from public.mission_logs where run_id = '${runC}'`)).rows[0].n;
+  check('sesi kelas tidak menulis data anak', logsForClass === 0, logsForClass);
+
   console.log(failures === 0 ? '\nSEMUA LULUS' : `\n${failures} GAGAL`);
   process.exit(failures === 0 ? 0 : 1);
 }

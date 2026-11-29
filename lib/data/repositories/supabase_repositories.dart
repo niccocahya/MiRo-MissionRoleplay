@@ -281,10 +281,10 @@ class SupabaseMissionRepository implements MissionRepository {
   Future<List<StreakActivity>> streakActivities() async {
     try {
       final kids = await _children.children();
-      if (kids.isEmpty) return const [];
       final minutes = {
         for (final m in await _missions()) m.id: m.durationMinutes,
       };
+      if (kids.isEmpty) return _classActivities(minutes);
       final rows = await _db.from('mission_logs').select().inFilter(
         'child_id',
         [for (final k in kids) k.id],
@@ -309,6 +309,30 @@ class SupabaseMissionRepository implements MissionRepository {
       return bySession.values.toList();
     } catch (e, st) {
       _rethrow(e, st);
+    }
+  }
+
+  /// Akun Guru: streak dari sesi kelas (0004/0007). Sebelum migrasi: kosong.
+  Future<List<StreakActivity>> _classActivities(
+    Map<String, int> minutes,
+  ) async {
+    try {
+      final rows = await _db
+          .from('mission_runs')
+          .select('id, mission_id, completed_at')
+          .not('classroom_id', 'is', null);
+      return [
+        for (final r in rows)
+          if (readDate(r['completed_at']) case final at?)
+            ChildStreakActivity(
+              sessionKey: readString(r['id']),
+              completedAt: at,
+              minutes: minutes[readString(r['mission_id'])] ?? 10,
+            ),
+      ];
+    } catch (e) {
+      if (_isMissingSchema(e)) return const [];
+      rethrow;
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../core/l10n/tr.dart';
+import '../../core/utils/copy.dart';
 import '../../core/providers/data_providers.dart';
 import '../../core/router/routes.dart';
 import '../../core/services/image_service.dart';
@@ -18,6 +19,7 @@ import '../../shared/widgets/miro_list.dart';
 import '../../shared/widgets/miro_sheet.dart';
 import '../../shared/widgets/miro_text_link.dart';
 import '../adventure/labels.dart';
+import 'class_capture.dart';
 import 'mission_run_controller.dart';
 import 'widgets/photo_slots.dart';
 
@@ -54,7 +56,11 @@ class CapturePage extends ConsumerWidget {
     if (!context.mounted) return;
     switch (result) {
       case PhotoReady(:final bytes):
-        ref.read(missionRunProvider.notifier).addPhoto(bytes);
+        if (ref.read(missionRunProvider)?.isClass ?? false) {
+          await addClassPhoto(context, ref, bytes);
+        } else {
+          ref.read(missionRunProvider.notifier).addPhoto(bytes);
+        }
       case PhotoFailed(:final error):
         showMiroToast(
           context,
@@ -88,10 +94,13 @@ class CapturePage extends ConsumerWidget {
     final run = ref.watch(missionRunProvider);
     if (run == null) return const SizedBox.shrink();
     final kids = ref.watch(childrenProvider).value ?? const <ChildProfile>[];
-    final names = context.joinNames([
-      for (final k in kids)
-        if (run.childIds.contains(k.id)) k.name,
-    ]);
+    final teacher = run.isClass;
+    final names = teacher
+        ? (ref.watch(activeClassProvider).value?.name ?? '')
+        : context.joinNames([
+            for (final k in kids)
+              if (run.childIds.contains(k.id)) k.name,
+          ]);
     final photos = run.photos;
     void next() => context.pushReplacement(Routes.done(run.mission.id));
 
@@ -99,13 +108,13 @@ class CapturePage extends ConsumerWidget {
       header: MiroPageHeader(
         onBack: () => context.pushReplacement(Routes.play(run.mission.id)),
         trailing: MiroPill(
-          label: context.tr('capture.allDone'),
+          label: context.trFor('capture.allDone', teacher: teacher),
           tone: MiroPillTone.sky,
         ),
       ),
       footer: MiroStickyFooter(
         primary: MiroButton(
-          label: context.tr('common.save'),
+          label: context.trFor('capture.save', teacher: teacher),
           onPressed: photos.isEmpty ? null : next,
         ),
         secondary: MiroTextLink(
@@ -122,8 +131,12 @@ class CapturePage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ScreenHero(
-            title: context.tr('capture.title'),
-            body: context.tr('capture.body', args: {'names': names}),
+            title: context.trFor('capture.title', teacher: teacher),
+            body: context.trFor(
+              'capture.body',
+              teacher: teacher,
+              args: {'names': names},
+            ),
             illustration: const MascotImage(
               pose: MascotPose.main,
               height: 118,
@@ -142,12 +155,20 @@ class CapturePage extends ConsumerWidget {
                     child: i < photos.length
                         ? PhotoPolaroid(
                             bytes: photos[i],
-                            label:
-                                context.tr('capture.slot', args: {'n': i + 1}),
+                            label: i < run.photoBlurred.length &&
+                                    run.photoBlurred[i]
+                                ? context.tr('capture.blurred')
+                                : context.trFor(
+                                    'capture.slot',
+                                    teacher: teacher,
+                                    args: {'n': i + 1},
+                                  ),
                             tilt: _tilt[i],
                             semantics: context
                                 .tr('capture.photoLabel', args: {'n': i + 1}),
-                            onTap: () => _remove(context, ref, i),
+                            onTap: () => teacher
+                                ? classPhotoActions(context, ref, i)
+                                : _remove(context, ref, i),
                           )
                         : EmptyPhotoSlot(
                             enabled: i == photos.length,
@@ -164,16 +185,20 @@ class CapturePage extends ConsumerWidget {
             style: MiroText.label.copyWith(color: MiroColors.ink2),
           ),
           const SizedBox(height: MiroSpace.x5),
-          MascotTip(
-            title: context.tr('capture.tipTitle'),
-            body: context.tr('capture.tip'),
-          ),
-          const SizedBox(height: MiroSpace.x3),
-          MiroBanner(
-            tone: MiroBannerTone.cream,
-            icon: PhosphorIcons.star(PhosphorIconsStyle.fill),
-            message: context.tr('capture.bonus'),
-          ),
+          if (teacher)
+            const ClassCaptureExtras()
+          else ...[
+            MascotTip(
+              title: context.tr('capture.tipTitle'),
+              body: context.tr('capture.tip'),
+            ),
+            const SizedBox(height: MiroSpace.x3),
+            MiroBanner(
+              tone: MiroBannerTone.cream,
+              icon: PhosphorIcons.star(PhosphorIconsStyle.fill),
+              message: context.tr('capture.bonus'),
+            ),
+          ],
         ],
       ),
     );

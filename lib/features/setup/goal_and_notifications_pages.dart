@@ -72,8 +72,10 @@ class _DailyGoalPageState extends ConsumerState<DailyGoalPage> {
           Semantics(
             header: true,
             child: Text(
-              context.tr('goal.question',
-                  args: {'name': name.isEmpty ? '' : name},),
+              context.tr(
+                'goal.question',
+                args: {'name': name.isEmpty ? '' : name},
+              ),
               style: MiroText.h2,
             ),
           ),
@@ -89,7 +91,8 @@ class _DailyGoalPageState extends ConsumerState<DailyGoalPage> {
               trailing: min == 15
                   ? MiroPill(
                       label: context.tr('goal.recommended'),
-                      tone: MiroPillTone.green,)
+                      tone: MiroPillTone.green,
+                    )
                   : null,
             ),
             const SizedBox(height: 10),
@@ -100,7 +103,10 @@ class _DailyGoalPageState extends ConsumerState<DailyGoalPage> {
       ),
       footer: MiroStickyFooter(
         primary: MiroButton(
-            label: context.tr('common.next'), loading: _busy, onPressed: _next,),
+          label: context.tr('common.next'),
+          loading: _busy,
+          onPressed: _next,
+        ),
       ),
     );
   }
@@ -130,13 +136,19 @@ class _MinuteBox extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('$minutes',
-                  style: MiroText.title.copyWith(
-                      color: selected ? MiroColors.white : MiroColors.ink,
-                      height: 1,),),
-              Text(context.tr('goal.minutes'),
-                  style: MiroText.small.copyWith(
-                      color: selected ? MiroColors.white : MiroColors.ink3,),),
+              Text(
+                '$minutes',
+                style: MiroText.title.copyWith(
+                  color: selected ? MiroColors.white : MiroColors.ink,
+                  height: 1,
+                ),
+              ),
+              Text(
+                context.tr('goal.minutes'),
+                style: MiroText.small.copyWith(
+                  color: selected ? MiroColors.white : MiroColors.ink3,
+                ),
+              ),
             ],
           ),
         ),
@@ -193,7 +205,11 @@ class _NotificationsPermissionPageState
             title: context.tr('notif.title'),
             body: context.tr('notif.body'),
             illustration: const MascotImage(
-                pose: MascotPose.wave, height: 120, width: 98, float: true,),
+              pose: MascotPose.wave,
+              height: 120,
+              width: 98,
+              float: true,
+            ),
           ),
           const SizedBox(height: MiroSpace.x4),
           Text(context.tr('notif.preview'), style: MiroText.label),
@@ -201,8 +217,10 @@ class _NotificationsPermissionPageState
           MiroBanner(
             tone: MiroBannerTone.cream,
             title: kAppName,
-            message: context.tr('notif.previewText',
-                args: {'name': name.isEmpty ? '' : name},),
+            message: context.tr(
+              'notif.previewText',
+              args: {'name': name.isEmpty ? '' : name},
+            ),
           ),
           const SizedBox(height: MiroSpace.x4),
           Text(context.tr('notif.time'), style: MiroText.label),
@@ -221,35 +239,13 @@ class _NotificationsPermissionPageState
       ),
       footer: MiroStickyFooter(
         primary: MiroButton(
-            label: context.tr('notif.allow'),
-            onPressed: () => _finish(allow: true),),
+          label: context.tr('notif.allow'),
+          onPressed: () => _finish(allow: true),
+        ),
         secondary: MiroTextLink(
           label: context.tr('common.later'),
           tone: MiroTextLinkTone.ink,
           onPressed: () => _finish(allow: false),
-        ),
-      ),
-    );
-  }
-}
-
-/// Setup kelas (29): pengganti sementara sampai Fase 7.
-class ClassSetupPlaceholderPage extends StatelessWidget {
-  const ClassSetupPlaceholderPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MiroScaffold(
-      background: MiroColors.sky300,
-      backgroundDecoration: const MoodBackground(),
-      body: Center(
-        child: MiroEmptyState(
-          illustration:
-              const MascotImage(pose: MascotPose.teacherWin, height: 140),
-          title: context.tr('class.placeholderTitle'),
-          body: context.tr('class.placeholderBody'),
-          actionLabel: context.tr('class.placeholderCta'),
-          onAction: () => context.go(Routes.home),
         ),
       ),
     );

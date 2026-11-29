@@ -167,44 +167,47 @@ class _ReflectPageState extends ConsumerState<ReflectPage> {
             label: parentLabel,
             onChanged: (v) => setState(() => _parent = v),
           ),
-          const SizedBox(height: MiroSpace.x5),
-          Row(
-            children: [
-              Expanded(child: _Label(text: context.tr('reflect.child'))),
-              if (players.length > 1)
-                MiroSwitch(
-                  value: _same,
-                  label: context.tr('reflect.same'),
-                  onChanged: (v) => setState(() => _same = v),
-                ),
-            ],
-          ),
-          const SizedBox(height: MiroSpace.x2),
-          for (final k in players)
-            Padding(
-              padding: const EdgeInsets.only(bottom: MiroSpace.x2),
-              child: Row(
-                children: [
-                  KidAvatar(child: k, size: 36),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      k.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: MiroText.title,
-                    ),
+          if (!run.isClass) ...[
+            const SizedBox(height: MiroSpace.x5),
+            Row(
+              children: [
+                Expanded(child: _Label(text: context.tr('reflect.child'))),
+                if (!run.isClass && players.length > 1)
+                  MiroSwitch(
+                    value: _same,
+                    label: context.tr('reflect.same'),
+                    onChanged: (v) => setState(() => _same = v),
                   ),
-                  FeelingScale(
-                    size: 30,
-                    expand: false,
-                    value: _kids[k.id],
-                    label: k.name,
-                    onChanged: (v) => setKid(k.id, v),
-                  ),
-                ],
-              ),
+              ],
             ),
+            const SizedBox(height: MiroSpace.x2),
+          ],
+          if (!run.isClass)
+            for (final k in players)
+              Padding(
+                padding: const EdgeInsets.only(bottom: MiroSpace.x2),
+                child: Row(
+                  children: [
+                    KidAvatar(child: k, size: 36),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        k.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: MiroText.title,
+                      ),
+                    ),
+                    FeelingScale(
+                      size: 30,
+                      expand: false,
+                      value: _kids[k.id],
+                      label: k.name,
+                      onChanged: (v) => setKid(k.id, v),
+                    ),
+                  ],
+                ),
+              ),
           const SizedBox(height: MiroSpace.x4),
           MiroTextField(
             label: '${context.tr('reflect.note')} '
@@ -220,7 +223,9 @@ class _ReflectPageState extends ConsumerState<ReflectPage> {
             message: context.tr(
               'reflect.info',
               args: {
-                'names': context.joinNames([for (final k in players) k.name]),
+                'names': run.isClass
+                    ? (ref.watch(activeClassProvider).value?.name ?? '')
+                    : context.joinNames([for (final k in players) k.name]),
               },
             ),
           ),

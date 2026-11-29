@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/game/mission_path.dart';
 import '../../../core/l10n/tr.dart';
+import '../../../core/utils/copy.dart';
 import '../../../core/providers/data_providers.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/miro_tokens.dart';
@@ -134,7 +135,10 @@ class _RoleTimelineListState extends ConsumerState<RoleTimelineList> {
             context.tr('home.minutesShort', args: {'n': m.durationMinutes}),
             if (skill != null) skill,
           ],
-          startLabel: context.tr('home.start'),
+          startLabel: context.trFor(
+            'home.start',
+            teacher: ref.watch(accountProvider).value?.isTeacher ?? false,
+          ),
           onStart: () => startMission(context, ref, m),
           onOpen: open,
         ),

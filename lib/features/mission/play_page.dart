@@ -12,6 +12,7 @@ import '../../core/services/step_reader.dart';
 import '../../core/theme/miro_tokens.dart';
 import '../../data/models/models.dart';
 import '../../shared/sheets/confirm_exit_sheet.dart';
+import '../../shared/sheets/class_switcher_sheet.dart';
 import '../../shared/widgets/kid_avatar.dart';
 import '../../shared/widgets/layout/miro_layout.dart';
 import '../../shared/widgets/miro_avatar.dart';
@@ -43,10 +44,12 @@ class _PlayPageState extends ConsumerState<PlayPage> {
   }
 
   Future<void> _exit(MissionRunDraft run, List<ChildProfile> kids) async {
-    final names = context.joinNames([
-      for (final k in kids)
-        if (run.childIds.contains(k.id)) k.name,
-    ]);
+    final names = run.isClass
+        ? (ref.read(activeClassProvider).value?.name ?? '')
+        : context.joinNames([
+            for (final k in kids)
+              if (run.childIds.contains(k.id)) k.name,
+          ]);
     final total = run.mission.steps(MiroLocaleScope.langOf(context)).length;
     final stop = await showConfirmExitSheet(
       context,
@@ -139,14 +142,21 @@ class _PlayPageState extends ConsumerState<PlayPage> {
                 ),
               ),
               const SizedBox(width: MiroSpace.x3),
-              AvatarStack(
-                size: 32,
-                overlap: 10,
-                avatars: [
-                  for (final k in players)
-                    KidAvatar(child: k, size: 32, border: true),
-                ],
-              ),
+              if (run.isClass)
+                ClassBadge(
+                  colorIndex:
+                      ref.watch(activeClassProvider).value?.colorIndex ?? 0,
+                  size: 32,
+                )
+              else
+                AvatarStack(
+                  size: 32,
+                  overlap: 10,
+                  avatars: [
+                    for (final k in players)
+                      KidAvatar(child: k, size: 32, border: true),
+                  ],
+                ),
             ],
           ),
         ),

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/providers/data_providers.dart';
 import '../../data/models/models.dart';
+import '../../data/repositories/class_repository.dart';
 import '../../data/repositories/repositories.dart';
 
 /// UUID v4 dari klien: membuat penyimpanan sesi idempoten (QA §5).
@@ -30,10 +31,15 @@ class MissionRunDraft {
     this.step = 0,
     this.toolsReady = const {},
     this.photos = const [],
+    this.photoBlurred = const [],
     this.completedAt,
     this.reflection = const RunReflection(),
     this.preview,
     this.saved,
+    this.classroomId,
+    this.attendees = 0,
+    this.groups,
+    this.classResult,
   });
 
   final String runId;
@@ -48,6 +54,9 @@ class MissionRunDraft {
   /// Foto yang sudah dikompres (07), maksimal 3. Hanya di memori.
   final List<Uint8List> photos;
 
+  /// Per foto: wajah sudah diburamkan (Abadikan versi Guru 51).
+  final List<bool> photoBlurred;
+
   /// Diisi saat langkah terakhir selesai.
   final DateTime? completedAt;
   final RunReflection reflection;
@@ -58,14 +67,25 @@ class MissionRunDraft {
   /// Hasil setelah tersimpan (dipakai 21 dan 31).
   final MissionRunResult? saved;
 
+  /// Mode kelas (Guru, 13): kelas, jumlah hadir, jumlah kelompok. Tanpa
+  /// data siswa; [childIds] kosong.
+  final String? classroomId;
+  final int attendees;
+  final int? groups;
+  final ClassRunResult? classResult;
+
+  bool get isClass => classroomId != null;
+
   MissionRunDraft copyWith({
     int? step,
     Set<int>? toolsReady,
     List<Uint8List>? photos,
+    List<bool>? photoBlurred,
     DateTime? completedAt,
     RunReflection? reflection,
     MissionRunResult? preview,
     MissionRunResult? saved,
+    ClassRunResult? classResult,
   }) =>
       MissionRunDraft(
         runId: runId,
@@ -75,10 +95,15 @@ class MissionRunDraft {
         step: step ?? this.step,
         toolsReady: toolsReady ?? this.toolsReady,
         photos: photos ?? this.photos,
+        photoBlurred: photoBlurred ?? this.photoBlurred,
         completedAt: completedAt ?? this.completedAt,
         reflection: reflection ?? this.reflection,
         preview: preview ?? this.preview,
         saved: saved ?? this.saved,
+        classroomId: classroomId,
+        attendees: attendees,
+        groups: groups,
+        classResult: classResult ?? this.classResult,
       );
 
   MissionRunInput input({required bool hasReflection}) => MissionRunInput(
@@ -129,6 +154,24 @@ class MissionRunController extends Notifier<MissionRunDraft?> {
     _persist();
   }
 
+  /// Mulai misi di kelas (13). Draf kelas tidak disimpan untuk dilanjutkan.
+  void startClass(
+    MissionData mission, {
+    required String classroomId,
+    required int attendees,
+    int? groups,
+  }) {
+    state = MissionRunDraft(
+      runId: newRunId(),
+      mission: mission,
+      childIds: const [],
+      startedAt: ref.read(clockProvider)(),
+      classroomId: classroomId,
+      attendees: attendees,
+      groups: groups,
+    );
+  }
+
   void resume(SavedRun saved, MissionData mission) {
     state = MissionRunDraft(
       runId: saved.runId,
@@ -161,16 +204,37 @@ class MissionRunController extends Notifier<MissionRunDraft?> {
     state = s.copyWith(completedAt: ref.read(clockProvider)());
   }
 
-  void addPhoto(Uint8List bytes) {
+  void addPhoto(Uint8List bytes, {bool blurred = false}) {
     final s = state;
     if (s == null || s.photos.length >= 3) return;
-    state = s.copyWith(photos: [...s.photos, bytes]);
+    state = s.copyWith(
+      photos: [...s.photos, bytes],
+      photoBlurred: [..._flags(s), blurred],
+    );
   }
+
+  /// Ganti foto (mis. setelah diburamkan manual).
+  void replacePhoto(int index, Uint8List bytes, {bool blurred = true}) {
+    final s = state;
+    if (s == null || index < 0 || index >= s.photos.length) return;
+    state = s.copyWith(
+      photos: [...s.photos]..[index] = bytes,
+      photoBlurred: [..._flags(s)]..[index] = blurred,
+    );
+  }
+
+  List<bool> _flags(MissionRunDraft s) => [
+        for (var i = 0; i < s.photos.length; i++)
+          i < s.photoBlurred.length && s.photoBlurred[i],
+      ];
 
   void removePhoto(int index) {
     final s = state;
     if (s == null || index < 0 || index >= s.photos.length) return;
-    state = s.copyWith(photos: [...s.photos]..removeAt(index));
+    state = s.copyWith(
+      photos: [...s.photos]..removeAt(index),
+      photoBlurred: [..._flags(s)]..removeAt(index),
+    );
   }
 
   void setReflection(RunReflection r) {
@@ -196,6 +260,7 @@ class MissionRunController extends Notifier<MissionRunDraft?> {
     final s = state;
     if (s == null) throw const AppException(AppErrorCode.notFound);
     final hasReflection = !s.reflection.isEmpty;
+    if (s.isClass) return _commitClass(s);
     final result = s.saved ??
         await _missions.completeMissionRun(
           s.input(hasReflection: hasReflection),
@@ -219,6 +284,36 @@ class MissionRunController extends Notifier<MissionRunDraft?> {
     await clearSaved();
     ref.invalidate(childrenProvider);
     ref.invalidate(accountProvider);
+    ref.invalidate(missionProgressProvider);
+    return result;
+  }
+
+  Future<MissionRunResult> _commitClass(MissionRunDraft s) async {
+    final preview = s.preview ?? await this.preview();
+    final cls = s.classResult ??
+        await ref.read(classRepositoryProvider).completeRun(
+              ClassRunInput(
+                runId: s.runId,
+                classroomId: s.classroomId!,
+                mission: s.mission,
+                startedAt: s.startedAt,
+                completedAt: s.completedAt ?? ref.read(clockProvider)(),
+                attendees: s.attendees,
+                groups: s.groups,
+                photoCount: s.photos.length,
+                teacherFeeling: s.reflection.parentFeeling,
+              ),
+            );
+    final result = preview!;
+    state = s.copyWith(saved: result, classResult: cls);
+    if (s.photos.isNotEmpty) {
+      await ref.read(momentRepositoryProvider).savePhotos(
+            runId: s.runId,
+            logIds: const {},
+            photos: s.photos,
+          );
+    }
+    ref.invalidate(classesProvider);
     ref.invalidate(missionProgressProvider);
     return result;
   }
