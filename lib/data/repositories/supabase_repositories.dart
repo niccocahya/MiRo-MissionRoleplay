@@ -87,6 +87,9 @@ class _LocalOverrides {
     return out;
   }
 
+  static Future<void> remove(String uid, String field) async =>
+      (await SharedPreferences.getInstance()).remove(_key(uid, field));
+
   static Future<void> write(String uid, String field, Object value) async {
     final p = await SharedPreferences.getInstance();
     if (value is int) {
@@ -109,12 +112,23 @@ class SupabaseAccountRepository implements AccountRepository {
       );
       if (row == null) return null;
       final local = await _LocalOverrides.read(uid);
-      // Kolom di database menang; nilai lokal hanya mengisi yang belum ada.
-      return Account.fromJson({
-        for (final e in local.entries)
-          if (!row.containsKey(e.key)) e.key: e.value,
-        ...row,
-      });
+      if (local.isEmpty) return Account.fromJson(row);
+      // Nilai yang disimpan di HP sebelum migrasi 0001 adalah pilihan
+      // pengguna; kolom server masih berisi nilai bawaan. Kirim sekali ke
+      // server lalu hapus dari HP. Sebelum migrasi: tetap dipakai dari HP.
+      final merged = {...row, ...local};
+      for (final e in local.entries) {
+        if (!row.containsKey(e.key)) continue;
+        try {
+          if (row[e.key] != e.value) {
+            await _db.from('parents').update({e.key: e.value}).eq('id', uid);
+          }
+          await _LocalOverrides.remove(uid, e.key);
+        } catch (_) {
+          // Coba lagi saat akun dimuat berikutnya; nilai HP tetap dipakai.
+        }
+      }
+      return Account.fromJson(merged);
     } catch (e, st) {
       _rethrow(e, st);
     }
@@ -194,6 +208,23 @@ class SupabaseChildRepository implements ChildRepository {
       final byChild = {for (final q in qs) readString(q['child_id']): q};
       CrashReporting.registerSensitive(rows.map((r) => readString(r['name'])));
       final prefs = await SharedPreferences.getInstance();
+      // Warna yang tersimpan di HP sebelum migrasi 0012: kirim sekali.
+      for (final r in rows) {
+        final id = readString(r['id']);
+        final local = prefs.getInt('child_color.$id');
+        if (local == null || !r.containsKey('avatar_color')) continue;
+        try {
+          if (r['avatar_color'] == null) {
+            await _db
+                .from('children')
+                .update({'avatar_color': local}).eq('id', id);
+            r['avatar_color'] = local;
+          }
+          await prefs.remove('child_color.$id');
+        } catch (_) {
+          // Coba lagi lain kali; warna HP tetap dipakai di bawah.
+        }
+      }
       return [
         for (final r in rows)
           ChildProfile.fromJson(
