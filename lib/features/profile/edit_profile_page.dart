@@ -11,7 +11,7 @@ import '../../data/repositories/repositories.dart';
 import '../../shared/widgets/layout/miro_layout.dart';
 import '../../shared/widgets/miro_avatar.dart';
 import '../../shared/widgets/miro_button.dart';
-import '../../shared/widgets/miro_controls.dart';
+import '../../shared/widgets/miro_chip.dart';
 import '../../shared/widgets/miro_feedback.dart';
 import '../../shared/widgets/miro_list.dart';
 import '../../shared/widgets/miro_text_field.dart';
@@ -116,14 +116,24 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             style: MiroText.label.copyWith(color: MiroColors.ink2),
           ),
           const SizedBox(height: MiroSpace.x2),
-          MiroSegmented<String>(
-            options: [
-              ('Bunda', context.tr('editProfile.bunda')),
-              ('Ayah', context.tr('editProfile.ayah')),
-              ('', context.tr('editProfile.other')),
+          // Desain 44: tiga tombol terpisah, terpilih navy.
+          Row(
+            children: [
+              for (final (i, (v, key)) in const [
+                ('Bunda', 'editProfile.bunda'),
+                ('Ayah', 'editProfile.ayah'),
+                ('', 'editProfile.other'),
+              ].indexed) ...[
+                if (i > 0) const SizedBox(width: MiroSpace.x2),
+                Expanded(
+                  child: MiroChip(
+                    label: context.tr(key),
+                    selected: _honorific == v,
+                    onTap: () => setState(() => _honorific = v),
+                  ),
+                ),
+              ],
             ],
-            value: _honorific,
-            onChanged: (v) => setState(() => _honorific = v),
           ),
           const SizedBox(height: MiroSpace.x5),
           MiroListGroup(

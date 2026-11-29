@@ -92,25 +92,33 @@ class _TypeConfirmState extends State<_TypeConfirm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: MiroColors.red50,
-                borderRadius: BorderRadius.circular(MiroRadius.lg),
-              ),
-              child: Icon(
-                PhosphorIcons.trash(PhosphorIconsStyle.bold),
-                color: MiroColors.red700,
-                size: 28,
+            // Desain 40: ikon kecil, judul, dan isi di tengah.
+            Center(
+              child: Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: MiroColors.red50,
+                  borderRadius: BorderRadius.circular(MiroRadius.lg),
+                ),
+                child: Icon(
+                  PhosphorIcons.trash(PhosphorIconsStyle.bold),
+                  color: MiroColors.red700,
+                  size: 28,
+                ),
               ),
             ),
             const SizedBox(height: MiroSpace.x3),
-            Text(widget.title, style: MiroText.h2),
+            Text(
+              widget.title,
+              textAlign: TextAlign.center,
+              style: MiroText.h2,
+            ),
             const SizedBox(height: 6),
             Text(
               widget.body,
+              textAlign: TextAlign.center,
               style: MiroText.body.copyWith(color: MiroColors.ink2),
             ),
             if (widget.extra != null) ...[

@@ -112,10 +112,13 @@ class _CompanionsPageState extends ConsumerState<CompanionsPage> {
                             variant: MiroButtonVariant.secondary,
                             onPressed: () async {
                               await Clipboard.setData(
-                                  ClipboardData(text: code),);
+                                ClipboardData(text: code),
+                              );
                               if (context.mounted) {
                                 showMiroToast(
-                                    context, context.tr('companions.copied'),);
+                                  context,
+                                  context.tr('companions.copied'),
+                                );
                               }
                             },
                           ),
