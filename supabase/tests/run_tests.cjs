@@ -1,0 +1,175 @@
+// Uji migrasi v2 di Postgres lokal (PGlite), tanpa menyentuh Supabase.
+//
+// Cara jalan (PGlite dipasang di luar repo):
+//   PGLITE_DIR=<folder berisi node_modules/@electric-sql/pglite> \
+//     node supabase/tests/run_tests.cjs
+//
+// Urutan: stub skema lama → data lama contoh → migrasi 0001..0010 → tes.
+// Ini menguji SQL dan logika (backfill, RPC, idempotensi, RLS lintas akun)
+// di atas STUB; staging dengan baseline produksi tetap wajib (DECISIONS H4).
+
+const fs = require('fs');
+const path = require('path');
+const pgliteDir = process.env.PGLITE_DIR || '.';
+const { PGlite } = require(path.join(pgliteDir, 'node_modules/@electric-sql/pglite/dist/index.cjs'));
+const { pgcrypto } = require(path.join(pgliteDir, 'node_modules/@electric-sql/pglite/dist/contrib/pgcrypto.cjs'));
+
+const root = path.join(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+
+const A = '00000000-0000-0000-0000-00000000000a'; // Bunda Dinda
+const B = '00000000-0000-0000-0000-00000000000b'; // akun lain
+const C = '00000000-0000-0000-0000-00000000000c'; // calon pendamping A
+const RAFI = '10000000-0000-0000-0000-000000000001';
+const NARA = '10000000-0000-0000-0000-000000000002';
+const BKID = '10000000-0000-0000-0000-000000000003';
+
+let failures = 0;
+function check(name, cond, detail) {
+  if (cond) {
+    console.log('  ok  ' + name);
+  } else {
+    failures++;
+    console.log('  GAGAL ' + name + (detail ? ' :: ' + JSON.stringify(detail) : ''));
+  }
+}
+
+async function as(db, uid, fn) {
+  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${uid}', false);`);
+  try {
+    return await fn();
+  } finally {
+    await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false);`);
+  }
+}
+
+async function main() {
+  const db = new PGlite({ extensions: { pgcrypto } });
+
+  console.log('1. Stub skema lama');
+  await db.exec(read('tests/stub_legacy_schema.sql'));
+
+  console.log('2. Data lama contoh (sebelum migrasi)');
+  const now = new Date('2026-11-27T05:00:00Z'); // Jumat 12.00 WIB
+  const todayEarlier = new Date(now.getTime() - 2 * 3600e3).toISOString();
+  await db.exec(`
+    insert into auth.users (id) values ('${A}'), ('${B}'), ('${C}');
+    insert into public.parents (id, full_name) values ('${A}', 'Dinda'), ('${B}', 'Lain');
+    insert into public.children (id, parent_id, name, age, total_xp) values
+      ('${RAFI}', '${A}', 'Rafi', 6, 470), ('${NARA}', '${A}', 'Nara', 5, 155),
+      ('${BKID}', '${B}', 'Anak B', 5, 0);
+    insert into public.roles_master values ('chef', 'Koki Kecil', 'Little Chef');
+    insert into public.achievements_master values ('chef_badge', 'Koki');
+    insert into public.missions_master (id, role_id, title_id, duration, xp_reward, skills_reward, achievement_reward_id) values
+      ('chef_1', 'chef', 'Salad Pelangi', '10 menit', 10, '{"kognitif": 2}', null),
+      ('chef_2', 'chef', 'Roti Isi', '15 menit', 10, '{"creativity": 3}', null),
+      ('chef_3', 'chef', 'Bola Biskuit', '15 menit', 10, '{"motorik": "3", "cognitive": 2, "empathy": 0}', 'chef_badge'),
+      ('chef_4', 'chef', 'Jus', 'sebentar', 25, '{}', null),
+      ('chef_10', 'chef', 'Piknik Koki', '30 menit', 10, '{}', null);
+    insert into public.mission_logs (child_id, role_id, mission_id, status, earned_xp, completed_at) values
+      ('${NARA}', 'chef', 'chef_1', 'completed', 20, '${todayEarlier}');
+    grant usage on schema public, auth, storage to authenticated;
+    grant all on all tables in schema public to authenticated;
+    grant all on all tables in schema storage to authenticated;
+    grant execute on function auth.uid() to authenticated;
+  `);
+
+  console.log('3. Migrasi');
+  const files = fs.readdirSync(path.join(root, 'migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f) && !f.startsWith('0099')).sort();
+  for (const f of files) {
+    await db.exec(read('migrations/' + f));
+    console.log('  diterapkan ' + f);
+  }
+  await db.exec(`grant all on all tables in schema public to authenticated;`);
+
+  console.log('4. Backfill');
+  const p = (await db.query(`select plan, plan_source, daily_goal_minutes, fish, onboarding_completed_at is not null as onb from public.parents where id = '${A}'`)).rows[0];
+  check('H1: akun lama jadi keluarga legacy', p.plan === 'family' && p.plan_source === 'legacy', p);
+  check('H11: akun lama selesai onboarding, target 15', p.onb && p.daily_goal_minutes === 15, p);
+  const ms = (await db.query(`select id, duration_minutes, xp_reward, is_capstone, xp_reward_before_v2 from public.missions_master order by id`)).rows;
+  const byId = Object.fromEntries(ms.map((m) => [m.id, m]));
+  check('H7: durasi teks → menit, gagal parse → 10', byId.chef_3.duration_minutes === 15 && byId.chef_4.duration_minutes === 10, ms);
+  check('H8: urutan alami, chef_10 = Puncak', byId.chef_10.is_capstone && !byId.chef_4.is_capstone, ms);
+  check('H2: xp 10 → 20, Puncak 60, nilai lain tetap', byId.chef_3.xp_reward === 20 && byId.chef_10.xp_reward === 60 && byId.chef_4.xp_reward === 25, ms);
+  check('H2: nilai lama disimpan untuk rollback', byId.chef_3.xp_reward_before_v2 === 10, ms);
+  const owner = (await db.query(`select role from public.account_members where account_id = '${A}' and user_id = '${A}'`)).rows;
+  check('0003: pemilik lama jadi anggota owner', owner.length === 1 && owner[0].role === 'owner', owner);
+
+  console.log('5. RPC complete_mission_run (kasus sama dengan tes Dart)');
+  const RUN = '20000000-0000-0000-0000-000000000001';
+  const call = (uid, run, kids, photos = 1, mission = 'chef_3') => as(db, uid, () => db.query(
+    `select public.complete_mission_run($1, $2, $3::uuid[], $4, $5, $6, false) as r`,
+    [run, mission, kids, new Date(now.getTime() - 20 * 60e3).toISOString(), now.toISOString(), photos],
+  ));
+  const r1 = (await call(A, RUN, [RAFI, NARA])).rows[0].r;
+  const xp = Object.fromEntries(r1.participants.map((x) => [x.child_id, x.xp]));
+  // repositories_test.dart: Rafi 30 (20 + foto 5 + pertama 5), Nara 25.
+  check('Rafi +30, Nara +25 (identik dengan Dart)', xp[RAFI] === 30 && xp[NARA] === 25, r1);
+  const kids = Object.fromEntries((await db.query(`select id, total_xp from public.children`)).rows.map((k) => [k.id, k.total_xp]));
+  check('total_xp bertambah', kids[RAFI] === 500 && kids[NARA] === 180, kids);
+  const stats = (await db.query(`select motoric_score, cognitive_score, empathy_score from public.child_stats where child_id = '${RAFI}'`)).rows[0];
+  check('poin skill (alias motorik) masuk, poin 0 diabaikan', stats.motoric_score === 3 && stats.cognitive_score === 2 && stats.empathy_score === 0, stats);
+  const prog = (await db.query(`select unlocked_level from public.child_role_progress where child_id = '${RAFI}'`)).rows[0];
+  check('child_role_progress dibuat', prog.unlocked_level === 2, prog);
+  const badge = (await db.query(`select count(*)::int as n from public.child_achievements where achievement_id = 'chef_badge'`)).rows[0].n;
+  check('lencana misi untuk kedua anak', badge === 2, badge);
+  const logs = (await db.query(`select earned_xp, run_id is not null as has_run from public.mission_logs where mission_id = 'chef_3' order by earned_xp`)).rows;
+  check('mission_logs per anak, bonus di earned_xp (H2), dengan run_id', logs.length === 2 && logs[0].earned_xp === 25 && logs.every((l) => l.has_run), logs);
+
+  const r2 = (await call(A, RUN, [RAFI, NARA])).rows[0].r;
+  const logCount = (await db.query(`select count(*)::int as n from public.mission_logs where mission_id = 'chef_3'`)).rows[0].n;
+  check('idempoten: run_id sama tidak menulis lagi (QA §5)', JSON.stringify(r2) === JSON.stringify(r1) && logCount === 2, { logCount });
+
+  const r3 = (await call(A, '20000000-0000-0000-0000-000000000002', [RAFI])).rows[0].r;
+  check('mengulang misi: replay tanpa XP', r3.participants[0].xp === 0 && r3.participants[0].replay === true, r3);
+
+  console.log('6. Keamanan lintas akun');
+  let denied = false;
+  try { await call(B, '20000000-0000-0000-0000-000000000003', [RAFI]); } catch (e) { denied = /forbidden/.test(e.message); }
+  check('akun B tidak bisa menyelesaikan misi untuk anak A', denied);
+  let mixed = false;
+  try { await call(A, '20000000-0000-0000-0000-000000000004', [RAFI, BKID]); } catch (e) { mixed = /forbidden/.test(e.message); }
+  check('anak dari dua akun dalam satu sesi ditolak', mixed);
+  const seenByB = (await as(db, B, () => db.query(`select id from public.children`))).rows.map((r) => r.id);
+  check('RLS: B hanya melihat anaknya sendiri', seenByB.length === 1 && seenByB[0] === BKID, seenByB);
+  const runsByB = (await as(db, B, () => db.query(`select id from public.mission_runs`))).rows;
+  check('RLS: B tidak melihat sesi A', runsByB.length === 0, runsByB);
+  let directInsert = false;
+  try {
+    await as(db, A, () => db.query(`insert into public.mission_runs (id, account_id, mission_id) values (gen_random_uuid(), '${A}', 'chef_1')`));
+  } catch (e) { directInsert = true; }
+  check('klien tidak bisa menulis mission_runs langsung', directInsert);
+
+  console.log('7. Pendamping (undangan)');
+  const code = (await as(db, A, () => db.query(`select public.create_invite() as c`))).rows[0].c;
+  check('kode 6 karakter tanpa O/0/I/1', /^[A-HJ-NP-Z2-9]{6}$/.test(code), code);
+  const seenByCBefore = (await as(db, C, () => db.query(`select id from public.children`))).rows.length;
+  await as(db, C, () => db.query(`select public.redeem_invite($1)`, [code.toLowerCase()]));
+  const seenByC = (await as(db, C, () => db.query(`select id from public.children order by name`))).rows.length;
+  check('pendamping melihat anak akun A setelah menukar kode', seenByCBefore === 0 && seenByC === 2, { seenByCBefore, seenByC });
+  let reuse = false;
+  try { await as(db, B, () => db.query(`select public.redeem_invite($1)`, [code])); } catch (e) { reuse = /invalid_code/.test(e.message); }
+  check('kode sekali pakai', reuse);
+  const del = await as(db, C, () => db.query(`delete from public.children where id = '${NARA}' returning id`));
+  check('pendamping tidak bisa menghapus anak (PRD F15)', del.rows.length === 0, del.rows);
+
+  console.log('8. Streak dan ikan');
+  await db.exec(`update public.parents set fish = 250, streak_freezes = 1 where id = '${A}'`);
+  await as(db, A, () => db.query(`select public.buy_streak_freeze()`));
+  const afterBuy = (await db.query(`select fish, streak_freezes from public.parents where id = '${A}'`)).rows[0];
+  check('beli pembeku: -100 ikan, +1 pembeku', afterBuy.fish === 150 && afterBuy.streak_freezes === 2, afterBuy);
+  let maxed = false;
+  try { await as(db, A, () => db.query(`select public.buy_streak_freeze()`)); } catch (e) { maxed = true; }
+  check('pembeku maksimal 2', maxed);
+  let poor = false;
+  try { await as(db, A, () => db.query(`select public.restore_streak((now() at time zone 'Asia/Jakarta')::date - 1)`)); } catch (e) { poor = /not_enough_fish/.test(e.message); }
+  check('pulihkan streak butuh 200 ikan', poor);
+
+  console.log(failures === 0 ? '\nSEMUA LULUS' : `\n${failures} GAGAL`);
+  process.exit(failures === 0 ? 0 : 1);
+}
+
+main().catch((e) => {
+  console.error('ERROR:', e.message);
+  process.exit(2);
+});

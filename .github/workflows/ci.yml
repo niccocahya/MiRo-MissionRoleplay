@@ -35,6 +35,14 @@ jobs:
       - name: Tes (unit, widget, golden)
         run: flutter test
 
+      - name: Uji migrasi SQL (PGlite, stub skema lama)
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/pgtest" && cd "$RUNNER_TEMP/pgtest"
+          npm init -y >/dev/null && npm install @electric-sql/pglite@0.6.1 --silent
+          cd "$GITHUB_WORKSPACE"
+          PGLITE_DIR="$RUNNER_TEMP/pgtest" node supabase/tests/run_tests.cjs
+
       - name: Build APK debug
         # Kredensial asli tidak pernah ada di CI; nilai palsu cukup untuk
         # memastikan aplikasi bisa dikompilasi.
