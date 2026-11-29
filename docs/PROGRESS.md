@@ -650,3 +650,13 @@ Dari kode Flutter (skema produksi belum terbaca; dicocokkan ulang saat baseline 
 | Reflection | `reflections` (perasaan = indeks 0..4) | kode |
 | Durasi misi | `missions_master.duration` (teks) → kolom baru `duration_minutes` | 0002, H7 |
 | Misi Puncak | kolom baru `missions_master.is_capstone`; urutan = urutan alami `id` | 0002, H8, K15 |
+
+---
+
+## Migrasi v2 diterapkan ke PRODUKSI (30 November 2026)
+
+- Dijalankan Nic lewat SQL Editor memakai `supabase/deploy/v2_production.sql` (dibuat `tool/build_deploy_sql.py`, satu transaksi, lulus 46 cek di PGlite). Staging tidak bisa dibuat (batas 2 proyek gratis).
+- Dicek setelahnya (hanya baca): semua kolom, fungsi (`complete_mission_run`, `open_daily_chest`, `buy_streak_freeze`, `complete_class_run`, `create_invite`, `account_members_view`, `guard_parent_plan`), tabel v2, bucket `memories` ada; RLS aktif di semua tabel public; 7 akun = Keluarga legacy (H1); 7 pemilik di `account_members`; 18 misi `xp_reward` 20 dan `sort_order` terisi; 15 versi tercatat di `supabase_migrations`.
+- Cadangan sebelum migrasi: `backup_v2.parents`, `backup_v2.missions_master`. Hapus setelah v2 stabil.
+- Belum: penyalinan foto lama ke bucket privat (H3), Edge Function `verify-purchase`.
+
