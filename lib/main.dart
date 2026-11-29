@@ -12,6 +12,7 @@ import 'core/l10n/tr.dart';
 import 'core/services/crash_reporting.dart';
 import 'core/theme/app_scroll_behavior.dart';
 import 'core/theme/miro_theme.dart';
+import 'features/settings/billing_controller.dart';
 
 // IMPORT WIDGET PINGUIN GLOBAL
 // Mink (PenguinChatButton) DISEMBUNYIKAN SEMENTARA atas permintaan --
@@ -99,6 +100,9 @@ class MyApp extends ConsumerWidget {
     // diganti — banyak widget anak pilih field *_id / *_en berdasarkan ini.
     final lang = ref.watch(languageProvider);
     final textSize = ref.watch(textSizeProvider);
+    // Pembelian yang belum selesai (misalnya offline saat bayar) dikirim ulang
+    // toko saat app dibuka; pendengarnya harus hidup sejak awal (Fase 8).
+    ref.listen(billingProvider, (_, __) {});
 
     // App ini SENGAJA satu mode aja (terang) -- dark mode sempat dibangun
     // penuh lalu diminta dicabut total karena nggak cocok sama identitas

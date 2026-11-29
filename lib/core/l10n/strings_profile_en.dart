@@ -115,7 +115,6 @@ const Map<String, String> kStringsProfileEn = {
   'children.companionsBody': 'Invite a partner or family member to play',
   'plan.freeName': 'Free',
   'plan.familyName': 'Family',
-
   'childEdit.title': "Edit {name}'s details",
   'childEdit.name': 'Nickname',
   'childEdit.nameError': "Add your child's nickname first.",
@@ -135,10 +134,10 @@ const Map<String, String> kStringsProfileEn = {
   'deleteChild.download': "Download {name}'s photos first",
   'deleteChild.confirm': 'DELETE',
   'deleteChild.done': "{name}'s profile deleted",
-
   'companions.title': 'Invite a grown-up',
   'companions.headline': 'Playing together is more fun',
-  'companions.body': 'Grown-ups you invite can start missions and see the same memories.',
+  'companions.body':
+      'Grown-ups you invite can start missions and see the same memories.',
   'companions.code': 'Invite code',
   'companions.valid': 'Valid for 48 hours',
   'companions.make': 'CREATE CODE',
@@ -151,12 +150,13 @@ const Map<String, String> kStringsProfileEn = {
   'companions.unnamed': 'Grown-up',
   'companions.remove': 'Remove',
   'companions.removeTitle': 'Remove {name}?',
-  'companions.removeBody': "They won't be able to start missions or see the children's memories.",
+  'companions.removeBody':
+      "They won't be able to start missions or see the children's memories.",
   'companions.serverWait':
       'Invites turn on after a server update. Until then only the owner can use this account.',
   'companions.limit': 'This plan has reached its grown-up limit.',
-  'companions.shareText': "Let's play together on MiRO. Enter code {code} within 48 hours.",
-
+  'companions.shareText':
+      "Let's play together on MiRO. Enter code {code} within 48 hours.",
   'plans.title': 'Family plan',
   'plans.rolesTitle': 'Three new roles are waiting for {name}',
   'plans.rolesBody': 'Every role and mission unlocked, with certificates.',
@@ -177,23 +177,30 @@ const Map<String, String> kStringsProfileEn = {
   'plans.firstPay': 'First payment',
   'plans.cta': 'TRY FREE FOR 7 DAYS',
   'plans.terms':
-      'Free until {date}. Then {price} per {period}, unless you cancel in Settings before that date.',
+      'Free until {date}. Then {price} per {period}, unless you cancel in your app store before that date.',
   'plans.year': 'year',
   'plans.month': 'month',
-  'plans.soon': "Payments open soon. We'll let you know with a notification.",
   'plans.active': 'Family plan active',
-  'plans.activeBody': 'Every role and family feature is unlocked for your account.',
-
+  'plans.activeBody':
+      'Every role and family feature is unlocked for your account.',
+  'plans.restore': 'Restore purchase',
+  'plans.unavailable': 'The app store is not ready yet. Try again shortly.',
+  'plans.failed': 'We could not confirm the payment. Try Restore purchase.',
+  'plans.offline':
+      'The store recorded your purchase. The plan turns on once you are online.',
+  'plans.activated': 'Family plan active. Every role is unlocked.',
+  'plans.trialBody': 'Free trial until {date}. Manage or cancel in {store}.',
+  'plans.storeBody': 'Renews on {date}. Manage or cancel in {store}.',
   'locked.waiting': '{n} missions waiting',
   'locked.title': '{role} unlocks with the Family plan',
   'locked.planLabel': 'Family plan',
-
   'inbox.title': 'Notifications',
   'inbox.markRead': 'Mark as read',
   'inbox.today': 'Today',
   'inbox.week': 'This week',
   'inbox.older': 'Earlier',
   'inbox.emptyTitle': 'No notifications yet',
-  'inbox.emptyBody': 'News about missions, badges, and collages will show up here.',
+  'inbox.emptyBody':
+      'News about missions, badges, and collages will show up here.',
   'inbox.unread': 'unread',
 };

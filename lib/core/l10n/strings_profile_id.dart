@@ -139,7 +139,8 @@ const Map<String, String> kStringsProfileId = {
   'childEdit.saved': 'Data {name} tersimpan',
   'childEdit.save': 'SIMPAN PERUBAHAN',
   'deleteChild.title': 'Hapus profil {name}?',
-  'deleteChild.body': 'Yang ikut terhapus permanen dan tidak bisa dikembalikan:',
+  'deleteChild.body':
+      'Yang ikut terhapus permanen dan tidak bisa dikembalikan:',
   'deleteChild.missions': 'misi',
   'deleteChild.badges': 'lencana',
   'deleteChild.photos': 'foto momen',
@@ -164,7 +165,8 @@ const Map<String, String> kStringsProfileId = {
   'companions.unnamed': 'Pendamping',
   'companions.remove': 'Hapus',
   'companions.removeTitle': 'Hapus {name} sebagai pendamping?',
-  'companions.removeBody': 'Dia tidak bisa lagi memulai misi atau melihat memori anak.',
+  'companions.removeBody':
+      'Dia tidak bisa lagi memulai misi atau melihat memori anak.',
   'companions.serverWait':
       'Undangan pendamping aktif setelah pembaruan server. Sementara itu, akun ini hanya bisa dipakai pemiliknya.',
   'companions.limit': 'Batas pendamping di paket ini sudah tercapai.',
@@ -174,7 +176,8 @@ const Map<String, String> kStringsProfileId = {
   // Paket Keluarga (38)
   'plans.title': 'Paket Keluarga',
   'plans.rolesTitle': 'Tiga peran baru menunggu {name}',
-  'plans.rolesBody': 'Semua peran dan misinya terbuka, lengkap dengan sertifikat.',
+  'plans.rolesBody':
+      'Semua peran dan misinya terbuka, lengkap dengan sertifikat.',
   'plans.kids': '{names} ikut main, tiap anak punya level dan memori sendiri',
   'plans.kidsPlain': 'Sampai 5 anak, tiap anak punya level dan memori sendiri',
   'plans.collage': 'Kolase bulanan tanpa batas foto',
@@ -192,12 +195,22 @@ const Map<String, String> kStringsProfileId = {
   'plans.firstPay': 'Pembayaran pertama',
   'plans.cta': 'COBA GRATIS 7 HARI',
   'plans.terms':
-      'Gratis sampai {date}. Setelah itu {price} per {period}, kecuali dibatalkan di Pengaturan sebelum tanggal itu.',
+      'Gratis sampai {date}. Setelah itu {price} per {period}, kecuali dibatalkan di toko aplikasi sebelum tanggal itu.',
   'plans.year': 'tahun',
   'plans.month': 'bulan',
-  'plans.soon': 'Pembayaran dibuka sebentar lagi. Kami kabari lewat notifikasi.',
   'plans.active': 'Paket Keluarga aktif',
-  'plans.activeBody': 'Semua peran dan fitur keluarga sudah terbuka untuk akunmu.',
+  'plans.activeBody':
+      'Semua peran dan fitur keluarga sudah terbuka untuk akunmu.',
+  'plans.restore': 'Pulihkan pembelian',
+  'plans.unavailable': 'Toko aplikasi belum siap. Coba lagi sebentar lagi.',
+  'plans.failed': 'Pembayaran belum bisa dipastikan. Coba Pulihkan pembelian.',
+  'plans.offline':
+      'Pembelian tercatat di toko. Paket aktif setelah HP tersambung internet.',
+  'plans.activated': 'Paket Keluarga aktif. Semua peran terbuka.',
+  'plans.trialBody':
+      'Uji coba gratis sampai {date}. Atur atau berhenti langganan di {store}.',
+  'plans.storeBody':
+      'Diperpanjang otomatis {date}. Atur atau berhenti langganan di {store}.',
 
   // Peran terkunci (46)
   'locked.waiting': '{n} misi menunggu',

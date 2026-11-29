@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:miro_app/core/providers/data_providers.dart';
+import 'package:miro_app/data/billing/billing.dart';
 import 'package:miro_app/data/models/models.dart';
 import 'package:miro_app/data/repositories/account_actions.dart';
 import 'package:miro_app/data/repositories/companion_repository.dart';
@@ -12,6 +13,7 @@ import 'package:miro_app/features/profile/children_page.dart';
 import 'package:miro_app/features/profile/companions_page.dart';
 import 'package:miro_app/features/profile/edit_profile_page.dart';
 import 'package:miro_app/features/profile/profile_home_page.dart';
+import 'package:miro_app/features/settings/billing_controller.dart';
 import 'package:miro_app/features/settings/plans_page.dart';
 import 'package:miro_app/features/settings/privacy_page.dart';
 import 'package:miro_app/features/settings/settings_page.dart';
@@ -36,8 +38,17 @@ FakeData freeData() {
   return d;
 }
 
-List<Override> phase6Overrides(FakeData d, {AccountActions? actions}) => [
+List<Override> phase6Overrides(
+  FakeData d, {
+  AccountActions? actions,
+  BillingStore? store,
+  PurchaseVerifier? verifier,
+}) =>
+    [
       ...adventureOverrides(d),
+      billingStoreProvider.overrideWithValue(store ?? FakeBillingStore()),
+      purchaseVerifierProvider
+          .overrideWithValue(verifier ?? FakePurchaseVerifier()),
       accountActionsProvider.overrideWithValue(actions ?? FakeAccountActions()),
       companionRepositoryProvider.overrideWithValue(FakeCompanionRepository()),
       inboxMarkReadProvider.overrideWithValue((_) async {}),

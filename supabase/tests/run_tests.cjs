@@ -217,6 +217,32 @@ async function main() {
   const logsForClass = (await db.query(`select count(*)::int n from public.mission_logs where run_id = '${runC}'`)).rows[0].n;
   check('sesi kelas tidak menulis data anak', logsForClass === 0, logsForClass);
 
+  console.log('12. Langganan (0015)');
+  let planBlocked = false;
+  try { await as(db, B, () => db.query(`update public.parents set plan_expires_at = now() + interval '10 years' where id = '${B}'`)); } catch (e) { planBlocked = /plan_is_server_managed/.test(e.message); }
+  check('klien tidak bisa mengubah masa paket sendiri', planBlocked);
+  await as(db, B, () => db.query(`update public.parents set full_name = 'Lain Lagi' where id = '${B}'`));
+  const bName = (await db.query(`select full_name, plan from public.parents where id = '${B}'`)).rows[0];
+  check('kolom lain tetap bisa diubah klien', bName.full_name === 'Lain Lagi' && bName.plan === 'family', bName);
+  const D = '00000000-0000-0000-0000-00000000000d';
+  await db.exec(`insert into auth.users (id) values ('${D}')`);
+  await as(db, D, () => db.query(`insert into public.parents (id, email, full_name, plan, plan_source) values ('${D}', 'd@contoh.id', 'D', 'family', 'legacy')`));
+  const dPlan = (await db.query(`select plan, plan_source from public.parents where id = '${D}'`)).rows[0];
+  check('akun baru dari klien selalu Gratis', dPlan.plan === 'free' && dPlan.plan_source === null, dPlan);
+  let upgradeBlocked = false;
+  try { await as(db, D, () => db.query(`update public.parents set plan = 'family' where id = '${D}'`)); } catch (e) { upgradeBlocked = /plan_is_server_managed/.test(e.message); }
+  check('akun Gratis tidak bisa menaikkan paket sendiri', upgradeBlocked);
+  await db.exec(`update public.parents set plan = 'family', plan_source = 'store', plan_expires_at = now() + interval '7 days' where id = '${B}'`);
+  await db.exec(`insert into public.subscriptions (parent_id, platform, product_id, store_ref, status) values ('${B}', 'android', 'miro_plus_yearly', 'tok-b', 'trial')`);
+  const subsByA = (await as(db, A, () => db.query(`select * from public.subscriptions`))).rows;
+  const subsByB = (await as(db, B, () => db.query(`select * from public.subscriptions`))).rows;
+  check('server bisa mengaktifkan paket; langganan hanya terlihat pemiliknya', subsByA.length === 0 && subsByB.length === 1, { subsByA, subsByB });
+  let subWrite = false;
+  try { await as(db, B, () => db.query(`insert into public.subscriptions (parent_id, platform, product_id, store_ref, status) values ('${B}', 'android', 'x', 'tok-fake', 'active')`)); } catch (e) { subWrite = /row-level security|permission denied/.test(e.message); }
+  check('klien tidak bisa menulis langganan', subWrite);
+  const legacyA = (await db.query(`select plan, plan_source from public.parents where id = '${A}'`)).rows[0];
+  check('pengguna lama tetap Keluarga legacy', legacyA.plan === 'family' && legacyA.plan_source === 'legacy', legacyA);
+
   console.log(failures === 0 ? '\nSEMUA LULUS' : `\n${failures} GAGAL`);
   process.exit(failures === 0 ? 0 : 1);
 }

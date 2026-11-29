@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,7 @@ import '../../core/l10n/tr.dart';
 import '../../core/providers/data_providers.dart';
 import '../../core/theme/miro_tokens.dart';
 import '../../core/utils/miro_date.dart';
+import '../../data/billing/billing.dart';
 import '../../data/models/models.dart';
 import '../../shared/widgets/kid_avatar.dart';
 import '../../shared/widgets/layout/miro_layout.dart';
@@ -16,15 +19,17 @@ import '../../shared/widgets/miro_avatar.dart';
 import '../../shared/widgets/miro_button.dart';
 import '../../shared/widgets/miro_card.dart';
 import '../../shared/widgets/miro_feedback.dart';
+import '../../shared/widgets/miro_text_link.dart';
 import '../../shared/widgets/radio_card.dart';
 import '../adventure/labels.dart';
+import 'billing_controller.dart';
 import 'widgets/plan_widgets.dart';
 
 /// Peran yang terbuka di paket Gratis (HANDOFF 46).
 const kFreeRoles = {'chef', 'doctor'};
 
-/// Paket Keluarga (HANDOFF 38). Status dari `parents.plan`; pembayaran asli
-/// di Fase 8, jadi CTA memberi tahu bahwa pembayaran segera dibuka.
+/// Paket Keluarga (HANDOFF 38). Status dari `parents.plan`, yang hanya diubah
+/// server setelah pembelian diverifikasi (Fase 8, migrasi 0015).
 class PlansPage extends ConsumerStatefulWidget {
   const PlansPage({super.key});
 
@@ -38,6 +43,21 @@ class _PlansPageState extends ConsumerState<PlansPage> {
   @override
   Widget build(BuildContext context) {
     final account = ref.watch(accountProvider).value;
+    final billing = ref.watch(billingProvider);
+    ref.listen(billingProvider, (prev, next) {
+      final issue = next.issue;
+      if (issue != null && issue != prev?.issue) {
+        showMiroToast(context, context.tr('plans.${issue.name}'));
+        ref.read(billingProvider.notifier).clearIssue();
+      }
+      if (next.activated && prev?.activated != true) {
+        showMiroToast(context, context.tr('plans.activated'));
+      }
+    });
+    String price(String id, String fallbackKey) =>
+        billing.prices[id] ?? context.tr(fallbackKey);
+    final yearlyPrice = price(kFamilyYearly, 'plans.yearlyPrice');
+    final monthlyPrice = price(kFamilyMonthly, 'plans.monthlyPrice');
     final kids = ref.watch(childrenProvider).value ?? const <ChildProfile>[];
     final family = account?.plan == Plan.family;
     final today = MiroDate.dayOf(ref.watch(clockProvider)());
@@ -62,9 +82,7 @@ class _PlansPageState extends ConsumerState<PlansPage> {
                   'plans.terms',
                   args: {
                     'date': day(7),
-                    'price': context.tr(
-                      _yearly ? 'plans.yearlyPrice' : 'plans.monthlyPrice',
-                    ),
+                    'price': _yearly ? yearlyPrice : monthlyPrice,
                     'period':
                         context.tr(_yearly ? 'plans.year' : 'plans.month'),
                   },
@@ -74,8 +92,15 @@ class _PlansPageState extends ConsumerState<PlansPage> {
               ),
               primary: MiroButton(
                 label: context.tr('plans.cta'),
+                loading: billing.busy,
                 onPressed: () =>
-                    showMiroToast(context, context.tr('plans.soon')),
+                    ref.read(billingProvider.notifier).buy(yearly: _yearly),
+              ),
+              secondary: MiroTextLink(
+                label: context.tr('plans.restore'),
+                onPressed: billing.busy
+                    ? null
+                    : () => ref.read(billingProvider.notifier).restore(),
               ),
             ),
       body: family
@@ -83,7 +108,7 @@ class _PlansPageState extends ConsumerState<PlansPage> {
               illustration:
                   const MascotImage(pose: MascotPose.wave, height: 130),
               title: context.tr('plans.active'),
-              body: context.tr('plans.activeBody'),
+              body: _activeBody(context, account),
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,7 +173,7 @@ class _PlansPageState extends ConsumerState<PlansPage> {
                       RadioCard(
                         title: context.tr('plans.yearly'),
                         subtitle:
-                            '${context.tr('plans.yearlyPrice')}, ${context.tr('plans.yearlyMonthly')}. ${context.tr('plans.save')}',
+                            '$yearlyPrice, ${context.tr('plans.yearlyMonthly')}. ${context.tr('plans.save')}',
                         selected: _yearly,
                         onTap: () => setState(() => _yearly = true),
                       ),
@@ -156,7 +181,7 @@ class _PlansPageState extends ConsumerState<PlansPage> {
                       RadioCard(
                         title: context.tr('plans.monthly'),
                         subtitle:
-                            '${context.tr('plans.monthlyPrice')} ${context.tr('plans.perMonth')}. ${context.tr('plans.cancelAnytime')}',
+                            '$monthlyPrice ${context.tr('plans.perMonth')}. ${context.tr('plans.cancelAnytime')}',
                         selected: !_yearly,
                         onTap: () => setState(() => _yearly = false),
                       ),
@@ -177,6 +202,25 @@ class _PlansPageState extends ConsumerState<PlansPage> {
                 ),
               ],
             ),
+    );
+  }
+
+  /// Akun dari toko: tanggal uji coba atau perpanjangan + tempat mengatur.
+  String _activeBody(
+    BuildContext context,
+    Account? account,
+  ) {
+    if (account?.planSource != 'store') return context.tr('plans.activeBody');
+    final trial = account?.trialEndsAt;
+    final end = trial ?? account?.planExpiresAt;
+    if (end == null) return context.tr('plans.activeBody');
+    final local = end.toLocal();
+    return context.tr(
+      trial != null ? 'plans.trialBody' : 'plans.storeBody',
+      args: {
+        'date': '${local.day} ${context.monthName(local.month)}',
+        'store': Platform.isIOS ? 'App Store' : 'Google Play',
+      },
     );
   }
 }
