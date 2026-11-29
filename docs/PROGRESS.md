@@ -420,6 +420,7 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 | K33 | 5 | Sertifikat diraih = semua misi peran selesai ATAU semua lencana prasyarat lama. | Sertifikat pengguna uji coba lama tidak boleh hilang. |
 | K34 | 5 | Memori hanya menampilkan sesi yang punya foto; sesi lama digabung per misi + menit selesai. | Data lama tidak punya run id. |
 | K35 | 5 | Baseline produksi ditulis sebagai `0000_baseline.sql` idempoten dari katalog Postgres (bukan `supabase db pull`). | CLI belum login; MCP read-only cukup untuk katalog. Hasilnya diuji dengan semua migrasi. |
+| K36 | 5 | Tidak ada Misi Puncak otomatis: `is_capstone` hanya dari data; 0002 membuat kolom tanpa mengisinya; app tidak lagi menebak misi terakhir sebagai Puncak. | Keputusan Nic 29 Nov 2026: produksi hanya punya misi biasa; Puncak ditandai saat kontennya ditulis. Sertifikat tetap diraih dengan menyelesaikan semua misi peran. |
 
 ---
 
@@ -441,7 +442,7 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 | `is_active` ada | Misi nonaktif sempat tampil | Disaring di app |
 | Tips di `general_tips_id/en` (jsonb), bukan hanya `parent_material_*` | Tips kosong di 04 | `MissionData.tip` membaca keduanya |
 | Gambar langkah = path relatif `mission-assets` dengan nama file tidak konsisten (`M1_2.PNG.jpg`, `.jpg`) | Gambar langkah tidak tampil di 04 | Kandidat URL berurutan (`missionImageCandidates`) + maskot jika gagal |
-| Hanya 3 sampai 4 misi per peran; belum ada konten Misi Puncak | Aturan H8 menjadikan misi terakhir (mis. "Restoran Mini") Misi Puncak 60 XP | **Butuh keputusan Nic** (lihat titik berhenti berikutnya) |
+| Hanya 3 sampai 4 misi per peran; belum ada konten Misi Puncak | Aturan H8 akan menjadikan misi terakhir (mis. "Restoran Mini") Misi Puncak 60 XP | Keputusan Nic: tidak ada Puncak otomatis (K36) |
 | `mission_logs.mission_id` uuid + FK; `mission_runs.mission_id` dibuat uuid + FK (0004) | RPC 0010 gagal (text vs uuid) | 0010 memakai uuid misi |
 | Trigger lama: `grant_achievement_on_completion` (UPDATE status → lencana), notifikasi misi/lencana/sertifikat | Tetap jalan berdampingan | Masuk baseline |
 | `child_certifications` ada (tidak pernah ditulis app) | - | Sertifikat v2 dihitung (misi peran selesai atau lencana prasyarat lama) |

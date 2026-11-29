@@ -99,8 +99,8 @@ async function main() {
   const ms = (await db.query(`select id, duration_minutes, xp_reward, is_capstone, xp_reward_before_v2 from public.missions_master order by id`)).rows;
   const byId = Object.fromEntries(ms.map((m) => [m.id, m]));
   check('H7: durasi kosong → 10', byId[CHEF_3].duration_minutes === 15 && byId[CHEF_4].duration_minutes === 10, ms);
-  check('H8: urutan dari gambar langkah, M5 = Puncak', byId[CHEF_10].is_capstone && !byId[CHEF_4].is_capstone, ms);
-  check('H2: xp 10 → 20, Puncak 60, nilai lain tetap', byId[CHEF_3].xp_reward === 20 && byId[CHEF_10].xp_reward === 60 && byId[CHEF_4].xp_reward === 25, ms);
+  check('H8/K36: belum ada Misi Puncak otomatis', ms.every((m) => !m.is_capstone), ms);
+  check('H2: xp 10 → 20, nilai lain tetap', byId[CHEF_3].xp_reward === 20 && byId[CHEF_10].xp_reward === 20 && byId[CHEF_4].xp_reward === 25, ms);
   check('H2: nilai lama disimpan untuk rollback', byId[CHEF_3].xp_reward_before_v2 === 10, ms);
   const owner = (await db.query(`select role from public.account_members where account_id = '${A}' and user_id = '${A}'`)).rows;
   check('0003: pemilik lama jadi anggota owner', owner.length === 1 && owner[0].role === 'owner', owner);

@@ -29,21 +29,9 @@ update public.missions_master
 alter table public.missions_master
   alter column duration_minutes set default 10;
 
--- H8: per peran, misi aktif dengan urutan tertinggi = Misi Puncak (sama
--- dengan `orderMissions` di aplikasi). PERIKSA hasilnya di staging.
-with ranked as (
-  select id,
-         row_number() over (
-           partition by role_id
-           order by sort_order desc nulls last, id desc
-         ) as rn
-    from public.missions_master
-   where coalesce(is_active, true)
-)
-update public.missions_master m
-   set is_capstone = true
-  from ranked r
- where m.id = r.id and r.rn = 1;
+-- H8: kolom is_capstone dibuat (default false) tetapi TIDAK diisi otomatis.
+-- Produksi hanya punya 3 sampai 4 misi biasa per peran; Misi Puncak baru
+-- ditandai saat kontennya ditulis (keputusan Nic 29 Nov 2026, K36).
 
 -- H2: simpan nilai lama (untuk rollback), lalu misi biasa 10 → 20 dan
 -- Misi Puncak → 60.

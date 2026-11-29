@@ -107,11 +107,10 @@ void main() {
           isCapstone: capstone,
         );
 
-    test('urutan alami id dan misi terakhir = Puncak jika belum ada kolom', () {
+    test('urutan alami id; tidak ada Puncak otomatis (K36)', () {
       final out = orderMissions([m('chef_10'), m('chef_2'), m('chef_1')]);
       expect(out.map((e) => e.id), ['chef_1', 'chef_2', 'chef_10']);
-      expect(out.last.isCapstone, isTrue);
-      expect(out.first.isCapstone, isFalse);
+      expect(out.any((e) => e.isCapstone), isFalse);
     });
 
     test('kolom is_capstone dari data dihormati', () {
@@ -147,7 +146,7 @@ void main() {
         MissionData.fromJson(row('9b11-uuid', 'CHEF/M4_1.PNG')),
       ]);
       expect(out.map((m) => m.id), ['0aa2-uuid', 'd7c1-uuid', '9b11-uuid']);
-      expect(out.last.isCapstone, isTrue);
+      expect(out.any((m) => m.isCapstone), isFalse);
       expect(out.first.durationMinutes, 10);
       expect(out.first.tip('id'), 'Cuci tangan dahulu');
     });
