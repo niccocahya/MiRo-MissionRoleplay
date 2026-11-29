@@ -1,3 +1,4 @@
+import 'strings_teacher_id.dart';
 import 'strings_profile_id.dart';
 import 'strings_memories_id.dart';
 import 'strings_play_id.dart';
@@ -7,6 +8,7 @@ import 'strings_play_id.dart';
 /// (`design/source/*.html`). Setiap kunci di sini wajib ada juga di
 /// `strings_en.dart` (dicek oleh `test/core/l10n/strings_test.dart`).
 const Map<String, String> kStringsId = {
+  ...kStringsTeacherId,
   ...kStringsProfileId,
   ...kStringsMemoriesId,
   ...kStringsPlayId,

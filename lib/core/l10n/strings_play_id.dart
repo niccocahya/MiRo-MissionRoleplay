@@ -259,4 +259,5 @@ const Map<String, String> kStringsPlayId = {
   'search.all': 'Semua',
   'search.noFavorites': 'Belum ada misi favorit. Ketuk ikon hati di detail misi.',
 
+  'capture.save': 'SIMPAN',
 };

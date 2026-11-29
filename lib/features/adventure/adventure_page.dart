@@ -10,6 +10,8 @@ import '../../core/router/routes.dart';
 import '../../core/theme/miro_tokens.dart';
 import '../../data/models/models.dart';
 import '../../shared/sheets/child_switcher_sheet.dart';
+import '../../shared/sheets/class_switcher_sheet.dart';
+import '../classroom/teacher_home.dart';
 import '../../shared/sheets/streak_calendar_sheet.dart';
 import '../../shared/widgets/adventure/streak_card.dart';
 import '../../shared/widgets/kid_avatar.dart';
@@ -100,31 +102,44 @@ class _AdventurePageState extends ConsumerState<AdventurePage> {
     });
 
     final allKids = kids.value ?? const <ChildProfile>[];
-    final name = profile is AllChildren
-        ? context.tr('home.allChildren')
-        : (active.isEmpty ? '' : active.first.name);
-    final avatar = profile is AllChildren
-        ? AvatarStack(
-            size: 30,
-            avatars: [
-              for (final k in active.take(2))
-                KidAvatar(child: k, size: 30, border: true),
-            ],
-          )
-        : active.isEmpty
-            ? const MiroAvatar(size: 36)
-            : KidAvatar(child: active.first, size: 36);
+    final teacher = account?.isTeacher ?? false;
+    final classState = teacher ? ref.watch(classesProvider).value : null;
+    final klass = teacher ? ref.watch(activeClassProvider).value : null;
+    final name = teacher
+        ? (klass?.name ?? '')
+        : profile is AllChildren
+            ? context.tr('home.allChildren')
+            : (active.isEmpty ? '' : active.first.name);
+    final avatar = teacher
+        ? ClassBadge(colorIndex: klass?.colorIndex ?? 0, size: 36)
+        : profile is AllChildren
+            ? AvatarStack(
+                size: 30,
+                avatars: [
+                  for (final k in active.take(2))
+                    KidAvatar(child: k, size: 30, border: true),
+                ],
+              )
+            : active.isEmpty
+                ? const MiroAvatar(size: 36)
+                : KidAvatar(child: active.first, size: 36);
 
     Widget body;
-    if (account?.isTeacher ?? false) {
-      body = MiroEmptyState(
-        illustration: const MascotImage(pose: MascotPose.wave, height: 140),
-        title: context.tr('class.placeholderTitle'),
-        body: context.tr('class.placeholderBody'),
+    if (teacher && classState != null && klass == null) {
+      body = ListView(
+        padding: const EdgeInsets.only(bottom: MiroSpace.x8),
+        children: [
+          const SizedBox(height: MiroSpace.x3),
+          TeacherNoClass(serverReady: classState.serverReady),
+          if (!classState.serverReady && roles.hasValue) ...[
+            const SizedBox(height: MiroSpace.x5),
+            RoleSection(roles: roles.value!, newUser: false),
+          ],
+        ],
       );
-    } else if (kids.hasError) {
+    } else if (!teacher && kids.hasError) {
       body = MiroErrorView(onRetry: () => refreshAdventure(ref));
-    } else if (kids.hasValue && allKids.isEmpty) {
+    } else if (!teacher && kids.hasValue && allKids.isEmpty) {
       body = MiroEmptyState(
         illustration: const MascotImage(pose: MascotPose.wave, height: 140),
         title: context.tr('home.noChildTitle'),
@@ -163,6 +178,13 @@ class _AdventurePageState extends ConsumerState<AdventurePage> {
                 _ => const MiroSkeleton(height: 190, radius: MiroRadius.xxl),
               },
             ),
+            if (klass != null) ...[
+              const SizedBox(height: MiroSpace.x4),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: MiroSpace.x5),
+                child: TeacherClassHeader(classroom: klass),
+              ),
+            ],
             const SizedBox(height: MiroSpace.x5),
             switch (roles) {
               AsyncData(:final value) =>
@@ -191,7 +213,9 @@ class _AdventurePageState extends ConsumerState<AdventurePage> {
               profileAvatar: avatar,
               fish: account?.fish ?? 0,
               hasUnread: ref.watch(hasUnreadNotificationsProvider),
-              onSwitchProfile: () => _switchProfile(allKids, account),
+              onSwitchProfile: () => teacher
+                  ? openClassSwitcher(context, ref)
+                  : _switchProfile(allKids, account),
               onNotifications: () => context.push(Routes.notificationsList),
               onSearch: () => context.push(Routes.search),
             ),

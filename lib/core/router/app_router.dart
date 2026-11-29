@@ -11,6 +11,8 @@ import '../../features/badges/badge_providers.dart';
 import '../../features/badges/badges_page.dart';
 import '../../features/badges/certificate_page.dart';
 import '../../features/challenges/challenges_page.dart';
+import '../../features/classroom/class_start_page.dart';
+import '../../features/classroom/class_stats_page.dart';
 import '../../features/growth/growth_page.dart';
 import '../../features/memories/collage_page.dart';
 import '../../features/memories/memories_page.dart';
@@ -38,6 +40,7 @@ import '../../features/onboarding/language_page.dart';
 import '../../features/onboarding/splash_page.dart';
 import '../../features/setup/child_basic_page.dart';
 import '../../features/setup/child_preferences_pages.dart';
+import '../../features/setup/class_setup_page.dart';
 import '../../features/setup/goal_and_notifications_pages.dart';
 import '../../features/setup/more_children_page.dart';
 import 'routes.dart';
@@ -228,7 +231,9 @@ final GoRouter router = GoRouter(
       path: Routes.setupClass,
       pageBuilder: (context, state) => appPage(
         key: state.pageKey,
-        child: const ClassSetupPlaceholderPage(),
+        child: ClassSetupPage(
+          fromOnboarding: state.uri.queryParameters['add'] != '1',
+        ),
       ),
     ),
 
@@ -281,6 +286,15 @@ final GoRouter router = GoRouter(
       pageBuilder: (context, state) => appPage(
         key: state.pageKey,
         child: ParticipantsPage(mission: state.extra! as MissionData),
+      ),
+    ),
+    GoRoute(
+      path: '/mission/:id/class',
+      redirect: (context, state) =>
+          state.extra is MissionData ? null : Routes.adventure,
+      pageBuilder: (context, state) => appPage(
+        key: state.pageKey,
+        child: ClassStartPage(mission: state.extra! as MissionData),
       ),
     ),
     GoRoute(
@@ -399,6 +413,11 @@ final GoRouter router = GoRouter(
       path: Routes.editProfile,
       pageBuilder: (context, state) =>
           appPage(key: state.pageKey, child: const EditProfilePage()),
+    ),
+    GoRoute(
+      path: Routes.classStats,
+      pageBuilder: (context, state) =>
+          appPage(key: state.pageKey, child: const ClassStatsPage()),
     ),
     GoRoute(
       path: Routes.plans,

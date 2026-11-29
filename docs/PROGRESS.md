@@ -15,7 +15,8 @@ Catatan kerja per fase: apa yang selesai, selisih dari desain yang tersisa, kepu
 | 4. Loop inti misi | Selesai, menunggu cek di HP | `feat/phase-4-core-loop` | 15 layar + navigasi 4 tab |
 | 5. Memori, tantangan, lencana | Selesai | `feat/phase-5-memories` | 8 layar + baseline produksi |
 | 6. Profil, akun, paket | Selesai | `feat/phase-6-profile` | 11 layar + bantuan/legal |
-| 7 sampai 9 | Belum | | |
+| 7. Versi Guru | Selesai | `feat/phase-7-teacher` | 7 layar + ML Kit |
+| 8 sampai 9 | Belum | | |
 
 ---
 
@@ -404,6 +405,48 @@ Jalankan: `flutter run --dart-define-from-file=env.json`
 
 ---
 
+## Fase 7: Versi Guru
+
+### Selesai
+
+| Layar | File | Catatan |
+|---|---|---|
+| 29 Setup kelas | `lib/features/setup/class_setup_page.dart` | Satu layar (C6): nama, 6 warna, usia (3-4 sampai 7-8), perkiraan jumlah siswa 1 sampai 60. Dipakai saat onboarding Guru dan "Tambah kelas" (`/setup/class?add=1`) |
+| 12 Beranda Guru | `lib/features/adventure/adventure_page.dart`, `lib/features/classroom/teacher_home.dart` | Beranda yang sama dipakai ulang: kelas aktif di top bar, kartu streak dari sesi kelas, 3 tile (level kelas, siswa, sesi minggu ini), tautan Statistik, timeline misi per kelas, tombol "MULAI DI KELAS" |
+| 52 Pilih kelas | `lib/shared/sheets/class_switcher_sheet.dart` | Kartu radio per kelas + Tambah kelas. **Tanpa kode kelas** (C3) |
+| 13 Mulai misi di kelas | `lib/features/classroom/class_start_page.dart` | Jumlah hadir (default perkiraan kelas), kerja kelompok 2 sampai 10, hadiah kelas, peringatan izin foto. Tidak ada input nama siswa |
+| 51 Abadikan versi Guru | `lib/features/mission/capture_page.dart`, `class_capture.dart`, `lib/core/services/face_blur_service.dart` | **Buram wajah otomatis aktif bawaan**: ML Kit di perangkat, area wajah diburamkan sebelum foto masuk draf (sebelum unggah). Gagal deteksi: tawaran buram seluruh foto. Ketuk foto: buram seluruh foto (manual) atau hapus |
+| 30 Statistik kelas / 53 belum cukup data | `lib/features/classroom/class_stats_page.dart`, `widgets/class_stats_empty.dart` | Hanya agregat (`aggregateClassStats`): sesi, menit, rata-rata hadir, sebaran keahlian, peran. Tersembunyi sampai 3 sesi, dengan checklist progres |
+
+- Copy berganti otomatis lewat `lib/core/utils/copy.dart` (`context.trFor(key, teacher:)` memakai `<key>.teacher` bila ada): tombol mulai, Abadikan, Perayaan ("{kelas} hebat hari ini!", tile "24 siswa"), Refleksi (tanpa perasaan per anak).
+- Sesi kelas: `MissionRunDraft` punya `classroomId`, `attendees`, `groups`; penyimpanan lewat RPC baru `complete_class_run` (0014): XP ke kelas, tidak menulis `mission_logs` atau data anak (diuji).
+- Data: `lib/data/repositories/class_repository.dart` (Supabase + Fake). Untuk Guru, progres misi dan streak dibaca dari sesi kelas aktif.
+- Paket baru: `google_mlkit_face_detection ^0.14.0` (disetujui Nic). iOS deployment target dinaikkan 13.0 → **15.5** (syarat ML Kit).
+
+### Verifikasi
+
+- `flutter test`: **362 hijau**. Golden 6 layar × 4 = 24, nol overflow. **Alur 4** (`test/features/classroom/teacher_test.dart`): Beranda Guru → Mulai di kelas (24 siswa) → 3 langkah → Abadikan (foto diburamkan) → Perayaan kelas → Refleksi → tersimpan sekali dengan jumlah hadir dan 1 foto → Beranda.
+- `flutter analyze`: 63 (= baseline), 0 warning.
+- Uji SQL di atas baseline produksi: 39 cek lulus (sesi kelas: XP, idempoten, akun lain ditolak, tidak menulis data anak).
+
+### Selisih dan catatan
+
+- Level naik kelas (21 untuk kelas) belum ditampilkan; XP kelas tetap tercatat.
+- Sapaan di kartu streak Guru memakai sapaan akun saja ("Pertahankan, Bu!"), desain "Bu Sari".
+- Semua fitur kelas butuh migrasi 0003 sampai 0014 di server. Sebelum itu akun Guru melihat pesan "Fitur kelas aktif setelah pembaruan server" dan tetap bisa melihat misi.
+- **iOS**: Podfile belum ada di repo; saat build iOS pertama, isi `platform :ios, '15.5'` di `ios/Podfile` yang dibuat Flutter.
+- Ukuran app: ML Kit face detection memakai model bawaan (perkiraan 3 sampai 5 MB di Android). Ukur dari APK rilis di HP.
+
+### Perlu dicek di HP (setelah migrasi diterapkan di staging)
+
+- [ ] Akun Guru baru: onboarding → Setup kelas → Beranda Guru dengan kelas tersebut.
+- [ ] Mulai misi di kelas, foto dengan wajah: wajah buram di pratinjau dan di Memori kelas.
+- [ ] Foto tanpa wajah atau buram gagal: tawaran buram seluruh foto muncul.
+- [ ] Statistik terkunci sampai 3 sesi, lalu angka agregat tampil.
+- [ ] Ukuran APK rilis bertambah < 10 MB dibanding sebelum ML Kit.
+
+---
+
 ## Sentry (laporan crash)
 
 ### Selesai (SDK, `chore/sentry-setup`)
@@ -484,6 +527,10 @@ CI pertama setelah Sentry: lint dan tes hijau, tetapi **build APK gagal**: `sent
 | K39 | 6 | Batas orang dewasa: Gratis 2 (pemilik + 1), Keluarga 3; batas anak mengikuti C1. | HANDOFF 41, C1. Server tetap memeriksa batas di `create_invite`. |
 | K40 | 6 | Penerima kode undangan belum bisa memakai kode di app. | Butuh peralihan akun aktif (anak milik akun lain) dan migrasi 0003/0006 di produksi. Dijadwalkan setelah migrasi diterapkan. |
 | K41 | 6 | Rantai misi lama dan Progres lama dihapus; jurnal misi lama tetap terlihat lewat Memori (foto) dan Perkembangan (riwayat + PDF). | Semua fungsinya sudah punya pengganti v2. |
+| K42 | 7 | Beranda Guru memakai ulang Beranda orang tua: "peserta" = kelas aktif, progres dan streak dari sesi kelas. | Satu kode untuk timeline/streak, sesuai SCREENS (12 di `adventure_page.dart`). |
+| K43 | 7 | Buram wajah: deteksi ML Kit + buram `dart:ui` di perangkat, hasil dikompres ulang tanpa EXIF; tanpa paket olah-gambar tambahan. | Hanya satu paket baru (ML Kit, disetujui). |
+| K44 | 7 | Statistik kelas memakai semua sesi kelas (bukan per bulan) untuk ambang 3 sesi. | Ambang anonimitas berlaku pada jumlah data, bukan periode. |
+| K45 | 7 | iOS minimum 15.5. | Syarat ML Kit; perangkat iOS 13/14 tidak lagi didukung. |
 
 ---
 

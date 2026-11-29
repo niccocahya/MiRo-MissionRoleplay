@@ -57,6 +57,11 @@ abstract final class Routes {
   static const companions = '/profile/companions';
   static const help = '/settings/help';
 
+  // Fase 7
+  static String classStart(String missionId) => '/mission/$missionId/class';
+  static const classStats = '/class/stats';
+
+
 
 
   static String forDestination(AuthDestination d) => switch (d) {

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/tr.dart';
+import '../../core/utils/copy.dart';
 import '../../core/providers/data_providers.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/router/routes.dart';
@@ -80,7 +81,9 @@ class _DonePageState extends ConsumerState<DonePage> {
       for (final k in kids)
         if (run.childIds.contains(k.id)) k,
     ];
-    final names = context.joinNames([for (final k in players) k.name]);
+    final names = run.isClass
+        ? (ref.watch(activeClassProvider).value?.name ?? '')
+        : context.joinNames([for (final k in players) k.name]);
     final animate = !_skip && !reduceMotionOf(context, ref);
 
     Widget rise(Widget child, Duration delay) =>
@@ -92,8 +95,9 @@ class _DonePageState extends ConsumerState<DonePage> {
           onSkip: () => setState(() => _skip = true),
           visual: animate ? MiroPopIn(child: _visual(run)) : _visual(run),
           title: context.tr('done.title'),
-          subtitle: context.tr(
+          subtitle: context.trFor(
             'done.subtitle',
+            teacher: run.isClass,
             args: {
               'names': names,
               'role': context.roleNoun(run.mission.roleId),

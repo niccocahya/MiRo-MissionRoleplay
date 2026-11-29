@@ -1,9 +1,11 @@
+import 'strings_teacher_en.dart';
 import 'strings_profile_en.dart';
 import 'strings_memories_en.dart';
 import 'strings_play_en.dart';
 
 /// English dictionary. Same keys as `strings_id.dart`.
 const Map<String, String> kStringsEn = {
+  ...kStringsTeacherEn,
   ...kStringsProfileEn,
   ...kStringsMemoriesEn,
   ...kStringsPlayEn,

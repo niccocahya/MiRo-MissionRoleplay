@@ -241,4 +241,5 @@ const Map<String, String> kStringsPlayEn = {
   'search.all': 'All',
   'search.noFavorites': 'No favorite missions yet. Tap the heart on a mission.',
 
+  'capture.save': 'SAVE',
 };

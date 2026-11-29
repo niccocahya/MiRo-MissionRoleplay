@@ -62,8 +62,10 @@ class LockedRolePreview extends StatelessWidget {
                     child: Text(m.title(lang), style: MiroText.bodyStrong),
                   ),
                   Text(
-                    context.tr('home.minutesShort',
-                        args: {'n': m.durationMinutes},),
+                    context.tr(
+                      'home.minutesShort',
+                      args: {'n': m.durationMinutes},
+                    ),
                     style: MiroText.label.copyWith(color: MiroColors.ink2),
                   ),
                 ],

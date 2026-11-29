@@ -32,6 +32,18 @@ Future<void> startMission(
   WidgetRef ref,
   MissionData mission,
 ) async {
+  final account = await ref.read(accountProvider.future);
+  if (account?.isTeacher ?? false) {
+    if (!context.mounted) return;
+    final klass = await ref.read(activeClassProvider.future);
+    if (!context.mounted) return;
+    if (klass == null) {
+      showMiroToast(context, context.tr('class.serverWait'));
+      return;
+    }
+    context.go(Routes.classStart(mission.id), extra: mission);
+    return;
+  }
   final kids = await ref.read(childrenProvider.future);
   if (!context.mounted || kids.isEmpty) return;
   if (kids.length >= 2) {

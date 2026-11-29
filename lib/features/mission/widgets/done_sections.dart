@@ -4,6 +4,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/constants/skills.dart';
 import '../../../core/game/badges.dart';
+import '../../../core/game/xp.dart';
 import '../../../core/l10n/tr.dart';
 import '../../../core/providers/data_providers.dart';
 import '../../../core/theme/miro_tokens.dart';
@@ -40,10 +41,17 @@ class DoneSummary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final m = run.mission;
-    final xp = result.xpShown;
+    // Kelas: XP ke kelas (misi + foto); refleksi ditambahkan saat disimpan.
+    final xp = run.isClass
+        ? xpForRun(
+            missionXp: m.xpReward,
+            isCapstone: m.isCapstone,
+            hasPhoto: run.photos.isNotEmpty,
+          ).total
+        : result.xpShown;
     final s = result.streakAfter;
     final replay = result.participants.every((p) => p.isReplay);
-    final badge = _badgeProgress(context, ref);
+    final badge = run.isClass ? null : _badgeProgress(context, ref);
 
     final tiles = [
       StatTile(
@@ -71,13 +79,18 @@ class DoneSummary extends ConsumerWidget {
         color: MiroColors.coral500,
         lipColor: MiroColors.coral700,
         semanticsLabel: '${context.tr('done.people')}: $names',
-        child: AvatarStack(
-          size: 34,
-          avatars: [
-            for (final k in players)
-              KidAvatar(child: k, size: 34, border: true),
-          ],
-        ),
+        child: run.isClass
+            ? Text(
+                context.tr('done.peopleCount', args: {'n': run.attendees}),
+                style: MiroText.h3,
+              )
+            : AvatarStack(
+                size: 34,
+                avatars: [
+                  for (final k in players)
+                    KidAvatar(child: k, size: 34, border: true),
+                ],
+              ),
       ),
     ];
 

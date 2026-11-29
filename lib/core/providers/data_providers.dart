@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/models/models.dart';
 import '../../data/repositories/account_actions.dart';
+import '../../data/repositories/class_repository.dart';
 import '../../data/repositories/companion_repository.dart';
 import '../../data/repositories/phase5_repositories.dart';
 import '../../data/repositories/repositories.dart';
@@ -148,6 +149,19 @@ class MissionProgress {
 }
 
 final missionProgressProvider = FutureProvider<MissionProgress>((ref) async {
+  final account = await ref.watch(accountProvider.future);
+  if (account?.isTeacher ?? false) {
+    // Guru: "peserta" = kelas aktif; misi selesai = sesi kelas (Fase 7).
+    final classId = await ref.watch(activeClassIdProvider.future);
+    if (classId == null) return const MissionProgress(childIds: []);
+    final runs = await ref.watch(classRepositoryProvider).runs(classId);
+    return MissionProgress(
+      childIds: [classId],
+      completed: {
+        classId: {for (final r in runs) r.missionId},
+      },
+    );
+  }
   final kids = await ref.watch(activeChildrenProvider.future);
   final repo = ref.watch(missionRepositoryProvider);
   final ids = [for (final k in kids) k.id];
@@ -160,6 +174,42 @@ final missionProgressProvider = FutureProvider<MissionProgress>((ref) async {
     completed: results[0],
     perfect: results[1],
   );
+});
+
+/// Kelas akun Guru (kosong untuk orang tua).
+final classesProvider = FutureProvider<ClassState>(
+  (ref) => ref.watch(classRepositoryProvider).classes(),
+);
+
+/// Kelas aktif Guru (52), disimpan di perangkat. Default kelas pertama.
+class ActiveClassNotifier extends AsyncNotifier<String?> {
+  static const _key = 'active_class';
+
+  @override
+  Future<String?> build() async {
+    final classes = (await ref.watch(classesProvider.future)).classes;
+    if (classes.isEmpty) return null;
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_key);
+    return classes.any((c) => c.id == saved) ? saved : classes.first.id;
+  }
+
+  Future<void> select(String id) async {
+    state = AsyncData(id);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, id);
+  }
+}
+
+final activeClassIdProvider =
+    AsyncNotifierProvider<ActiveClassNotifier, String?>(
+  ActiveClassNotifier.new,
+);
+
+final activeClassProvider = FutureProvider<Classroom?>((ref) async {
+  final id = await ref.watch(activeClassIdProvider.future);
+  final classes = (await ref.watch(classesProvider.future)).classes;
+  return classes.where((c) => c.id == id).firstOrNull;
 });
 
 /// Jam app; ditimpa di tes dan golden agar tanggal tetap.
@@ -190,3 +240,6 @@ final accountActionsProvider =
 
 final companionRepositoryProvider =
     Provider<CompanionRepository>((ref) => SupabaseCompanionRepository());
+
+final classRepositoryProvider =
+    Provider<ClassRepository>((ref) => SupabaseClassRepository());
