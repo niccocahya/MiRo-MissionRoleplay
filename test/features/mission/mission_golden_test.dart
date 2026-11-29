@@ -13,6 +13,7 @@ import 'package:miro_app/features/celebrate/streak_restart_page.dart';
 import 'package:miro_app/features/mission/capture_page.dart';
 import 'package:miro_app/features/mission/done_page.dart';
 import 'package:miro_app/features/mission/mission_run_controller.dart';
+import 'package:miro_app/features/mission/offline_sync.dart';
 import 'package:miro_app/features/mission/participants_page.dart';
 import 'package:miro_app/features/mission/play_page.dart';
 import 'package:miro_app/features/mission/reflect_page.dart';
@@ -56,6 +57,11 @@ List<Override> _with(MissionRunDraft d) => [
 /// Foto contoh: ilustrasi pinguin memasak dari aset app.
 final _png = File('assets/images/penguin_cooking1.png').readAsBytesSync();
 
+class _Offline extends OfflineSyncController {
+  @override
+  SyncState build() => const SyncState(offline: true, pending: 1);
+}
+
 Future<void> main() async {
   const dir = '../../goldens/mission';
 
@@ -92,6 +98,15 @@ Future<void> main() async {
     () => const CapturePage(),
     goldensDir: dir,
     overrides: _with(_draft(photos: [_png])),
+  );
+  goldenMatrix(
+    '50-abadikan-offline',
+    () => const CapturePage(),
+    goldensDir: dir,
+    overrides: [
+      ..._with(_draft(photos: [_png])),
+      offlineSyncProvider.overrideWith(_Offline.new),
+    ],
   );
   goldenMatrix(
     '05-perayaan',

@@ -21,6 +21,7 @@ import '../../shared/widgets/miro_text_link.dart';
 import '../adventure/labels.dart';
 import 'class_capture.dart';
 import 'mission_run_controller.dart';
+import 'offline_sync.dart';
 import 'widgets/photo_slots.dart';
 
 /// Abadikan momen (HANDOFF 7): maksimal 3 foto setelah langkah terakhir,
@@ -114,7 +115,9 @@ class CapturePage extends ConsumerWidget {
       ),
       footer: MiroStickyFooter(
         primary: MiroButton(
-          label: context.trFor('capture.save', teacher: teacher),
+          label: ref.watch(offlineSyncProvider).offline
+              ? context.tr('offline.saveLater')
+              : context.trFor('capture.save', teacher: teacher),
           onPressed: photos.isEmpty ? null : next,
         ),
         secondary: MiroTextLink(
@@ -144,6 +147,17 @@ class CapturePage extends ConsumerWidget {
               float: true,
             ),
           ),
+          if (ref.watch(offlineSyncProvider).offline) ...[
+            const SizedBox(height: MiroSpace.x3),
+            Semantics(
+              liveRegion: true,
+              child: MiroBanner(
+                tone: MiroBannerTone.info,
+                icon: PhosphorIcons.wifiSlash(PhosphorIconsStyle.bold),
+                message: context.tr('offline.banner'),
+              ),
+            ),
+          ],
           const SizedBox(height: MiroSpace.x5),
           Row(
             children: [

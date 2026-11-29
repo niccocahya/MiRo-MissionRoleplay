@@ -207,12 +207,14 @@ class ProgressRepairService {
       }
 
       if (ditambal.isNotEmpty) {
-        debugPrint("Menambal progres $childId: ${ditambal.join(' | ')}");
+        // Hanya build debug: pesan bisa memuat id/path (SECURITY_PRIVACY §6).
+        if (kDebugMode) debugPrint("Menambal progres $childId: ${ditambal.join(' | ')}");
       }
       return ditambal;
     } catch (e) {
       // Nggak fatal -- ini perbaikan latar belakang, bukan alur utama.
-      debugPrint("Gagal menambal progres: $e");
+      // Hanya build debug: pesan bisa memuat id/path (SECURITY_PRIVACY §6).
+      if (kDebugMode) debugPrint("Gagal menambal progres: $e");
       return const [];
     }
   }

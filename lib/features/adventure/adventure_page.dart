@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/l10n/tr.dart';
@@ -19,6 +20,8 @@ import '../../shared/widgets/layout/miro_nav.dart';
 import '../../shared/widgets/mascot/mascot.dart';
 import '../../shared/widgets/miro_avatar.dart';
 import '../../shared/widgets/miro_feedback.dart';
+import '../../shared/widgets/miro_text_link.dart';
+import '../mission/offline_sync.dart';
 import 'adventure_providers.dart';
 import 'resume_prompt.dart';
 import 'widgets/role_section.dart';
@@ -38,7 +41,9 @@ class _AdventurePageState extends ConsumerState<AdventurePage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) offerResume(context, ref);
+      if (!mounted) return;
+      offerResume(context, ref);
+      ref.read(offlineSyncProvider.notifier).syncNow();
     });
   }
 
@@ -152,6 +157,7 @@ class _AdventurePageState extends ConsumerState<AdventurePage> {
           (streak.value?.state.count ?? 0) == 0;
       body = RefreshIndicator(
         onRefresh: () async {
+          await ref.read(offlineSyncProvider.notifier).syncNow();
           refreshAdventure(ref);
           await ref.read(streakViewProvider.future);
         },
@@ -159,6 +165,23 @@ class _AdventurePageState extends ConsumerState<AdventurePage> {
           padding: const EdgeInsets.only(bottom: MiroSpace.x8),
           children: [
             const SizedBox(height: 6),
+            if (ref.watch(offlineSyncProvider).pending > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, MiroSpace.x3),
+                child: MiroBanner(
+                  icon: PhosphorIcons.cloudArrowUp(PhosphorIconsStyle.bold),
+                  message: context.tr(
+                    'offline.pending',
+                    args: {'n': ref.watch(offlineSyncProvider).pending},
+                  ),
+                  action: MiroTextLink(
+                    label: context.tr('offline.retry'),
+                    tone: MiroTextLinkTone.sky,
+                    onPressed: () =>
+                        ref.read(offlineSyncProvider.notifier).syncNow(),
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: MiroSpace.x5),
               child: switch (streak) {

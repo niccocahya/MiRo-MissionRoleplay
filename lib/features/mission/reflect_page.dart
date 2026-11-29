@@ -63,6 +63,9 @@ class _ReflectPageState extends ConsumerState<ReflectPage> {
     try {
       final r = await ctl.commit();
       if (!mounted) return;
+      if (ref.read(missionRunProvider)?.queuedOffline ?? false) {
+        showMiroToast(context, context.tr('offline.queued'));
+      }
       if (r.participants.any((p) => p.leveledUp)) {
         context.pushReplacement(Routes.levelUp);
       } else if (r.badges.isNotEmpty) {
