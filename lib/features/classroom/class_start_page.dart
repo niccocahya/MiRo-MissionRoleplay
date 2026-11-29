@@ -11,7 +11,6 @@ import '../../data/models/models.dart';
 import '../../shared/widgets/layout/miro_layout.dart';
 import '../../shared/widgets/miro_button.dart';
 import '../../shared/widgets/miro_card.dart';
-import '../../shared/widgets/miro_chip.dart';
 import '../../shared/widgets/miro_controls.dart';
 import '../../shared/widgets/miro_feedback.dart';
 import '../adventure/labels.dart';
@@ -150,37 +149,35 @@ class _ClassStartPageState extends ConsumerState<ClassStartPage> {
               ),
             ),
             const SizedBox(height: MiroSpace.x4),
-            MiroCard(
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
+            // Desain 13: satu baris ungu muda "Kelas dapat +20 XP, ...".
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: MiroRole.teacher.soft,
+                borderRadius: BorderRadius.circular(MiroRadius.lg),
+                border: Border.all(color: MiroColors.teacherLine, width: 2),
+              ),
+              child: Row(
                 children: [
-                  Text(context.tr('classRun.reward'), style: MiroText.title),
-                  MiroPill(
-                    label:
-                        context.tr('participants.xp', args: {'n': m.xpReward}),
-                    tone: MiroPillTone.amber,
-                    icon: PhosphorIcons.star(PhosphorIconsStyle.fill),
+                  Icon(
+                    PhosphorIcons.star(PhosphorIconsStyle.fill),
+                    color: MiroRole.teacher.base,
+                    size: 22,
                   ),
-                  for (final e in m.skillsReward.entries)
-                    MiroPill(
-                      label: context.tr(
-                        'detail.skill',
-                        args: {
-                          'skill': context.skillLabel(e.key),
-                          'n': e.value,
-                        },
-                      ),
-                      tone: MiroPillTone.sky,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _rewardText(context, m),
+                      style:
+                          MiroText.label.copyWith(fontWeight: FontWeight.w800),
                     ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: MiroSpace.x3),
             MiroBanner(
-              tone: MiroBannerTone.cream,
-              icon: PhosphorIcons.shieldCheck(PhosphorIconsStyle.bold),
+              icon: PhosphorIcons.camera(PhosphorIconsStyle.bold),
               message: context.tr('classRun.photoNote'),
             ),
           ],
@@ -188,4 +185,15 @@ class _ClassStartPageState extends ConsumerState<ClassStartPage> {
       ),
     );
   }
+
+  /// "Kelas dapat +20 XP, Motorik +3, Kognitif +2" (desain 13).
+  String _rewardText(BuildContext context, MissionData m) => [
+        '${context.tr('classRun.reward')} '
+            '${context.tr('participants.xp', args: {'n': m.xpReward})}',
+        for (final e in m.skillsReward.entries)
+          context.tr(
+            'detail.skill',
+            args: {'skill': context.skillLabel(e.key), 'n': e.value},
+          ),
+      ].join(', ');
 }
