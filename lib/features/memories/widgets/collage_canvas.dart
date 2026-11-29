@@ -43,7 +43,7 @@ class CollageCanvas extends StatelessWidget {
       variant: MiroCardVariant.cream,
       radius: MiroRadius.xxl,
       lip: MiroLip.hero,
-      padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -55,22 +55,20 @@ class CollageCanvas extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(heading, style: MiroText.h2),
+                      Text(heading, style: MiroText.h3),
                       Text(
                         names,
-                        style: MiroText.label.copyWith(
-                          color: MiroColors.amber800,
-                          fontWeight: FontWeight.w900,
-                        ),
+                        style:
+                            MiroText.label.copyWith(color: MiroColors.amber800),
                       ),
                     ],
                   ),
                 ),
               ),
-              const MascotImage(pose: MascotPose.wave, height: 64, width: 54),
+              const MascotImage(pose: MascotPose.wave, height: 62, width: 54),
             ],
           ),
-          const SizedBox(height: MiroSpace.x3),
+          const SizedBox(height: 10),
           LayoutBuilder(
             builder: (context, c) {
               final w = (c.maxWidth - (cols - 1) * 8) / cols;
@@ -81,7 +79,7 @@ class CollageCanvas extends StatelessWidget {
                   for (var i = 0; i < slots; i++)
                     SizedBox(
                       width: w,
-                      height: w * 1.25,
+                      height: w * _kPolaroidRatio,
                       child: i < items.length
                           ? MiroPopIn(
                               index: i,
@@ -124,15 +122,16 @@ class CollageCanvas extends StatelessWidget {
               Expanded(
                 child: Text(
                   footer,
-                  style: MiroText.label.copyWith(
+                  style: MiroText.small.copyWith(
                     color: MiroColors.amber800,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
+              const SizedBox(width: MiroSpace.x2),
               Text(
                 context.tr('collage.madeWith'),
-                style: MiroText.label.copyWith(
+                style: MiroText.small.copyWith(
                   color: MiroColors.amber800,
                   fontWeight: FontWeight.w900,
                 ),
@@ -145,6 +144,9 @@ class CollageCanvas extends StatelessWidget {
   }
 }
 
+/// Tinggi polaroid terhadap lebarnya (desain 35: lebar 102, foto 92, judul).
+const _kPolaroidRatio = 1.23;
+
 class _Polaroid extends StatelessWidget {
   const _Polaroid({required this.url, required this.title});
 
@@ -154,27 +156,35 @@ class _Polaroid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
+      padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
       decoration: BoxDecoration(
         color: MiroColors.white,
         borderRadius: BorderRadius.circular(MiroRadius.sm),
-        border: Border.all(color: MiroColors.navy100),
+        boxShadow: [
+          BoxShadow(
+            color: MiroColors.ink.withValues(alpha: .12),
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         children: [
           Expanded(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(MiroRadius.xs),
               child: SizedBox.expand(
-                  child: MomentImage(url: url, cacheWidth: 360),),
+                child: MomentImage(url: url, cacheWidth: 360),
+              ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: MiroSpace.x1),
           Text(
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: MiroText.small.copyWith(
+              fontSize: 11,
               color: MiroColors.ink,
               fontWeight: FontWeight.w900,
             ),

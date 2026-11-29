@@ -43,40 +43,44 @@ class MiroTopBar extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(gutter, MiroSpace.x2, gutter, 0),
         child: Row(
           children: [
-            Flexible(
-              child: MiroPressable(
-                onTap: onSwitchProfile,
-                semanticsLabel: context.tr(
-                  'topbar.switchProfile',
-                  args: {'name': profileName},
-                ),
-                excludeChildSemantics: true,
-                color: MiroColors.surface,
-                lipColor: MiroColors.line,
-                lip: MiroLip.iconButton,
-                radius: MiroRadius.pill,
-                border: Border.all(color: MiroColors.line, width: 2),
-                padding: const EdgeInsets.fromLTRB(3, 3, 10, 3),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox.square(dimension: 34, child: profileAvatar),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        profileName,
-                        style: MiroText.bodyStrong,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+            // Chip anak di kiri, ikan + cari + lonceng rata kanan (02).
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: MiroPressable(
+                  onTap: onSwitchProfile,
+                  semanticsLabel: context.tr(
+                    'topbar.switchProfile',
+                    args: {'name': profileName},
+                  ),
+                  excludeChildSemantics: true,
+                  color: MiroColors.surface,
+                  lipColor: MiroColors.line,
+                  lip: MiroLip.iconButton,
+                  radius: MiroRadius.pill,
+                  border: Border.all(color: MiroColors.line, width: 2),
+                  padding: const EdgeInsets.fromLTRB(3, 3, 10, 3),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox.square(dimension: 34, child: profileAvatar),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          profileName,
+                          style: MiroText.bodyStrong,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: MiroSpace.x1),
-                    Icon(
-                      PhosphorIcons.caretDown(PhosphorIconsStyle.bold),
-                      size: 16,
-                      color: MiroColors.ink,
-                    ),
-                  ],
+                      const SizedBox(width: MiroSpace.x1),
+                      Icon(
+                        PhosphorIcons.caretDown(PhosphorIconsStyle.bold),
+                        size: 16,
+                        color: MiroColors.ink,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

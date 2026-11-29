@@ -171,6 +171,7 @@ abstract final class MiroSpace {
 }
 
 abstract final class MiroRadius {
+  static const xs = 4.0;
   static const sm = 8.0;
   static const md = 12.0; // input, tile ikon
   static const lg = 16.0; // tombol
@@ -317,6 +318,9 @@ abstract final class MiroMotion {
   static const rise = Duration(milliseconds: 420);
   static const pop = Duration(milliseconds: 460);
   static const slow = Duration(milliseconds: 400);
+
+  /// Pindah halaman: geser dari kanan + paralaks (app_page_transition).
+  static const page = Duration(milliseconds: 340);
   static const grow = Duration(milliseconds: 900);
   static const celebrate = Duration(milliseconds: 1000);
 

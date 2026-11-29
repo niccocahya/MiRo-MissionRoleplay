@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/json_read.dart';
 import 'repositories.dart';
+import 'supabase_errors.dart';
 
 /// Anggota akun keluarga (Undang pendamping 41).
 class Companion {
@@ -33,9 +34,7 @@ abstract interface class CompanionRepository {
   Future<void> remove(String userId);
 }
 
-bool _missing(Object e) =>
-    e is PostgrestException &&
-    const {'42703', 'PGRST202', '42883', '42P01', 'PGRST205'}.contains(e.code);
+bool _missing(Object e) => isMissingSchemaError(e);
 
 class SupabaseCompanionRepository implements CompanionRepository {
   SupabaseClient get _db => Supabase.instance.client;
