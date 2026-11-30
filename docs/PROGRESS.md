@@ -659,4 +659,4 @@ Dari kode Flutter (skema produksi belum terbaca; dicocokkan ulang saat baseline 
 - Dicek setelahnya (hanya baca): semua kolom, fungsi (`complete_mission_run`, `open_daily_chest`, `buy_streak_freeze`, `complete_class_run`, `create_invite`, `account_members_view`, `guard_parent_plan`), tabel v2, bucket `memories` ada; RLS aktif di semua tabel public; 7 akun = Keluarga legacy (H1); 7 pemilik di `account_members`; 18 misi `xp_reward` 20 dan `sort_order` terisi; 15 versi tercatat di `supabase_migrations`.
 - Cadangan sebelum migrasi: `backup_v2.parents`, `backup_v2.missions_master`. Hapus setelah v2 stabil.
 - Belum: penyalinan foto lama ke bucket privat (H3), Edge Function `verify-purchase`.
-
+- 0016 (`supabase/deploy/update_0016.sql`, peti mengakui misi/foto jalur lama) dijalankan Nic 30 November; dicek: versi tercatat, fungsi baru aktif, peti pertama berhasil dibuka (ikan bertambah).
