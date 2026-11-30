@@ -141,10 +141,13 @@ class SupabaseChallengeRepository implements ChallengeRepository {
       final kids = await _children.children();
       if (kids.isEmpty) return const QuestCounters();
       final logs = [
-        for (final r in await _db.from('mission_logs').select().inFilter(
-          'child_id',
-          [for (final k in kids) k.id],
-        ).eq('status', 'completed'))
+        // 'replayed' juga dihitung: misi yang diulang tetap sesi hari ini,
+        // dan main berdua tetap dua anak walau satu sudah pernah.
+        for (final r in await _db
+            .from('mission_logs')
+            .select()
+            .inFilter('child_id', [for (final k in kids) k.id])
+            .inFilter('status', const ['completed', 'replayed']))
           MissionLog.fromJson(r),
       ];
       return countQuests(

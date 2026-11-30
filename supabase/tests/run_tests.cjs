@@ -250,6 +250,15 @@ async function main() {
   const legacyA = (await db.query(`select plan, plan_source from public.parents where id = '${A}'`)).rows[0];
   check('pengguna lama tetap Keluarga legacy', legacyA.plan === 'family' && legacyA.plan_source === 'legacy', legacyA);
 
+  console.log('13. Peti mengakui jalur lama (0016)');
+  let early = '';
+  try { await as(db, B, () => db.query(`select public.open_daily_chest()`)); } catch (e) { early = e.message; }
+  check('peti B ditolak sebelum ada misi + foto hari ini', /quests_not_done/.test(early), early);
+  const legacyLog = (await db.query(`insert into public.mission_logs (child_id, role_id, mission_id, status, earned_xp, completed_at) values ('${BKID}', 'chef', '${CHEF_2}', 'replayed', 20, now()) returning id`)).rows[0].id;
+  await db.exec(`insert into public.journals (mission_log_id, step_index, image_url) values ('${legacyLog}', 0, 'https://contoh/foto.jpg')`);
+  const opened = (await as(db, B, () => db.query(`select public.open_daily_chest() as r`))).rows[0].r;
+  check('misi diulang + foto lama hari ini membuka peti B', opened && (opened.fish > 0 || opened.freeze === true), opened);
+
   console.log(failures === 0 ? '\nSEMUA LULUS' : `\n${failures} GAGAL`);
   process.exit(failures === 0 ? 0 : 1);
 }
